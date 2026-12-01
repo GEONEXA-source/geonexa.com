@@ -287,6 +287,98 @@
     // so supabaseClient exists; give admin-panel.js's own session/guard
     // check a moment to settle before hitting admin-only RPCs.
     setTimeout(() => { loadRequests(); loadCounts(); }, 300);
+       
+// ======================================
+// GEONEXA RASTER UPLOAD SYSTEM
+// Supabase Authentication + Cloudflare R2
+// ======================================
+
+const uploadButton = document.getElementById("uploadRasterBtn");
+const rasterInput = document.getElementById("rasterFile");
+const uploadStatus = document.getElementById("uploadStatus");
+
+uploadButton.addEventListener("click", async () => {
+  try {
+    // STEP 1: Check selected raster
+    const file = rasterInput.files[0];
+
+    if (!file) {
+      throw new Error("Please select a raster file first.");
+    }
+
+    if (!/\.(tif|tiff)$/i.test(file.name)) {
+      throw new Error("Only GeoTIFF files are accepted.");
+    }
+
+    uploadStatus.textContent = "Checking login...";
+
+    // STEP 2: Get existing Supabase login session
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error("Please log in to GEONEXA first.");
+    }
+
+    // STEP 3: Request secure upload URL from Edge Function
+    uploadStatus.textContent = "Connecting to raster storage...";
+
+    const contentType = file.type || "application/octet-stream";
+
+    const { data, error } = await supabase.functions.invoke(
+      "smooth-action",
+      {
+        body: {
+          fileName: file.name,
+          contentType: contentType
+        },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data || !data.success || !data.uploadUrl) {
+      throw new Error(data?.error || "Could not create upload URL.");
+    }
+
+    // STEP 4: Upload actual raster directly to Cloudflare R2
+    uploadStatus.textContent = "Uploading raster to Cloudflare R2...";
+
+    const uploadResponse = await fetch(data.uploadUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": contentType
+      },
+      body: file
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error(
+        `R2 upload failed: ${uploadResponse.status}`
+      );
+    }
+
+    // STEP 5: Report successful upload
+    uploadStatus.textContent =
+      "Raster uploaded successfully to GEONEXA!";
+
+    console.log("Raster storage key:", data.objectKey);
+
+  } catch (error) {
+    console.error("Raster upload error:", error);
+
+    uploadStatus.textContent =
+      "Upload failed: " + error.message;
+  }
+});
+
   });
 })();
 </script>
