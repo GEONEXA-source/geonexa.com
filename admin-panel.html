@@ -105,6 +105,26 @@
 <script defer src="apply-theme.js"></script>
 <script src="loader.js"></script>
 <script src="admin-panel.js"></script>
+     
+
+<section id="raster-upload-section">
+  <h2>Upload Raster Data</h2>
+
+  <p>Select a GeoTIFF raster (.tif or .tiff)</p>
+
+  <input
+    type="file"
+    id="rasterFile"
+    accept=".tif,.tiff,image/tiff"
+  />
+
+  <button id="uploadRasterBtn">
+    Upload Raster
+  </button>
+
+  <p id="uploadStatus"></p>
+</section>
+
 
 <script>
 // ===================== Broadcast Announcement =====================
