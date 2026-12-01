@@ -144,29 +144,14 @@ table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scro
   body.gx-float.gx-has-burger .main { padding-top: 16px !important; }
 }
 
-/* ================= FLIP PAGE TRANSITION ================= */
-/* Cross-page card flip (Chrome/Edge/Safari 18.2+; others just navigate normally) */
-@view-transition { navigation: auto; }
-html { perspective: 1600px; }
-::view-transition-group(root) { animation-duration: .55s; }
-::view-transition-old(root), ::view-transition-new(root) {
-  animation-duration: .55s; animation-timing-function: cubic-bezier(.4,.1,.2,1);
-  backface-visibility: hidden; mix-blend-mode: normal;
-}
-::view-transition-old(root) { animation-name: gx-flip-out; }
-::view-transition-new(root) { animation-name: gx-flip-in; }
-@keyframes gx-flip-out { to { transform: rotateY(-90deg) scale(.96); opacity: 0; } }
-@keyframes gx-flip-in { from { transform: rotateY(90deg) scale(.96); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-}
-
-/* ================= FLIP PAGE TRANSITION ================= */
+/* ================= PAGE TRANSITION (soft fade + rise) ================= */
 html { background: #080d13; }
-@keyframes gxFlipIn  { from { opacity: 0; transform: perspective(1400px) rotateY(-70deg); transform-origin: left center; } to { opacity: 1; transform: none; } }
-@keyframes gxFlipOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: perspective(1400px) rotateY(70deg); transform-origin: right center; } }
-body { animation: gxFlipIn .45s cubic-bezier(.2,.7,.2,1) backwards; backface-visibility: hidden; }
-html.gx-flip-out body { animation: gxFlipOut .28s ease-in both; pointer-events: none; }
+@keyframes gxFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gxFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gxRise    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+body { animation: gxFadeIn .25s ease-out backwards; }
+.main, .wrap { animation: gxRise .35s cubic-bezier(.2,.7,.2,1) backwards; }
+html.gx-flip-out body { animation: gxFadeOut .16s ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  body, html.gx-flip-out body { animation: none !important; }
+  body, .main, .wrap, html.gx-flip-out body { animation: none !important; }
 }

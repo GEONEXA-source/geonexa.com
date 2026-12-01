@@ -1,4 +1,4 @@
-// GeoNEXA AI — flip page transition (leaving side). Entering side is CSS in responsive.css.
+// GeoNEXA AI — page transition (fade) (leaving side). Entering side is CSS in responsive.css.
 (function () {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var root = document.documentElement;
@@ -14,6 +14,6 @@
     if (u.pathname === location.pathname && u.search === location.search) return;
     e.preventDefault();
     root.classList.add("gx-flip-out");
-    setTimeout(function () { location.href = u.href; }, 280);
+    setTimeout(function () { location.href = u.href; }, 160);
   });
 })();
