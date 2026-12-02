@@ -1,52 +1,100 @@
-// GeoNEXA AI — Global accent color
-// Add <script defer src="apply-theme.js"></script> to every page, right
-// after config.js. Reads the same profiles.preferences.appearance.accent
-// value the Settings > Appearance tab already saves, and applies it
-// instantly — including from a cached copy so there's no color "flash"
-// on page load while the network request is still in flight.
-
+// GeoNEXA AI — site-wide appearance (theme, density, accent).
+// Loaded synchronously in <head> on every page so the saved look is applied before first paint.
+// Source of truth: profiles.preferences.appearance (Settings → Appearance). A copy is cached in
+// localStorage so every page shows it instantly, and other open tabs update live.
 (function () {
-  const ACCENT_HEX = { teal: "#14b8a6", blue: "#3b82f6", purple: "#a855f7", green: "#22c55e" };
+  if (window.GeoTheme) return;
 
-  function applyAccent(accent) {
-    const hex = ACCENT_HEX[accent] || ACCENT_HEX.teal;
-    // Covers every page's accent variable name used across the app so
-    // far (--teal on older pages, --accent on newer redesigned ones).
-    document.documentElement.style.setProperty("--teal", hex);
-    document.documentElement.style.setProperty("--accent", hex);
+  var KEY = "geonexa_appearance";
+  var DEFAULTS = { theme: "dark", density: "comfortable", accent: "teal" };
+  var ACCENT = { teal: "#14b8a6", blue: "#3b82f6", purple: "#a855f7", green: "#22c55e" };
+  var LIGHT = {
+    "--bg": "#f4f6f8", "--sidebar": "#ffffff", "--panel": "#ffffff", "--panel-alt": "#eef1f4",
+    "--border": "#dde3e9", "--text": "#101820", "--muted": "#6b7683"
+  };
+  var root = document.documentElement;
+  var current = null;
+
+  function read() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+      var old = localStorage.getItem("geonexa_accent"); // from the earlier accent-only version
+      if (old) return Object.assign({}, DEFAULTS, { accent: old });
+    } catch (_) {}
+    return Object.assign({}, DEFAULTS);
   }
 
-  // 1. Apply instantly from cache (no flash), then refresh from the
-  //    database in case it changed on another device.
-  try {
-    const cached = localStorage.getItem("geonexa_accent");
-    if (cached) applyAccent(cached);
-  } catch (_) {}
+  function resolve(theme) {
+    if (theme === "system") {
+      return window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    return theme === "light" ? "light" : "dark";
+  }
 
-  async function syncFromServer() {
-    try {
-      if (!window.supabaseClient) return;
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) return;
+  function apply(a, opts) {
+    a = Object.assign({}, DEFAULTS, a || {});
+    current = a;
+    var theme = resolve(a.theme);
+    root.setAttribute("data-theme", theme);
+    root.setAttribute("data-density", a.density);
+    root.style.colorScheme = theme;
 
-      const { data, error } = await supabaseClient
-        .from("profiles")
-        .select("preferences")
-        .eq("id", session.user.id)
-        .single();
-      if (error) return;
+    Object.keys(LIGHT).forEach(function (k) {
+      if (theme === "light") root.style.setProperty(k, LIGHT[k]);
+      else root.style.removeProperty(k); // dark = each page's own colours
+    });
 
-      const accent = data?.preferences?.appearance?.accent || "teal";
-      applyAccent(accent);
-      try { localStorage.setItem("geonexa_accent", accent); } catch (_) {}
-    } catch (_) {
-      // Fail silently — cached color (or default teal) already applied.
+    var hex = ACCENT[a.accent] || ACCENT.teal;
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    var dim = "rgba(" + r + "," + g + "," + b + ",0.14)";
+    root.style.setProperty("--teal", hex);
+    root.style.setProperty("--accent", hex);
+    root.style.setProperty("--teal-dim", dim);
+    root.style.setProperty("--accent-dim", dim);
+
+    if (opts && opts.persist) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(a));
+        localStorage.setItem("geonexa_accent", a.accent);
+      } catch (_) {}
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncFromServer);
-  } else {
-    syncFromServer();
+  window.GeoTheme = { apply: apply, read: read, defaults: DEFAULTS };
+
+  // 1. Instantly from cache (no flash)
+  apply(read());
+
+  // 2. Follow the device when theme = "system"
+  if (window.matchMedia) {
+    var mq = matchMedia("(prefers-color-scheme: light)");
+    var onChange = function () { if (current && current.theme === "system") apply(current); };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else if (mq.addListener) mq.addListener(onChange);
   }
+
+  // 3. Another tab/page saved new settings → update this one live
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY) apply(read());
+  });
+
+  // 4. Refresh from the database (covers changes made on another device)
+  function syncFromServer() {
+    try {
+      if (!window.supabaseClient) return;
+      supabaseClient.auth.getSession().then(function (res) {
+        var session = res && res.data && res.data.session;
+        if (!session) return;
+        return supabaseClient.from("profiles").select("preferences").eq("id", session.user.id).single()
+          .then(function (r) {
+            if (r.error || !r.data) return;
+            var a = r.data.preferences && r.data.preferences.appearance;
+            if (a) apply(a, { persist: true });
+          });
+      }).catch(function () {});
+    } catch (_) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncFromServer);
+  else syncFromServer();
 })();

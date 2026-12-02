@@ -110,8 +110,8 @@ table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scro
   .sidebar .navlink, .sidebar a.nav { border-radius: 12px !important; transition: background .15s, transform .15s; }
   .sidebar .navlink:hover, .sidebar a.nav:hover { transform: translateX(3px); }
   .sidebar .navlink.active, .sidebar a.nav.active {
-    background: linear-gradient(90deg, rgba(20,184,166,.22), rgba(20,184,166,.06)) !important;
-    box-shadow: inset 3px 0 0 #14b8a6;
+    background: linear-gradient(90deg, var(--teal-dim, rgba(20,184,166,.18)), transparent) !important;
+    box-shadow: inset 3px 0 0 var(--teal, #14b8a6);
   }
   body.gx-float .main { margin-left: calc(var(--gx-side, 230px) + 28px) !important; }
 }
@@ -138,7 +138,7 @@ table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scro
     min-height: 0 !important;
   }
   .gx-dock .ic { font-size: 19px; line-height: 1; }
-  .gx-dock .on { background: rgba(20,184,166,.18); color: #2dd4bf; }
+  .gx-dock .on { background: var(--teal-dim, rgba(20,184,166,.18)); color: var(--teal, #2dd4bf); }
   body.gx-float .main { padding-bottom: 104px !important; }
   body.gx-float .gx-burger { display: none !important; }
   body.gx-float.gx-has-burger .main { padding-top: 16px !important; }
@@ -155,3 +155,21 @@ html.gx-flip-out body { animation: gxFadeOut .16s ease-in both; pointer-events: 
 @media (prefers-reduced-motion: reduce) {
   body, .main, .wrap, html.gx-flip-out body { animation: none !important; }
 }
+
+/* ================= APPEARANCE: light theme touch-ups + compact density ================= */
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="light"] .sidebar { background: rgba(255,255,255,.82) !important; border-color: rgba(16,24,32,.10) !important; box-shadow: 0 18px 50px rgba(16,24,32,.14) !important; }
+html[data-theme="light"] .gx-dock { background: rgba(255,255,255,.88); border-color: rgba(16,24,32,.12); box-shadow: 0 14px 40px rgba(16,24,32,.18); }
+html[data-theme="light"] .gx-dock a, html[data-theme="light"] .gx-dock button { color: #5b6672; }
+html[data-theme="light"] .gx-dock .on { background: rgba(20,184,166,.16); color: #0f8f82; }
+html[data-theme="light"] .gx-burger { background: #fff; color: #101820; border-color: #dde3e9; }
+html[data-theme="light"] .rl-btn, html[data-theme="light"] .rl-panel { background: rgba(255,255,255,.92); color: #101820; border-color: #dde3e9; }
+html[data-theme="light"] .rl-item small, html[data-theme="light"] .rl-msg { color: #6b7683; }
+html[data-theme="light"] input, html[data-theme="light"] select, html[data-theme="light"] textarea { color-scheme: light; }
+
+html[data-density="compact"] .main { padding-top: 18px; padding-bottom: 18px; }
+html[data-density="compact"] .card { padding: 14px !important; }
+html[data-density="compact"] .card + .card, html[data-density="compact"] .grid { gap: 10px; }
+html[data-density="compact"] .navlink { padding-top: 7px !important; padding-bottom: 7px !important; }
+html[data-density="compact"] td, html[data-density="compact"] th { padding-top: 6px !important; padding-bottom: 6px !important; }
+html[data-density="compact"] h1 { margin-bottom: 6px; }

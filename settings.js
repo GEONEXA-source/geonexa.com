@@ -289,8 +289,11 @@ async function handleSavePreferences() {
 
     if (error) throw error;
 
+    // Make it the site-wide look: cache it so every page (and other open tabs) updates.
+    if (window.GeoTheme) GeoTheme.apply(readAppearanceFromForm(), { persist: true });
+
     statusEl.style.color = "var(--green)";
-    statusEl.textContent = "Saved.";
+    statusEl.textContent = "Saved — applied across the whole site.";
     setTimeout(() => { statusEl.textContent = ""; }, 2500);
   } catch (err) {
     console.error("Preferences save failed:", err);
@@ -327,8 +330,11 @@ async function handleSave(e) {
 
     if (error) throw error;
 
+    // Make it the site-wide look: cache it so every page (and other open tabs) updates.
+    if (window.GeoTheme) GeoTheme.apply(readAppearanceFromForm(), { persist: true });
+
     statusEl.style.color = "var(--green)";
-    statusEl.textContent = "Saved.";
+    statusEl.textContent = "Saved — applied across the whole site.";
 
     // Reflect the new name immediately in the top bar without a reload
     const name = updates.full_name || document.getElementById("fldEmail").value;
@@ -375,14 +381,8 @@ function applyAppearance(appearance) {
     sw.classList.toggle("active", sw.dataset.value === appearance.accent);
   });
 
-  const resolvedTheme = appearance.theme === "system"
-    ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
-    : appearance.theme;
-  document.documentElement.setAttribute("data-theme", resolvedTheme);
-  document.documentElement.setAttribute("data-density", appearance.density);
-
-  const accentHex = { teal: "#14b8a6", blue: "#3b82f6", purple: "#a855f7", green: "#22c55e" }[appearance.accent] || "#14b8a6";
-  document.documentElement.style.setProperty("--teal", accentHex);
+  // Apply everywhere on this page (and, once saved, on every page).
+  if (window.GeoTheme) GeoTheme.apply(appearance);
 }
 
 function wireAppearance() {
@@ -435,8 +435,11 @@ async function handleSaveAppearance() {
     const { error } = await supabaseClient.from("profiles").update({ preferences }).eq("id", currentUserId);
     if (error) throw error;
 
+    // Make it the site-wide look: cache it so every page (and other open tabs) updates.
+    if (window.GeoTheme) GeoTheme.apply(readAppearanceFromForm(), { persist: true });
+
     statusEl.style.color = "var(--green)";
-    statusEl.textContent = "Saved.";
+    statusEl.textContent = "Saved — applied across the whole site.";
     setTimeout(() => { statusEl.textContent = ""; }, 2500);
   } catch (err) {
     console.error("Appearance save failed:", err);
@@ -508,8 +511,11 @@ async function handleSaveNotifications() {
     const { error } = await supabaseClient.from("profiles").update({ preferences }).eq("id", currentUserId);
     if (error) throw error;
 
+    // Make it the site-wide look: cache it so every page (and other open tabs) updates.
+    if (window.GeoTheme) GeoTheme.apply(readAppearanceFromForm(), { persist: true });
+
     statusEl.style.color = "var(--green)";
-    statusEl.textContent = "Saved.";
+    statusEl.textContent = "Saved — applied across the whole site.";
     setTimeout(() => { statusEl.textContent = ""; }, 2500);
   } catch (err) {
     console.error("Notifications save failed:", err);
