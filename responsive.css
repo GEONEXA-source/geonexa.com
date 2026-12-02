@@ -242,3 +242,18 @@ html[data-theme="light"] #geonexaLoaderOverlay {
 html[data-theme="light"] #geonexaLoaderText { color: #0b1117 !important; font-weight: 600; }
 html[data-theme="light"] #geonexaLoaderBrand { color: #0f766e !important; }
 html[data-theme="light"] .geonexa-progress { background: rgba(16,24,32,.12) !important; }
+
+/* ===== Light mode: menu hover/active never turns black ===== */
+html[data-theme="light"] .navlink:hover, html[data-theme="light"] a.nav:hover,
+html[data-theme="light"] .sidebar a:hover {
+  background: var(--teal-dim, rgba(20,184,166,.14)) !important;
+  color: #0b1117 !important;
+}
+html[data-theme="light"] .navlink.active, html[data-theme="light"] a.nav.active { color: #0f766e !important; }
+html[data-theme="light"] .icon-btn:hover, html[data-theme="light"] .btn-outline:hover, html[data-theme="light"] .btn-ghost:hover,
+html[data-theme="light"] .chip:hover, html[data-theme="light"] .tool:hover {
+  background-color: var(--teal-dim, rgba(20,184,166,.14));
+}
+html[data-theme="light"] .btn-solid:hover, html[data-theme="light"] .btn.primary:hover, html[data-theme="light"] .btn-wide:hover {
+  background-color: var(--teal, #14b8a6);
+}
