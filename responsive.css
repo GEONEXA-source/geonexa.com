@@ -222,3 +222,9 @@ html[data-theme="light"] .table th { color: #3d4853; }
 html[data-theme="light"] .pill.active, html[data-theme="light"] .active.pill { color: #15803d; background: rgba(34,197,94,.16); }
 html[data-theme="light"] .pill.free { color: #92400e; background: rgba(234,179,8,.2); }
 html[data-theme="light"] .pill.role { color: #0f766e; background: rgba(20,184,166,.16); }
+
+/* ===== Admin: compact user list with "See more" ===== */
+#usersBody td { padding-top: 9px !important; padding-bottom: 9px !important; }
+.table-wrap.expanded { max-height: 460px; overflow: auto; }
+.table-wrap.expanded .table thead th { position: sticky; top: 0; background: var(--panel, #111923); z-index: 1; }
+#usersMore { min-width: 200px; }
