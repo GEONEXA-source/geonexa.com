@@ -233,3 +233,12 @@ html[data-theme="light"] .pill.role { color: #0f766e; background: rgba(20,184,16
 @media (max-width: 820px) {
   body.gx-float .hamburger, body.gx-float .hamb, body.gx-float #hamburgerBtn, body.gx-float #hamb { display: none !important; }
 }
+
+/* ===== Light mode: no black flash while moving between pages, light loading screen ===== */
+html[data-theme="light"], html[data-theme="light"] body { background-color: var(--bg, #f4f6f8); }
+html[data-theme="light"] #geonexaLoaderOverlay {
+  background: radial-gradient(900px 500px at 50% 35%, rgba(20,184,166,.10), transparent 60%), rgba(255,255,255,.94) !important;
+}
+html[data-theme="light"] #geonexaLoaderText { color: #0b1117 !important; font-weight: 600; }
+html[data-theme="light"] #geonexaLoaderBrand { color: #0f766e !important; }
+html[data-theme="light"] .geonexa-progress { background: rgba(16,24,32,.12) !important; }
