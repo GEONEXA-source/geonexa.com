@@ -6,12 +6,14 @@
   if (window.GeoTheme) return;
 
   var KEY = "geonexa_appearance";
-  var DEFAULTS = { theme: "dark", density: "comfortable", accent: "teal" };
+  var DEFAULTS = { theme: "dark", density: "comfortable", accent: "teal", textSize: "1", bold: false, contrast: false, reduceMotion: false };
   var ACCENT = { teal: "#14b8a6", blue: "#3b82f6", purple: "#a855f7", green: "#22c55e" };
   var LIGHT = {
     "--bg": "#f4f6f8", "--sidebar": "#ffffff", "--panel": "#ffffff", "--panel-alt": "#eef1f4",
-    "--border": "#dde3e9", "--text": "#101820", "--muted": "#6b7683"
+    "--border": "#c3ccd5", "--text": "#0b1117", "--muted": "#46515d"
   };
+  var HC_LIGHT = { "--text": "#000000", "--muted": "#222b33", "--border": "#4a5560" };
+  var HC_DARK  = { "--text": "#ffffff", "--muted": "#d6dee6", "--border": "#6b7c8d" };
   var root = document.documentElement;
   var current = null;
 
@@ -44,6 +46,17 @@
       if (theme === "light") root.style.setProperty(k, LIGHT[k]);
       else root.style.removeProperty(k); // dark = each page's own colours
     });
+    if (a.contrast) {
+      var hc = theme === "light" ? HC_LIGHT : HC_DARK;
+      Object.keys(hc).forEach(function (k) { root.style.setProperty(k, hc[k]); });
+    }
+    root.setAttribute("data-bold", a.bold ? "1" : "0");
+    root.setAttribute("data-contrast", a.contrast ? "1" : "0");
+    root.setAttribute("data-motion", a.reduceMotion ? "reduce" : "normal");
+    var z = parseFloat(a.textSize) || 1;
+    root.style.zoom = z === 1 ? "" : String(z);
+    root.setAttribute("data-zoom", z > 1 ? "1" : "0");
+    root.setAttribute("data-zoomlevel", String(z));
 
     var hex = ACCENT[a.accent] || ACCENT.teal;
     var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);

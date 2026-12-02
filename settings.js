@@ -356,7 +356,7 @@ async function handleSave(e) {
 }
 
 // ---------- Appearance ----------
-const DEFAULT_APPEARANCE = { theme: "dark", density: "comfortable", accent: "teal" };
+const DEFAULT_APPEARANCE = { theme: "dark", density: "comfortable", accent: "teal", textSize: "1", bold: false, contrast: false, reduceMotion: false };
 
 async function loadAppearance(userId) {
   let appearance = DEFAULT_APPEARANCE;
@@ -377,6 +377,10 @@ async function loadAppearance(userId) {
 function applyAppearance(appearance) {
   setSegmentedValue("themeSegmented", appearance.theme);
   setSegmentedValue("densitySegmented", appearance.density);
+  setSegmentedValue("textSizeSegmented", String(appearance.textSize || "1"));
+  const fb = document.getElementById("fldBoldText"); if (fb) fb.checked = !!appearance.bold;
+  const fc = document.getElementById("fldHighContrast"); if (fc) fc.checked = !!appearance.contrast;
+  const fm = document.getElementById("fldReduceMotion"); if (fm) fm.checked = !!appearance.reduceMotion;
   document.querySelectorAll("#accentSwatches .swatch").forEach((sw) => {
     sw.classList.toggle("active", sw.dataset.value === appearance.accent);
   });
@@ -386,11 +390,16 @@ function applyAppearance(appearance) {
 }
 
 function wireAppearance() {
-  document.querySelectorAll("#themeSegmented button, #densitySegmented button").forEach((btn) => {
+  document.querySelectorAll("#themeSegmented button, #densitySegmented button, #textSizeSegmented button").forEach((btn) => {
     btn.addEventListener("click", () => {
       setSegmentedValue(btn.closest(".segmented").id, btn.dataset.value);
       previewAppearance();
     });
+  });
+
+  ["fldBoldText", "fldHighContrast", "fldReduceMotion"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", previewAppearance);
   });
 
   document.querySelectorAll("#accentSwatches .swatch").forEach((sw) => {
@@ -415,6 +424,10 @@ function readAppearanceFromForm() {
     theme: getSegmentedValue("themeSegmented") || "dark",
     density: getSegmentedValue("densitySegmented") || "comfortable",
     accent: activeSwatch ? activeSwatch.dataset.value : "teal",
+    textSize: getSegmentedValue("textSizeSegmented") || "1",
+    bold: !!document.getElementById("fldBoldText")?.checked,
+    contrast: !!document.getElementById("fldHighContrast")?.checked,
+    reduceMotion: !!document.getElementById("fldReduceMotion")?.checked,
   };
 }
 

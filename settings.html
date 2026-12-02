@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="apply-theme.js?v=2"></script>
+<script src="apply-theme.js?v=4"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GeoNEXA AI — Settings</title>
@@ -176,7 +176,7 @@
     .field-grid{grid-template-columns:1fr;}
   }
 </style>
-<link rel="stylesheet" href="responsive.css?v=6">
+<link rel="stylesheet" href="responsive.css?v=8">
 <script defer src="responsive.js?v=4"></script>
 <script src="flip.js?v=2" defer></script>
 </head>
@@ -337,11 +337,50 @@
         </div>
       </div>
 
+      <div class="pref-section">
+        <div class="pref-section-head">
+          <h4>Accessibility &amp; Vision</h4>
+          <p>Make GeoNEXA easier to read. These apply on every page.</p>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-row-label">Text &amp; zoom size</div>
+            <div class="pref-row-sub">Makes everything bigger</div>
+          </div>
+          <div class="segmented" id="textSizeSegmented">
+            <button type="button" data-value="1">100%</button>
+            <button type="button" data-value="1.15">115%</button>
+            <button type="button" data-value="1.3">130%</button>
+            <button type="button" data-value="1.5">150%</button>
+          </div>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-row-label">Bold text</div>
+            <div class="pref-row-sub">Heavier letters that are easier to see</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="fldBoldText"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-row-label">High contrast</div>
+            <div class="pref-row-sub">Stronger text and borders, underlined links</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="fldHighContrast"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-row-label">Reduce motion</div>
+            <div class="pref-row-sub">Turns off page animations</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="fldReduceMotion"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
       <div class="form-actions">
         <button type="button" class="btn-solid" id="saveAppearanceBtn">Save appearance</button>
         <span class="save-status" id="appearanceSaveStatus"></span>
       </div>
-      <p class="security-note">Currently applies to this Settings page. Say the word and I'll wire it into Dashboard, Reports, and Map Explorer too.</p>
     </div>
 
     <!-- Notifications tab -->
