@@ -228,3 +228,8 @@ html[data-theme="light"] .pill.role { color: #0f766e; background: rgba(20,184,16
 .table-wrap.expanded { max-height: 460px; overflow: auto; }
 .table-wrap.expanded .table thead th { position: sticky; top: 0; background: var(--panel, #111923); z-index: 1; }
 #usersMore { min-width: 200px; }
+
+/* Phone: the floating dock's Menu button replaces each page's own ☰ */
+@media (max-width: 820px) {
+  body.gx-float .hamburger, body.gx-float .hamb, body.gx-float #hamburgerBtn, body.gx-float #hamb { display: none !important; }
+}

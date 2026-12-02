@@ -4,7 +4,7 @@
 // Cache-first for genuinely static assets (images, manifest) for speed.
 // Supabase API/Edge Function calls always go straight to the network.
 
-const CACHE_NAME = 'geonexa-cache-v14';
+const CACHE_NAME = 'geonexa-cache-v16';
 
 const CORE_ASSETS = [
   './manifest.json',
@@ -26,6 +26,7 @@ self.addEventListener('activate', (event) => {
       Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
+  event.waitUntil(self.registration.navigationPreload ? self.registration.navigationPreload.enable().catch(() => {}) : Promise.resolve());
   self.clients.claim();
 });
 
@@ -39,13 +40,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Third-party libraries (Leaflet, Supabase JS, fonts, map icons...) are versioned
+  // by URL, so serve them from cache instantly and refresh quietly in the background.
+  if (url.origin !== self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const net = fetch(req).then((response) => {
+          if (response && (response.ok || response.type === 'opaque')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || net;
+      })
+    );
+    return;
+  }
+
   const isCodeOrMarkup = url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname === '/' || req.mode === 'navigate';
 
   if (isCodeOrMarkup) {
     // Network-first: always get the latest code. Only fall back to
     // whatever's cached if the network genuinely fails (offline).
     event.respondWith(
-      fetch(req)
+      (event.preloadResponse ? Promise.resolve(event.preloadResponse) : Promise.resolve(undefined))
+        .then((pre) => pre || fetch(req))
         .then((response) => {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));

@@ -75,6 +75,11 @@
     }
   }
 
+  // Open connections to Supabase and the CDNs early, in parallel with page parsing
+  ["https://ogwckglzluhjwmucrodb.supabase.co", "https://unpkg.com", "https://cdn.jsdelivr.net"].forEach(function (h) {
+    try { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = ""; document.head.appendChild(l); } catch (_) {}
+  });
+
   window.GeoTheme = { apply: apply, read: read, defaults: DEFAULTS };
 
   // 1. Instantly from cache (no flash)
