@@ -42,6 +42,8 @@
     root.setAttribute("data-theme", theme);
     root.setAttribute("data-density", a.density);
     root.style.colorScheme = theme;
+    // Page background behind transitions & first paint: light stays light (no black flash)
+    root.style.backgroundColor = theme === "light" ? "#f4f6f8" : "#0a0e14";
 
     // Phone status bar / browser toolbar colour follows the theme (white in light mode)
     try {

@@ -145,7 +145,7 @@ table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scro
 }
 
 /* ================= PAGE TRANSITION (soft fade + rise) ================= */
-html { background: #080d13; }
+html { background: var(--bg, #0a0e14); }
 @keyframes gxFadeIn  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gxFadeOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes gxRise    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
