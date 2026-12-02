@@ -205,3 +205,20 @@ html[data-zoom="1"] .stats, html[data-zoom="1"] .grid-4, html[data-zoom="1"] .gr
 html[data-zoomlevel="1.3"] .grid-2, html[data-zoomlevel="1.5"] .grid-2,
 html[data-zoomlevel="1.3"] [class*="two-col"], html[data-zoomlevel="1.5"] [class*="two-col"],
 html[data-zoomlevel="1.3"] .dash-grid, html[data-zoomlevel="1.5"] .dash-grid { grid-template-columns: 1fr !important; }
+
+/* ================= BUTTONS (admin panel & shared .btn) ================= */
+.btn { transition: transform .12s ease, box-shadow .12s ease, background .15s, border-color .15s; letter-spacing: .01em; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.btn:active { transform: translateY(0); box-shadow: none; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger:hover { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.6); }
+
+html[data-theme="light"] .btn { background: #ffffff; color: #0b1117; border: 1px solid #aeb9c4; box-shadow: 0 1px 2px rgba(16,24,32,.08); }
+html[data-theme="light"] .btn:hover { background: #f1f4f7; box-shadow: 0 6px 16px rgba(16,24,32,.14); }
+html[data-theme="light"] .btn.primary { background: var(--teal, #14b8a6); border-color: var(--teal, #14b8a6); color: #04231d; }
+html[data-theme="light"] .btn.danger { background: #fff1f0; border-color: #f0a29b; color: #b42318; }
+html[data-theme="light"] .btn.danger:hover { background: #fee4e2; border-color: #e5645a; }
+html[data-theme="light"] .table th { color: #3d4853; }
+html[data-theme="light"] .pill.active, html[data-theme="light"] .active.pill { color: #15803d; background: rgba(34,197,94,.16); }
+html[data-theme="light"] .pill.free { color: #92400e; background: rgba(234,179,8,.2); }
+html[data-theme="light"] .pill.role { color: #0f766e; background: rgba(20,184,166,.16); }

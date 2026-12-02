@@ -10,6 +10,7 @@
   var ACCENT = { teal: "#14b8a6", blue: "#3b82f6", purple: "#a855f7", green: "#22c55e" };
   var LIGHT = {
     "--bg": "#f4f6f8", "--sidebar": "#ffffff", "--panel": "#ffffff", "--panel-alt": "#eef1f4",
+    "--side": "#ffffff", "--panel2": "#f1f4f7", "--surface": "#ffffff", "--gold": "#a16207",
     "--border": "#c3ccd5", "--text": "#0b1117", "--muted": "#46515d"
   };
   var HC_LIGHT = { "--text": "#000000", "--muted": "#222b33", "--border": "#4a5560" };
