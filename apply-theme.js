@@ -43,6 +43,13 @@
     root.setAttribute("data-density", a.density);
     root.style.colorScheme = theme;
 
+    // Phone status bar / browser toolbar colour follows the theme (white in light mode)
+    try {
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (!tc) { tc = document.createElement("meta"); tc.name = "theme-color"; document.head.appendChild(tc); }
+      tc.setAttribute("content", theme === "light" ? "#ffffff" : "#0a0e14");
+    } catch (_) {}
+
     Object.keys(LIGHT).forEach(function (k) {
       if (theme === "light") root.style.setProperty(k, LIGHT[k]);
       else root.style.removeProperty(k); // dark = each page's own colours
