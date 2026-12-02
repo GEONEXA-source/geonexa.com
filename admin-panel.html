@@ -12,7 +12,7 @@
 .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.mini-stat{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}.mini-stat span{font-size:11px;color:var(--muted)}.mini-stat strong{display:block;font-size:20px;margin-top:4px}
 .vp-tab{background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;font-weight:700;font-size:12.5px;padding:9px 12px;cursor:pointer}.vp-tab.active{color:var(--teal);border-color:var(--teal)}
 .vp-row{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
-</style><link rel="stylesheet" href="responsive.css?v=15">
+</style><link rel="stylesheet" href="responsive.css?v=16">
 <script defer src="responsive.js?v=4"></script>
 <script src="flip.js?v=3" defer></script>
 </head><body>
@@ -63,10 +63,28 @@
       </select>
     </div>
 
+    <div class="field">
+      <label>Send to</label>
+      <select id="broadcastAudience">
+        <option value="all">Everyone</option>
+        <option value="user">Real users only</option>
+        <option value="engineer">Engineers only</option>
+        <option value="notary">Notaries only</option>
+        <option value="specific">Specific people…</option>
+      </select>
+    </div>
+    <div class="field" id="audPicker" style="display:none;">
+      <label>Choose people</label>
+      <input type="text" id="audSearch" placeholder="Search by name or email…" autocomplete="off">
+      <div id="audResults" style="margin-top:8px;display:grid;gap:6px;"></div>
+      <div id="audChips" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+
     <div class="preview-box">
       <div class="pl">Preview</div>
       <div style="font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:3px;" id="previewTitle">Your title appears here</div>
       <div style="font-size:11.5px;color:var(--muted);line-height:1.5;" id="previewBody"></div>
+      <div style="font-size:10.5px;color:var(--teal);margin-top:6px;font-weight:700;" id="previewTo">To: all users</div>
     </div>
 
     <button id="broadcastBtn" class="btn-wide"><span id="broadcastBtnLabel">Send to all users</span></button>
@@ -144,12 +162,57 @@
   const btnLabel = document.getElementById("broadcastBtnLabel");
   const statusEl = document.getElementById("broadcastStatus");
   const durationEl = document.getElementById("broadcastDuration");
+  const audEl = document.getElementById("broadcastAudience");
+  const pickerEl = document.getElementById("audPicker");
+  const searchEl = document.getElementById("audSearch");
+  const resultsEl = document.getElementById("audResults");
+  const chipsEl = document.getElementById("audChips");
+  const picked = new Map(); // id -> label
+
+  const NAMES = { all: "all users", user: "real users", engineer: "engineers", notary: "notaries" };
+  function audienceName() { return audEl.value === "specific" ? (picked.size + " selected " + (picked.size === 1 ? "person" : "people")) : NAMES[audEl.value]; }
+  function sendLabel() { return "Send to " + audienceName(); }
+  function groupOf(u) {
+    const r = String(u.role || u.user_type || "").toLowerCase();
+    return ["engineer", "surveyor"].includes(r) ? "engineer" : ["notary", "notaire"].includes(r) ? "notary" : r === "admin" ? "admin" : "user";
+  }
+  function renderChips() {
+    chipsEl.innerHTML = "";
+    picked.forEach((label, id) => {
+      const c = document.createElement("span");
+      c.style.cssText = "display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--teal-dim,rgba(20,184,166,.14));color:var(--teal);";
+      c.textContent = label + " ";
+      const x = document.createElement("button");
+      x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Remove");
+      x.style.cssText = "background:none;border:none;color:inherit;cursor:pointer;font-size:11px;padding:0;";
+      x.onclick = () => { picked.delete(id); renderChips(); renderResults(); btnLabel.textContent = sendLabel(); };
+      c.appendChild(x); chipsEl.appendChild(c);
+    });
+  }
+  function renderResults() {
+    const q = searchEl.value.trim().toLowerCase();
+    resultsEl.innerHTML = "";
+    if (!q) return;
+    const list = (typeof users !== "undefined" ? users : []).filter(u => !picked.has(u.id) &&
+      [u.full_name, u.email, u.phone].some(v => String(v || "").toLowerCase().includes(q))).slice(0, 6);
+    if (!list.length) { resultsEl.innerHTML = '<div class="sub">No match.</div>'; return; }
+    list.forEach(u => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.style.cssText = "text-align:left;font-weight:600;font-size:12px;";
+      b.textContent = (u.full_name || "Unnamed") + " · " + (u.email || "") + " · " + groupOf(u);
+      b.onclick = () => { statusEl.textContent = ""; picked.set(u.id, u.full_name || u.email || "user"); searchEl.value = ""; renderResults(); renderChips(); btnLabel.textContent = sendLabel(); };
+      resultsEl.appendChild(b);
+    });
+  }
+  audEl.addEventListener("change", () => { statusEl.textContent = ""; pickerEl.style.display = audEl.value === "specific" ? "block" : "none"; btnLabel.textContent = sendLabel(); updatePreview(); });
+  searchEl.addEventListener("input", renderResults);
 
   function updatePreview() {
     titleCountEl.textContent = `${titleEl.value.length} / 100`;
     bodyCountEl.textContent = `${bodyEl.value.length} / 500`;
     previewTitleEl.textContent = titleEl.value.trim() || "Your title appears here";
     previewBodyEl.textContent = bodyEl.value.trim();
+    const tag = document.getElementById("previewTo"); if (tag) tag.textContent = "To: " + audienceName();
   }
   titleEl.addEventListener("input", updatePreview);
   bodyEl.addEventListener("input", updatePreview);
@@ -170,22 +233,39 @@
     statusEl.textContent = "";
 
     const durationHours = durationEl.value ? parseInt(durationEl.value, 10) : null;
+    const audience = audEl.value;
+    if (audience === "specific" && !picked.size) {
+      statusEl.textContent = "Choose at least one person.";
+      statusEl.style.color = "#ff8d8d";
+      btn.disabled = false; btn.style.opacity = "1"; btnLabel.textContent = sendLabel();
+      return;
+    }
 
-    const { error } = await supabaseClient.rpc("admin_broadcast_notification", {
-      p_title: title,
-      p_body: body || null,
-      p_duration_hours: durationHours,
-    });
+    let error;
+    if (audience === "all") {
+      ({ error } = await supabaseClient.rpc("admin_broadcast_notification", {
+        p_title: title, p_body: body || null, p_duration_hours: durationHours,
+      }));
+    } else {
+      ({ error } = await supabaseClient.rpc("admin_send_notification", {
+        p_title: title, p_body: body || null, p_duration_hours: durationHours,
+        p_audience: audience, p_user_ids: audience === "specific" ? Array.from(picked.keys()) : null,
+      }));
+      if (error && /admin_send_notification|schema cache|could not find/i.test(error.message || "")) {
+        error = { message: "Audience feature not installed yet — run supabase/notification-audience.sql in the Supabase SQL Editor." };
+      }
+    }
 
     btn.disabled = false;
     btn.style.opacity = "1";
-    btnLabel.textContent = "Send to all users";
+    btnLabel.textContent = sendLabel();
 
     if (error) {
       statusEl.textContent = "Failed: " + error.message;
       statusEl.style.color = "#ff8d8d";
     } else {
-      statusEl.textContent = "✓ Sent to all users";
+      statusEl.textContent = "✓ Sent to " + audienceName();
+      picked.clear(); renderChips();
       statusEl.style.color = "#22c55e";
       titleEl.value = "";
       bodyEl.value = "";
