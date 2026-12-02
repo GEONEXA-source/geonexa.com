@@ -12,7 +12,7 @@
 .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.mini-stat{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}.mini-stat span{font-size:11px;color:var(--muted)}.mini-stat strong{display:block;font-size:20px;margin-top:4px}
 .vp-tab{background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;font-weight:700;font-size:12.5px;padding:9px 12px;cursor:pointer}.vp-tab.active{color:var(--teal);border-color:var(--teal)}
 .vp-row{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
-</style><link rel="stylesheet" href="responsive.css?v=16">
+</style><link rel="stylesheet" href="responsive.css?v=18">
 <script defer src="responsive.js?v=4"></script>
 <script src="flip.js?v=3" defer></script>
 </head><body>
@@ -28,8 +28,9 @@
     <div class="stat"><span>Admins</span><strong id="admins">—</strong></div>
   </div>
 
+  <div class="tools-row">
   <!-- ===================== Broadcast Announcement ===================== -->
-  <section class="card" id="broadcastCard" style="max-width:560px;">
+  <section class="card" id="broadcastCard">
     <div class="card-head">
       <div class="mark2">📢</div>
       <div><div class="t1">Broadcast Announcement</div><div class="t2">Sent instantly to every user's notification bell</div></div>
@@ -91,20 +92,14 @@
     <div id="broadcastStatus" class="status" style="text-align:center;"></div>
     </div>
   </section>
-
-  <section class="card">
-    <div class="toolbar"><input class="search" id="search" placeholder="Search name, email, UPI, phone, province or role…"><button class="btn" id="refresh">↻ Refresh</button></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Contact</th><th>Role</th><th>Location</th><th>Subscription</th><th>Created</th><th>Action</th></tr></thead><tbody id="usersBody"><tr><td colspan="7" class="empty">Loading users…</td></tr></tbody></table></div>
-    <div style="text-align:center;margin-top:12px;"><button type="button" class="btn" id="usersMore" style="display:none;"></button></div>
-    <div class="status" id="status"></div>
-  </section>
-
   <!-- ===================== Professional Verification Review ===================== -->
-  <section class="card">
+  <section class="card" id="vpCard">
     <div class="card-head">
       <div class="mark2">🛡️</div>
-      <div><div class="t1">Professional Verification</div><div class="t2">Engineer and Notary document approvals — no one gets engineer/notary access without this</div></div>
+      <div><div class="t1">Professional Verification</div><div class="t2">Engineer &amp; Notary document approvals</div></div>
+      <button type="button" class="btn primary" id="vpToggle" style="margin-left:auto;">🛡️ Review requests <span id="vpPendingBadge" class="pill" style="display:none;background:#04231d;color:#fff;margin-left:4px;">0</span></button>
     </div>
+    <div id="vpBody" style="display:none;margin-top:16px;">
 
     <div class="mini-stats">
       <div class="mini-stat"><span>Active engineers</span><strong id="statEngActive">—</strong></div>
@@ -119,7 +114,17 @@
     </div>
 
     <div id="vpList"><div class="empty">Loading…</div></div>
+    </div>
   </section>
+  </div>
+
+  <section class="card">
+    <div class="toolbar"><input class="search" id="search" placeholder="Search name, email, UPI, phone, province or role…"><button class="btn" id="refresh">↻ Refresh</button></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Contact</th><th>Role</th><th>Location</th><th>Subscription</th><th>Created</th><th>Action</th></tr></thead><tbody id="usersBody"><tr><td colspan="7" class="empty">Loading users…</td></tr></tbody></table></div>
+    <div style="text-align:center;margin-top:12px;"><button type="button" class="btn" id="usersMore" style="display:none;"></button></div>
+    <div class="status" id="status"></div>
+  </section>
+
 
 </main>
 
