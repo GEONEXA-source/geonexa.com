@@ -36,7 +36,7 @@
     var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     var wanted = [
       ["dashboard.html", "🏠", "Home"], ["map-explorer.html", "🗺️", "Map"],
-      ["ai-assistant.html", "🤖", "AI"], ["alerts.html", "🔔", "Alerts"]
+      ["ai-assistant.html", "🤖", "AI"], ["messages.html", "💬", "Chat"], ["alerts.html", "🔔", "Alerts"]
     ];
     var dock = document.createElement("div");
     dock.className = "gx-dock";

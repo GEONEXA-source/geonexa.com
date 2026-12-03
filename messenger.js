@@ -301,7 +301,7 @@
     const isEng = ["engineer", "surveyor"].includes(role), isAdmin = role === "admin";
     me = { id: uid, name: (p && p.full_name) || data.session.user.email || "User", avatar: (p && p.avatar_url) || null };
     mode = isEng || isAdmin ? "engineer" : "client";
-    if (root.dataset.mode === "client" && isEng) { location.href = "engineer-panel.html#messages"; return; }
+    if (root.dataset.mode === "client" && (isEng || isAdmin)) { location.href = "engineer-panel.html#messages"; return; }
     const sub = !!(p && p.is_subscribed && (!p.subscription_expires_at || new Date(p.subscription_expires_at) > new Date()));
     if (isEng && !sub) { root.innerHTML = `<div class="m-app"><div class="m-chat" style="grid-column:1/-1"><div class="m-lock">🔒 Messaging is for subscribed engineers.<br><a class="btn-solid" style="margin-top:14px" href="subscription.html">View plans →</a></div></div></div>`; return; }
     subscribe();
