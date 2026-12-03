@@ -22,7 +22,7 @@ insert into public.feature_flags(key, label) values
   ('community','Community chat'), ('messages','Private messages'), ('map','Map Explorer'),
   ('ai','AI Assistant'), ('marketplace','Marketplace'), ('notaires','Notaires directory'),
   ('engineers','Find an Engineer'), ('engineer_panel','Engineer Panel'),
-  ('reports','Reports'), ('alerts','Alerts'), ('qs','QS Tracker')
+  ('reports','Reports'), ('alerts','Alerts'), ('qs','QS Tracker'), ('boq','BOQ & Drawing AI')
 on conflict (key) do nothing;
 
 create or replace function public.gx_feature_on(k text)

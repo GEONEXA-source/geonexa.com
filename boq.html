@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="apply-theme.js?v=8"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoNEXA AI — BOQ & Drawing AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--bg:#080b0f;--sidebar:#0a0d12;--panel:#0f151c;--panel-alt:#121a22;--border:#1d2833;--text:#f3f6f8;--muted:#8b99a6;--accent:#22e0ab;--accent-dim:#16a97f;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Inter",-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+  a{color:inherit;text-decoration:none;}
+  .sidebar{width:230px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px;}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#0d9488);display:flex;align-items:center;justify-content:center;font-weight:800;color:#06120e;}
+  nav{display:flex;flex-direction:column;gap:2px;}
+  .navlink{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:13.5px;color:var(--muted);font-weight:600;}
+  .navlink:hover{background:var(--panel-alt);color:var(--text);}
+  .navlink.active{background:rgba(34,224,171,.14);color:var(--accent);}
+  .main{margin-left:230px;flex:1;padding:22px 28px 48px;}
+  h1{font-size:24px;font-weight:800;}
+  .subtitle{font-size:12.5px;color:var(--muted);margin-top:4px;margin-bottom:20px;}
+  .tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border);}
+  .tab-btn{background:none;border:none;color:var(--muted);font-weight:700;font-size:13px;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;}
+  .tab-btn.active{color:var(--accent);border-color:var(--accent);}
+  .tab-pane{display:none;}
+  .tab-pane.active{display:block;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;}
+  .e-name{font-size:14.5px;font-weight:700;margin-bottom:4px;}
+  .e-row{font-size:12.5px;margin-bottom:5px;color:var(--muted);}
+  .field{margin-bottom:12px;max-width:420px;}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+  .field input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--panel-alt);color:var(--text);font-size:13px;}
+  .btn-solid{background:var(--accent);color:#06120e;border:none;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;}
+  .status-msg{font-size:12px;margin-top:10px;min-height:16px;}
+  .empty-state{text-align:center;padding:40px 16px;color:var(--muted);}
+</style>
+<link rel="stylesheet" href="responsive.css?v=18">
+<script defer src="responsive.js?v=7"></script>
+<script src="flip.js?v=3" defer></script>
+<script defer src="features.js?v=1"></script>
+<style>
+.bq{display:grid;gap:14px;max-width:900px}
+.bq .card{padding:16px}.bq h3{margin:0 0 10px;font-size:15px}
+.bq input,.bq select,.bq textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border,#1d2a38);background:var(--panel-alt,#121a22);color:inherit;font:inherit}
+.bq textarea{min-height:76px;resize:vertical}.bq label{display:block;font-size:12px;font-weight:700;opacity:.75;margin:10px 0 4px}
+.bq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bq-btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--accent,#2dd4a7);color:#06120e;font-size:14px}
+.bq-btn.ghost{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.45)}.bq-btn:disabled{opacity:.5}
+.bq-drop{border:2px dashed rgba(127,127,127,.5);border-radius:14px;padding:22px;text-align:center;cursor:pointer}
+.bq-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bq-files span{background:rgba(127,127,127,.18);padding:6px 10px;border-radius:8px;font-size:12.5px}
+.bq-sec{margin:14px 0 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent,#2dd4a7)}
+.bq-row{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
+.bq-row .r3{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px}.bq-row .amt{text-align:right;font-weight:800}
+.bq-row small{opacity:.65;display:block}.bq-x{border:0;background:transparent;color:#f87171;font-weight:700;cursor:pointer;justify-self:end;padding:0}
+.bq-warn{background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.35);border-radius:12px;padding:12px;font-size:13px}.bq-warn li{margin:4px 0}
+.bq-tot{display:grid;gap:6px;margin-top:12px}.bq-tot div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bq-tot input{width:84px;text-align:right}.bq-tot .g{font-size:18px;font-weight:800;border-top:1px solid rgba(127,127,127,.35);padding-top:8px}
+.bq-note{font-size:12px;opacity:.7;line-height:1.5}.bq-err{color:#f87171;font-size:13px;margin-top:8px}
+@media print{.sidebar,.gx-dock,.bq .noprint{display:none!important}.main{margin:0!important}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="brand"><div class="mark">G</div><div style="font-weight:800;font-size:14px;">GeoNEXA AI</div></div>
+  <nav>
+    <a class="navlink" href="dashboard.html">🏠 Dashboard</a>
+    <a class="navlink" href="marketplace.html">🏘️ Marketplace</a>
+    <a class="navlink" href="notaires.html">⚖️ Notaires</a>
+    <a class="navlink" href="engineers.html">👷 Find an Engineer</a>
+    <a class="navlink" href="messages.html">💬 Messages</a>
+    <a class="navlink" href="community.html">👥 Community</a>
+    <a class="navlink" href="qs-tracker.html">📐 QS Tracker</a>
+    <a class="navlink active" href="boq.html">🧮 BOQ &amp; Drawing AI</a>
+    <a class="navlink" href="settings.html">⚙️ Settings</a>
+  </nav>
+</div>
+<div class="main">
+  <h1>BOQ &amp; Drawing AI</h1>
+  <div class="subtitle">Upload measurement drawings. AI drafts the quantities, you add rates and get a priced BOQ.</div>
+  <div class="bq">
+    <div class="card noprint">
+      <h3>1. Upload drawings</h3>
+      <div class="bq-drop" id="drop">📐 Tap to choose drawings<br><small>Plan, section, elevation — PNG, JPG or PDF (up to 4 files)</small></div>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden>
+      <div class="bq-files" id="files"></div>
+      <div class="bq-grid">
+        <div><label>Project name</label><input id="pname" placeholder="e.g. 3-bedroom house, Huye"></div>
+        <div><label>Currency</label><input id="cur" value="RWF"></div>
+      </div>
+      <label>Scale, thicknesses and notes (helps accuracy)</label>
+      <textarea id="notes" placeholder="e.g. Scale 1:100. Walls 200 mm blockwork. Slab 150 mm. Ceiling height 3.0 m. Roof: iron sheets."></textarea>
+      <button class="bq-btn" id="go" type="button" style="margin-top:12px;width:100%">🤖 Analyse drawings &amp; draft BOQ</button>
+      <div class="bq-err" id="err"></div>
+    </div>
+    <div class="card" id="result" style="display:none">
+      <h3>2. Bill of Quantities <span id="sc" class="bq-note"></span></h3>
+      <p class="bq-note" id="sum"></p>
+      <div class="bq-warn" id="warn" style="display:none"></div>
+      <div id="rows"></div>
+      <button class="bq-btn ghost noprint" id="add" type="button">➕ Add item</button>
+      <div class="bq-tot" id="tot"></div>
+      <p class="bq-note">AI quantities are a draft taken from what it could read on your drawings. Check every line against the drawings before using it for pricing, tenders or payment.</p>
+      <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="bq-btn" id="save" type="button">💾 Save</button>
+        <button class="bq-btn ghost" id="csv" type="button">⬇️ Excel (CSV)</button>
+        <button class="bq-btn ghost" id="print" type="button">🖨️ Print / PDF</button>
+      </div>
+      <div class="bq-err" id="err2"></div>
+    </div>
+    <div class="card noprint"><h3>My saved BOQs</h3><div id="saved" class="bq-note">Loading…</div></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="config.js"></script>
+<script defer src="boq.js?v=1"></script>
+</body>
+</html>

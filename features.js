@@ -4,7 +4,7 @@
   var PAGE_KEY = {
     "map-explorer.html": "map", "ai-assistant.html": "ai", "marketplace.html": "marketplace", "notaires.html": "notaires",
     "engineers.html": "engineers", "engineer-panel.html": "engineer_panel", "reports.html": "reports", "alerts.html": "alerts",
-    "messages.html": "messages", "qs-tracker.html": "qs", "community.html": "community"
+    "messages.html": "messages", "qs-tracker.html": "qs", "boq.html": "boq", "community.html": "community"
   };
   function featureGate() {
     var tries = 0;
