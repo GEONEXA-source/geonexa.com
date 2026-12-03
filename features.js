@@ -46,7 +46,7 @@
             box.textContent = "⚠️ " + off[key] + " is switched OFF for users (you can still see it as admin)";
           } else {
             box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0">' + off[key] + ' is switched off for now</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">The GeoNEXA team is working on it. Everything else still works — please check back soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
+            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0">' + off[key] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
           }
           document.body.appendChild(box);
         }
@@ -70,7 +70,7 @@
     var m = document.createElement("div"); m.id = "gxSoon";
     m.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
     m.innerHTML = '<div style="background:#0f1620;color:#e8edf2;border:1px solid #1d2a38;border-radius:18px;padding:28px 24px;max-width:340px;width:100%;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif">' +
-      '<div style="font-size:44px">🚀</div><h3 style="margin:10px 0 6px">' + name + '</h3><p style="margin:0 0 18px;color:#9fb0c2;line-height:1.5">This function is coming soon. We are finishing it and will let you know when it opens.</p>' +
+      '<div style="font-size:44px">🚀</div><h3 style="margin:10px 0 6px">' + name + '</h3><p style="margin:0 0 18px;color:#9fb0c2;line-height:1.5">This function is under preparation and correction. It will be uploaded soon.</p>' +
       '<button type="button" style="background:#14b8a6;color:#04231d;border:0;border-radius:10px;padding:11px 26px;font-weight:700;cursor:pointer">OK</button></div>';
     m.addEventListener("click", function (e) { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); });
     document.body.appendChild(m);
@@ -94,7 +94,7 @@
     if (!SOON[here]) return;
     var box = document.createElement("div"); box.id = "gxSoonPage";
     box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-    box.innerHTML = '<div style="font-size:52px">🚀</div><h2 style="margin:0">' + SOON[here] + ' — coming soon</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">We are finishing this function. It will open very soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
+    box.innerHTML = '<div style="font-size:52px">🚀</div><h2 style="margin:0">' + SOON[here] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
     if (role !== "admin" && !open[here]) document.body.appendChild(box);
   }
 
