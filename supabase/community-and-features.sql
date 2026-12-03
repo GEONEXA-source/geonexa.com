@@ -18,11 +18,13 @@ alter table public.feature_flags enable row level security;
 drop policy if exists "ff_read" on public.feature_flags;
 create policy "ff_read" on public.feature_flags for select to anon, authenticated using (true);
 
-insert into public.feature_flags(key, label) values
-  ('community','Community chat'), ('messages','Private messages'), ('map','Map Explorer'),
-  ('ai','AI Assistant'), ('marketplace','Marketplace'), ('notaires','Notaires directory'),
-  ('engineers','Find an Engineer'), ('engineer_panel','Engineer Panel'),
-  ('reports','Reports'), ('alerts','Alerts'), ('qs','QS Tracker'), ('boq','BOQ & Drawing AI')
+insert into public.feature_flags(key, label, enabled) values
+  ('community','Community chat',true), ('messages','Private messages',true), ('map','Map Explorer',true),
+  ('ai','AI Assistant',true), ('marketplace','Marketplace',true), ('notaires','Notaires directory',true),
+  ('engineers','Find an Engineer',true), ('engineer_panel','Engineer Panel',true),
+  ('reports','Reports',true), ('alerts','Alerts',true),
+  ('property_analysis','Property Analysis',true), ('saved','Saved Properties',true),
+  ('qs','QS Tracker (OFF = coming soon)',false), ('boq','BOQ & Drawing AI (OFF = coming soon)',false)
 on conflict (key) do nothing;
 
 create or replace function public.gx_feature_on(k text)

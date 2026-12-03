@@ -4,7 +4,8 @@
   var PAGE_KEY = {
     "map-explorer.html": "map", "ai-assistant.html": "ai", "marketplace.html": "marketplace", "notaires.html": "notaires",
     "engineers.html": "engineers", "engineer-panel.html": "engineer_panel", "reports.html": "reports", "alerts.html": "alerts",
-    "messages.html": "messages", "qs-tracker.html": "qs", "boq.html": "boq", "community.html": "community"
+    "messages.html": "messages", "community.html": "community",
+    "property-analysis.html": "property_analysis", "saved-properties.html": "saved"
   };
   function featureGate() {
     var tries = 0;
@@ -57,6 +58,8 @@
 // ---- Coming soon: visible in the menu with a 🔒, but only admins can open it for now ----
 (function () {
   var SOON = { "qs-tracker.html": "QS Tracker", "boq.html": "BOQ & Drawing AI" };
+  var KEY = { "qs-tracker.html": "qs", "boq.html": "boq" };
+  var open = {}; // pages the admin has switched ON for everyone
   var role = null;
   try { var c = JSON.parse(sessionStorage.getItem("gx_flags") || "null"); if (c && c.role) role = c.role; } catch (_) {}
   var here = (location.pathname.split("/").pop() || "").toLowerCase();
@@ -77,12 +80,12 @@
       var h = (a.getAttribute("href") || "").split("?")[0].split("#")[0].toLowerCase();
       if (!SOON[h] || a.dataset.soon) return;
       a.dataset.soon = h;
-      if (role !== "admin" && !/🔒/.test(a.textContent)) a.insertAdjacentHTML("beforeend", ' <span style="opacity:.7;font-size:.85em">🔒</span>');
+      if (role !== "admin" && !open[h] && !/🔒/.test(a.textContent)) a.insertAdjacentHTML("beforeend", ' <span style="opacity:.7;font-size:.85em">🔒</span>');
     });
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-soon]");
-    if (!a || role === "admin") return;
+    if (!a || role === "admin" || open[a.dataset.soon]) return;
     e.preventDefault(); e.stopPropagation(); modal(SOON[a.dataset.soon]);
   }, true);
 
@@ -91,7 +94,7 @@
     var box = document.createElement("div"); box.id = "gxSoonPage";
     box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
     box.innerHTML = '<div style="font-size:52px">🚀</div><h2 style="margin:0">' + SOON[here] + ' — coming soon</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">We are finishing this function. It will open very soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
-    if (role !== "admin") document.body.appendChild(box);
+    if (role !== "admin" && !open[here]) document.body.appendChild(box);
   }
 
   function resolveRole() {
@@ -106,10 +109,15 @@
         if (!s.data || !s.data.session) return;
         var p = await window.supabaseClient.from("profiles").select("role,user_type").eq("id", s.data.session.user.id).single();
         role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase() || "user";
-        if (role === "admin") {
-          var o = document.getElementById("gxSoonPage"); if (o) o.remove();
-          document.querySelectorAll("a[data-soon] span").forEach(function (sp) { if (sp.textContent.trim() === "🔒") sp.remove(); });
-        }
+        try {
+          var fl = await window.supabaseClient.from("feature_flags").select("key,enabled");
+          (fl.data || []).forEach(function (r) { Object.keys(KEY).forEach(function (pg) { if (KEY[pg] === r.key && r.enabled) open[pg] = true; }); });
+        } catch (_) {}
+        var anyOpen = Object.keys(open).length > 0;
+        if (role === "admin" || open[here]) { var o = document.getElementById("gxSoonPage"); if (o) o.remove(); }
+        document.querySelectorAll("a[data-soon]").forEach(function (a) {
+          if (role === "admin" || open[a.dataset.soon]) a.querySelectorAll("span").forEach(function (sp) { if (sp.textContent.trim() === "🔒") sp.remove(); });
+        });
       } catch (_) {}
     }
   }

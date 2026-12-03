@@ -52,5 +52,5 @@ create policy qs_prog_own on public.qs_progress for all to authenticated
 
 -- feature switch so admin can turn the QS Tracker on/off (needs community-and-features.sql first; harmless otherwise)
 do $$ begin
-  insert into public.feature_flags(key, label) values ('qs', 'QS Tracker') on conflict (key) do nothing;
+  insert into public.feature_flags(key, label, enabled) values ('qs', 'QS Tracker (OFF = coming soon)', false) on conflict (key) do nothing;
 exception when undefined_table then null; end $$;
