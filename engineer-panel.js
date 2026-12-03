@@ -21,9 +21,10 @@ async function init(){
   if(p.error){if(window.hideLoader)hideLoader();showLocked("Profile could not be loaded. Check the profiles table and RLS policy.");return;}
   profile=p.data;
   const role=(profile.role||profile.user_type||"").toLowerCase();
-  if(!["engineer","surveyor"].includes(role)){location.href=role==="admin"?"admin-panel.html":"dashboard.html";return;}
-  subscribed=!!(profile.is_subscribed&&(!profile.subscription_expires_at||new Date(profile.subscription_expires_at)>new Date()));
-  document.getElementById("planBadge").textContent=subscribed?"✓ Full Engineer Access":"Free plan — subscription required";
+  const isAdmin=role==="admin";
+  if(!isAdmin&&!["engineer","surveyor"].includes(role)){location.href="dashboard.html";return;}
+  subscribed=isAdmin||!!(profile.is_subscribed&&(!profile.subscription_expires_at||new Date(profile.subscription_expires_at)>new Date()));
+  document.getElementById("planBadge").textContent=isAdmin?"Admin access":subscribed?"✓ Full Engineer Access":"Free plan — subscription required";
   if(window.hideLoader)hideLoader();
   if(!subscribed){showLocked();return;}
   document.getElementById("workspace").style.display="grid";
