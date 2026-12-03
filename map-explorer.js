@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 // ---------- Map ----------
 function initMap() {
-  explorerMap = L.map("fullMap").setView([-1.9403, 29.8739], 8); // Rwanda center
+  explorerMap = L.map("fullMap").setView([-1.9403, 29.8739], (function(){try{var z=Number((JSON.parse(localStorage.getItem("gx_prefs")||"{}")).default_zoom);return z>=1&&z<=18?z:8;}catch(_){return 8;}})()); // Rwanda center
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
     maxZoom: 18,

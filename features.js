@@ -25,6 +25,7 @@
           if (s.data && s.data.session) {
             var p = await window.supabaseClient.from("profiles").select("role,user_type,preferences").eq("id", s.data.session.user.id).single();
             role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase();
+            try { if (p.data && p.data.preferences) localStorage.setItem("gx_prefs", JSON.stringify(p.data.preferences)); } catch (_) {}
             try { var mh = p.data && p.data.preferences && p.data.preferences.menu_hidden; if (Array.isArray(mh)) localStorage.setItem("gx_menu_hidden", JSON.stringify(mh)); } catch (_) {}
           }
           flags = { t: Date.now(), role: role, list: r.data };

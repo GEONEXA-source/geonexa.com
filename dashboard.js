@@ -669,7 +669,7 @@ function initMap() {
   const mapEl = document.getElementById("map");
   if (!mapEl || typeof L === "undefined") return;
 
-  dashMap = L.map("map").setView([-1.9403, 29.8739], 8); // Rwanda center
+  dashMap = L.map("map").setView([-1.9403, 29.8739], (function(){try{var z=Number((JSON.parse(localStorage.getItem("gx_prefs")||"{}")).default_zoom);return z>=1&&z<=18?z:8;}catch(_){return 8;}})()); // Rwanda center
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
     maxZoom: 18,

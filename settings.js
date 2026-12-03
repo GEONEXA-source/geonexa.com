@@ -290,6 +290,7 @@ async function handleSavePreferences() {
       .eq("id", currentUserId);
 
     if (error) throw error;
+    try { localStorage.setItem("gx_prefs", JSON.stringify(preferences)); } catch (_) {}
 
     // Make it the site-wide look: cache it so every page (and other open tabs) updates.
     if (window.GeoTheme) GeoTheme.apply(readAppearanceFromForm(), { persist: true });
