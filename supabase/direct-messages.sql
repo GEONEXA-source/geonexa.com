@@ -24,6 +24,11 @@ create table if not exists public.direct_messages(
 create index if not exists dm_recipient_unread on public.direct_messages(recipient_id, read_at);
 create index if not exists dm_pair_time on public.direct_messages(sender_id, recipient_id, created_at desc);
 
+-- WhatsApp-style extras (forwarded label, delete for me / for everyone)
+alter table public.direct_messages add column if not exists forwarded boolean not null default false;
+alter table public.direct_messages add column if not exists deleted_for_all boolean not null default false;
+alter table public.direct_messages add column if not exists hidden_by uuid[] not null default '{}';
+
 alter table public.direct_messages enable row level security;
 drop policy if exists "dm_read_own" on public.direct_messages;
 drop policy if exists "dm_send" on public.direct_messages;
@@ -66,9 +71,10 @@ returns table(user_id uuid, full_name text, avatar_url text, role_group text,
 language sql stable security definer set search_path = public as $$
   with m as (
     select case when sender_id = auth.uid() then recipient_id else sender_id end as other,
-           message, created_at, sender_id, recipient_id, read_at
+           case when deleted_for_all then '🚫 This message was deleted' else message end as message,
+           created_at, sender_id, recipient_id, read_at
     from public.direct_messages
-    where auth.uid() in (sender_id, recipient_id)
+    where auth.uid() in (sender_id, recipient_id) and not (auth.uid() = any(hidden_by))
   ),
   last as (select distinct on (other) other, message, created_at, sender_id from m order by other, created_at desc),
   un as (select other, count(*)::int c from m where recipient_id = auth.uid() and read_at is null group by other)
@@ -89,6 +95,22 @@ returns void language sql security definer set search_path = public as $$
   where recipient_id = auth.uid() and sender_id = p_other and read_at is null
 $$;
 
+-- Delete for me: hides the message only for you
+create or replace function public.delete_message_for_me(p_id uuid)
+returns void language sql security definer set search_path = public as $$
+  update public.direct_messages set hidden_by = array_append(hidden_by, auth.uid())
+  where id = p_id and auth.uid() in (sender_id, recipient_id) and not (auth.uid() = any(hidden_by))
+$$;
+
+-- Delete for everyone: only the sender, text is wiped
+create or replace function public.delete_message_for_everyone(p_id uuid)
+returns void language sql security definer set search_path = public as $$
+  update public.direct_messages set deleted_for_all = true, message = '🚫'
+  where id = p_id and sender_id = auth.uid()
+$$;
+
+grant execute on function public.delete_message_for_me(uuid) to authenticated;
+grant execute on function public.delete_message_for_everyone(uuid) to authenticated;
 grant execute on function public.get_chat_engineers() to authenticated;
 grant execute on function public.my_conversations() to authenticated;
 grant execute on function public.mark_conversation_read(uuid) to authenticated;
