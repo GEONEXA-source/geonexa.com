@@ -23,7 +23,6 @@ const ROLE_LENS = {
 document.addEventListener("DOMContentLoaded", init);
 async function init(){
  try{
-  if(window.showLoader)showLoader("Loading your workspace…");
 
   // Consume any handed-off location immediately, no matter what happens
   // next on this page. If this is skipped until after the subscription
@@ -95,7 +94,6 @@ async function sendMessage(e){e.preventDefault();const input=document.getElement
    await supabaseClient.rpc("record_ai_attempt",{p_user_id:session.user.id});
  }catch(_){ /* fail open — never block on the limiter itself misbehaving */ }
  append("user",msg);input.value="";const thinking=append("assistant","Thinking…");
- if(window.showLoader)showLoader("Asking the AI Assistant…");
  const apiMessage=`${cfg.promptPrefix}${ROLE_LENS[currentRole] ? " " + ROLE_LENS[currentRole] : ""}\n\nQuestion: ${msg}`;
  try{const res=await fetch(ENGINEER_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`},body:JSON.stringify({message:apiMessage,context:{user_type:profile.user_type,role:profile.role,plan:planLevel,workspace:"engineer"},location:selectedLocation})});const data=await res.json();if(!res.ok)throw new Error(data.error||`AI request failed (${res.status})`);thinking.textContent=data.reply||"No response received.";latestAnalysis={message:msg,reply:data.reply||"No response received.",location:selectedLocation,plan:planLevel,timestamp:new Date().toISOString()};sessionStorage.setItem("geonexa_latest_ai_analysis",JSON.stringify(latestAnalysis));sessionStorage.setItem("geonexa_report_payload",JSON.stringify(latestAnalysis));document.getElementById("reportBtn").disabled=false;document.getElementById("reportStatus").textContent="Full report ready — you can generate and download the PDF.";}catch(err){thinking.textContent="AI Assistant error: "+(err.message||err);}finally{btn.disabled=false;if(window.hideLoader)hideLoader();}}
 function append(role,text){const row=document.createElement("div");row.className=`msg ${role}`;row.textContent=text;document.getElementById("chatLog").appendChild(row);document.getElementById("chatLog").scrollTop=999999;return row;}

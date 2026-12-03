@@ -3,7 +3,6 @@ let session = null, profile = null, subscribed = false, selectedLocation = null,
 
 document.addEventListener("DOMContentLoaded", init);
 async function init(){
-  if(window.showLoader)showLoader("Loading your workspace…");
 
   // Consume any handed-off location immediately, regardless of what this
   // page decides below — otherwise an unsubscribed user hits the locked
