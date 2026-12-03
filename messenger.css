@@ -132,3 +132,9 @@ html[data-theme="light"] .m-actions button.danger { color: #c0262d; }
 #mSheet { z-index: 12; }
 .m-fwd, .m-from { padding-right: 24px; }
 .m-opt { z-index: 2; }
+.m-opt-c { position:absolute; top:2px; right:6px; display:flex; gap:4px; }
+.m-opt-c button { border:0; border-radius:8px; background:rgba(0,0,0,.14); color:var(--m-ink); font-size:12px; padding:3px 7px; cursor:pointer; }
+.m-role { font-size:10px; font-weight:700; opacity:.65; margin-left:6px; text-transform:uppercase; }
+.m-row.m-announce .m-bubble { background: #fde68a !important; }
+.m-opt-c { position: static; justify-content: flex-end; margin-top: 6px; order: 9; }
+.m-bubble .m-opt-c { display: flex; }
