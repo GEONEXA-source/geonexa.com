@@ -12,6 +12,10 @@
 .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.mini-stat{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}.mini-stat span{font-size:11px;color:var(--muted)}.mini-stat strong{display:block;font-size:20px;margin-top:4px}
 .vp-tab{background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;font-weight:700;font-size:12.5px;padding:9px 12px;cursor:pointer}.vp-tab.active{color:var(--teal);border-color:var(--teal)}
 .vp-row{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+  .rl-drop{width:100%;display:grid;gap:6px;justify-items:center;padding:22px 14px;border:2px dashed rgba(45,212,167,.45);border-radius:16px;background:rgba(45,212,167,.06);color:inherit;font:inherit;cursor:pointer;text-align:center}
+  .rl-drop:hover{background:rgba(45,212,167,.12)}.rl-drop .rl-ic{font-size:28px}.rl-drop small{opacity:.65}
+  .rl-up{display:grid;gap:10px;margin-top:12px}.rl-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
+  .rl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#2dd4a7);transition:width .2s}
   .rl-in{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border,#1d2a38);background:var(--panel2,#121a22);color:inherit;font:inherit;}
 </style><link rel="stylesheet" href="responsive.css?v=18">
 <script defer src="responsive.js?v=7"></script>
@@ -136,12 +140,20 @@
   <!-- ===================== Raster layers ===================== -->
   <section class="card" id="rasterCard">
     <div class="card-head"><div class="mark2">🛰️</div><div><div class="t1">Raster layers</div><div class="t2">Add a big raster (COG on Cloudflare R2) to Map Explorer, then switch it on</div></div></div>
-    <div style="display:grid;gap:8px;margin-top:12px;">
+    <div class="rl-up" id="rlUp">
+      <input id="rasterFile" type="file" accept=".tif,.tiff,image/tiff" hidden>
+      <button type="button" class="rl-drop" id="rlPick"><span class="rl-ic">⬆️</span><b id="rlPickTxt">Upload a GeoTIFF from your device</b><small>.tif / .tiff — big files are fine, they go straight to Cloudflare R2</small></button>
+      <div class="rl-bar" id="rlBar" style="display:none"><i id="rlBarIn"></i></div>
+      <button id="uploadRasterBtn" class="btn-wide" type="button" style="display:none">🚀 Upload &amp; publish layer</button>
+      <p id="uploadStatus" class="status" style="text-align:center;margin:0"></p>
+    </div>
+    <div class="t2" style="margin:14px 0 6px;text-align:center">— or add a file that is already on R2 —</div>
+    <div style="display:grid;gap:8px;">
       <input id="rlName" placeholder="Layer name (e.g. Rwanda DEM)" class="rl-in">
       <input id="rlDesc" placeholder="Short description (optional)" class="rl-in">
       <input id="rlUrl" placeholder="Public R2 link to the .tif file" class="rl-in" inputmode="url">
       <div style="display:flex;gap:8px"><input id="rlMin" placeholder="Min value" class="rl-in" inputmode="decimal"><input id="rlMax" placeholder="Max value" class="rl-in" inputmode="decimal"></div>
-      <button id="rlAdd" class="btn-wide" type="button">➕ Add layer</button>
+      <button id="rlAdd" class="btn-wide" type="button" style="background:transparent;border:1px solid var(--border,#1d2a38);color:inherit">➕ Add by link</button>
     </div>
     <div id="rlStatus" class="status" style="text-align:center;"></div>
     <div id="rlList" style="display:grid;gap:8px;margin-top:10px;"></div>
@@ -154,26 +166,10 @@
 <script src="loader.js"></script>
 <script src="admin-panel.js"></script>
 <script src="admin-features.js?v=1"></script>
-<script src="admin-raster.js?v=1"></script>
+<script src="admin-raster.js?v=2"></script>
      
 
-<section id="raster-upload-section">
-  <h2>Upload Raster Data</h2>
 
-  <p>Select a GeoTIFF raster (.tif or .tiff)</p>
-
-  <input
-    type="file"
-    id="rasterFile"
-    accept=".tif,.tiff,image/tiff"
-  />
-
-  <button id="uploadRasterBtn">
-    Upload Raster
-  </button>
-
-  <p id="uploadStatus"></p>
-</section>
 
 
 <script>
@@ -420,97 +416,6 @@
     // check a moment to settle before hitting admin-only RPCs.
     setTimeout(() => { loadRequests(); loadCounts(); }, 300);
        
-// ======================================
-// GEONEXA RASTER UPLOAD SYSTEM
-// Supabase Authentication + Cloudflare R2
-// ======================================
-
-const uploadButton = document.getElementById("uploadRasterBtn");
-const rasterInput = document.getElementById("rasterFile");
-const uploadStatus = document.getElementById("uploadStatus");
-
-uploadButton.addEventListener("click", async () => {
-  try {
-    // STEP 1: Check selected raster
-    const file = rasterInput.files[0];
-
-    if (!file) {
-      throw new Error("Please select a raster file first.");
-    }
-
-    if (!/\.(tif|tiff)$/i.test(file.name)) {
-      throw new Error("Only GeoTIFF files are accepted.");
-    }
-
-    uploadStatus.textContent = "Checking login...";
-
-    // STEP 2: Get existing Supabase login session
-    const {
-      data: { session },
-      error: sessionError
-    } = await supabase.auth.getSession();
-
-    if (sessionError || !session) {
-      throw new Error("Please log in to GEONEXA first.");
-    }
-
-    // STEP 3: Request secure upload URL from Edge Function
-    uploadStatus.textContent = "Connecting to raster storage...";
-
-    const contentType = file.type || "application/octet-stream";
-
-    const { data, error } = await supabase.functions.invoke(
-      "smooth-action",
-      {
-        body: {
-          fileName: file.name,
-          contentType: contentType
-        },
-        headers: {
-          Authorization: `Bearer ${session.access_token}`
-        }
-      }
-    );
-
-    if (error) {
-      throw error;
-    }
-
-    if (!data || !data.success || !data.uploadUrl) {
-      throw new Error(data?.error || "Could not create upload URL.");
-    }
-
-    // STEP 4: Upload actual raster directly to Cloudflare R2
-    uploadStatus.textContent = "Uploading raster to Cloudflare R2...";
-
-    const uploadResponse = await fetch(data.uploadUrl, {
-      method: "PUT",
-      headers: {
-        "Content-Type": contentType
-      },
-      body: file
-    });
-
-    if (!uploadResponse.ok) {
-      throw new Error(
-        `R2 upload failed: ${uploadResponse.status}`
-      );
-    }
-
-    // STEP 5: Report successful upload
-    uploadStatus.textContent =
-      "Raster uploaded successfully to GEONEXA!";
-
-    console.log("Raster storage key:", data.objectKey);
-
-  } catch (error) {
-    console.error("Raster upload error:", error);
-
-    uploadStatus.textContent =
-      "Upload failed: " + error.message;
-  }
-});
-
   });
 })();
 </script>
