@@ -23,8 +23,9 @@
           if (r.error || !r.data) return;
           var s = await window.supabaseClient.auth.getSession(), role = "";
           if (s.data && s.data.session) {
-            var p = await window.supabaseClient.from("profiles").select("role,user_type").eq("id", s.data.session.user.id).single();
+            var p = await window.supabaseClient.from("profiles").select("role,user_type,preferences").eq("id", s.data.session.user.id).single();
             role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase();
+            try { var mh = p.data && p.data.preferences && p.data.preferences.menu_hidden; if (Array.isArray(mh)) localStorage.setItem("gx_menu_hidden", JSON.stringify(mh)); } catch (_) {}
           }
           flags = { t: Date.now(), role: role, list: r.data };
           try { sessionStorage.setItem("gx_flags", JSON.stringify(flags)); } catch (_) {}
@@ -123,4 +124,22 @@
   }
   function start() { decorate(); gatePage(); resolveRole(); setTimeout(decorate, 800); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+
+// ---- Personal menu: each user can hide buttons they don't need (Settings → My menu buttons) ----
+(function () {
+  var PAGES = { map: "map-explorer.html", ai: "ai-assistant.html", marketplace: "marketplace.html", notaires: "notaires.html", engineers: "engineers.html",
+    reports: "reports.html", alerts: "alerts.html", messages: "messages.html", community: "community.html", property_analysis: "property-analysis.html", saved: "saved-properties.html" };
+  function apply() {
+    var hidden = []; try { hidden = JSON.parse(localStorage.getItem("gx_menu_hidden") || "[]"); } catch (_) {}
+    if (!Array.isArray(hidden)) return;
+    hidden.forEach(function (k) {
+      var pg = PAGES[k]; if (!pg) return;
+      document.querySelectorAll('.sidebar a[href^="' + pg + '"], .gx-dock a[href^="' + pg + '"]').forEach(function (a) { a.style.display = "none"; });
+    });
+  }
+  function start() { apply(); setTimeout(apply, 600); setTimeout(apply, 1800); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  window.addEventListener("storage", function (e) { if (e.key === "gx_menu_hidden") apply(); });
 })();

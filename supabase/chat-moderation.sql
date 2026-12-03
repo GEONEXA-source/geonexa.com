@@ -2,10 +2,29 @@
 -- Run once in Supabase → SQL Editor. Safe to run again.
 
 create or replace function public.gx_is_admin()
-returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce((select lower(coalesce(to_jsonb(p)->>'role', to_jsonb(p)->>'user_type','')) = 'admin'
-                   from public.profiles p where p.id = auth.uid()), false)
+returns boolean language plpgsql stable security definer set search_path = public as $$
+declare r boolean := false; v boolean;
+begin
+  select (lower(coalesce(to_jsonb(p)->>'role', to_jsonb(p)->>'user_type','')) in ('admin','owner','superadmin','super_admin')
+          or lower(coalesce(to_jsonb(p)->>'is_owner','false')) in ('true','t','1')
+          or lower(coalesce(to_jsonb(p)->>'is_admin','false')) in ('true','t','1'))
+    into r from public.profiles p where p.id = auth.uid();
+  if coalesce(r,false) then return true; end if;
+  -- your existing admin helpers, if the project has them
+  begin execute 'select public.is_admin()' into v; if coalesce(v,false) then return true; end if; exception when others then null; end;
+  begin execute 'select public.admin()' into v; if coalesce(v,false) then return true; end if; exception when others then null; end;
+  return false;
+end $$;
+
+-- shows what the database sees for the logged-in account (used to explain "Admins only")
+create or replace function public.gx_whoami()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('role', to_jsonb(p)->>'role', 'user_type', to_jsonb(p)->>'user_type',
+           'is_owner', to_jsonb(p)->>'is_owner', 'is_admin', to_jsonb(p)->>'is_admin') from public.profiles p where p.id = auth.uid()),
+         jsonb_build_object('note','no profile row for this login'))
 $$;
+grant execute on function public.gx_is_admin() to authenticated;
+grant execute on function public.gx_whoami() to authenticated;
 
 create or replace function public.admin_list_group_messages(p_limit int default 200)
 returns jsonb language plpgsql stable security definer set search_path = public, cadastral as $$

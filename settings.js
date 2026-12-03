@@ -272,7 +272,9 @@ async function handleSavePreferences() {
   statusEl.textContent = "Saving…";
   if (window.showLoader) showLoader("Saving preferences…");
 
+  const { data: curP } = await supabaseClient.from("profiles").select("preferences").eq("id", currentUserId).single();
   const preferences = {
+    ...((curP && curP.preferences) || {}),
     units: getSegmentedValue("unitsSegmented") || "metric",
     currency: document.getElementById("fldCurrency").value,
     language: document.getElementById("fldLanguage").value,
@@ -629,3 +631,28 @@ async function handleSignOutAll() {
     if (window.hideLoader) hideLoader();
   }
 }
+
+
+/* ---------- My menu buttons (personal show/hide) ---------- */
+const MENU_ITEMS = [
+  ["map", "🗺️ Map Explorer"], ["ai", "🤖 AI Assistant"], ["property_analysis", "📊 Property Analysis"], ["reports", "📄 Reports"],
+  ["saved", "❤ Saved Properties"], ["marketplace", "🏘️ Marketplace"], ["notaires", "⚖️ Notaires"], ["engineers", "👷 Find an Engineer"],
+  ["community", "👥 Community"], ["messages", "💬 Chat"], ["alerts", "🔔 Alerts"],
+];
+function buildMenuToggles() {
+  const box = document.getElementById("menuToggles"); if (!box) return;
+  let hidden = []; try { hidden = JSON.parse(localStorage.getItem("gx_menu_hidden") || "[]"); } catch (_) {}
+  box.innerHTML = MENU_ITEMS.map(([k, label]) => `<div class="pref-row"><div><div class="pref-row-label">${label}</div></div>
+    <label class="toggle-switch"><input type="checkbox" data-menu="${k}" ${hidden.includes(k) ? "" : "checked"}><span class="toggle-slider"></span></label></div>`).join("");
+  box.addEventListener("change", async () => {
+    const off = Array.from(box.querySelectorAll("input[data-menu]")).filter((i) => !i.checked).map((i) => i.dataset.menu);
+    try { localStorage.setItem("gx_menu_hidden", JSON.stringify(off)); } catch (_) {}
+    const st = document.getElementById("menuSaveStatus"); st.style.color = "var(--green)"; st.textContent = "Saved ✓";
+    try {
+      const { data: cur } = await supabaseClient.from("profiles").select("preferences").eq("id", currentUserId).single();
+      await supabaseClient.from("profiles").update({ preferences: { ...((cur && cur.preferences) || {}), menu_hidden: off } }).eq("id", currentUserId);
+    } catch (_) {}
+    setTimeout(() => { st.textContent = ""; }, 2000);
+  });
+}
+document.addEventListener("DOMContentLoaded", () => setTimeout(buildMenuToggles, 300));

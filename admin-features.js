@@ -16,6 +16,7 @@
     c.disabled = true; st.textContent = "Saving…";
     const { error } = await supabaseClient.rpc("admin_set_feature", { p_key: c.dataset.k, p_enabled: c.checked });
     try { sessionStorage.removeItem("gx_flags"); } catch (_) {}
+    if (error && /admins only/i.test(error.message)) { const w = await supabaseClient.rpc("gx_whoami"); st.textContent = "Admins only — the database sees your account as: " + JSON.stringify(w.data || "unknown (run supabase/fix-admin-check.sql)"); await load(); return; }
     st.textContent = error ? "Failed: " + error.message : (c.checked ? "Switched ON" : "Switched OFF — users see a friendly notice, the rest of the site keeps working");
     await load();
   });
