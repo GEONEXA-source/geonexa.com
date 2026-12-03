@@ -53,3 +53,66 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", featureGate); else featureGate();
 })();
+
+// ---- Coming soon: visible in the menu with a 🔒, but only admins can open it for now ----
+(function () {
+  var SOON = { "qs-tracker.html": "QS Tracker", "boq.html": "BOQ & Drawing AI" };
+  var role = null;
+  try { var c = JSON.parse(sessionStorage.getItem("gx_flags") || "null"); if (c && c.role) role = c.role; } catch (_) {}
+  var here = (location.pathname.split("/").pop() || "").toLowerCase();
+
+  function modal(name) {
+    var old = document.getElementById("gxSoon"); if (old) old.remove();
+    var m = document.createElement("div"); m.id = "gxSoon";
+    m.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
+    m.innerHTML = '<div style="background:#0f1620;color:#e8edf2;border:1px solid #1d2a38;border-radius:18px;padding:28px 24px;max-width:340px;width:100%;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif">' +
+      '<div style="font-size:44px">🚀</div><h3 style="margin:10px 0 6px">' + name + '</h3><p style="margin:0 0 18px;color:#9fb0c2;line-height:1.5">This function is coming soon. We are finishing it and will let you know when it opens.</p>' +
+      '<button type="button" style="background:#14b8a6;color:#04231d;border:0;border-radius:10px;padding:11px 26px;font-weight:700;cursor:pointer">OK</button></div>';
+    m.addEventListener("click", function (e) { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); });
+    document.body.appendChild(m);
+  }
+
+  function decorate() {
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      var h = (a.getAttribute("href") || "").split("?")[0].split("#")[0].toLowerCase();
+      if (!SOON[h] || a.dataset.soon) return;
+      a.dataset.soon = h;
+      if (role !== "admin" && !/🔒/.test(a.textContent)) a.insertAdjacentHTML("beforeend", ' <span style="opacity:.7;font-size:.85em">🔒</span>');
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-soon]");
+    if (!a || role === "admin") return;
+    e.preventDefault(); e.stopPropagation(); modal(SOON[a.dataset.soon]);
+  }, true);
+
+  function gatePage() {
+    if (!SOON[here]) return;
+    var box = document.createElement("div"); box.id = "gxSoonPage";
+    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
+    box.innerHTML = '<div style="font-size:52px">🚀</div><h2 style="margin:0">' + SOON[here] + ' — coming soon</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">We are finishing this function. It will open very soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
+    if (role !== "admin") document.body.appendChild(box);
+  }
+
+  function resolveRole() {
+    var tries = 0;
+    (function wait() {
+      if (window.supabaseClient && window.supabaseClient.auth) return go();
+      if (++tries < 60) setTimeout(wait, 100);
+    })();
+    async function go() {
+      try {
+        var s = await window.supabaseClient.auth.getSession();
+        if (!s.data || !s.data.session) return;
+        var p = await window.supabaseClient.from("profiles").select("role,user_type").eq("id", s.data.session.user.id).single();
+        role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase() || "user";
+        if (role === "admin") {
+          var o = document.getElementById("gxSoonPage"); if (o) o.remove();
+          document.querySelectorAll("a[data-soon] span").forEach(function (sp) { if (sp.textContent.trim() === "🔒") sp.remove(); });
+        }
+      } catch (_) {}
+    }
+  }
+  function start() { decorate(); gatePage(); resolveRole(); setTimeout(decorate, 800); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
