@@ -42,11 +42,12 @@
         if (key && off[key]) {
           var box = document.createElement("div");
           if (isAdmin) {
-            box.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99998;background:#eab308;color:#2b2100;font:700 12.5px sans-serif;text-align:center;padding:6px 10px";
-            box.textContent = "⚠️ " + off[key] + " is switched OFF for users (you can still see it as admin)";
+            box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
+            box.innerHTML = '<div style="background:#0f1620;color:#e8edf2;border:1px solid #1d2a38;border-radius:18px;padding:28px 24px;max-width:360px;width:100%;text-align:center"><div style="font-size:44px">🔧</div><h3 style="margin:10px 0 6px">' + off[key] + '</h3><p style="margin:0 0 6px;color:#9fb0c2;line-height:1.6">This function is under preparation and correction. It will be uploaded soon.</p><p style="margin:0 0 18px;color:#eab308;font-size:12.5px;font-weight:700">Admin view: users cannot open this page right now.</p><button type="button" style="background:#14b8a6;color:#04231d;border:0;border-radius:10px;padding:11px 24px;font-weight:700;cursor:pointer">Continue as admin</button></div>';
+            box.addEventListener("click", function (ev) { if (ev.target === box || ev.target.tagName === "BUTTON") box.remove(); });
           } else {
             box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0">' + off[key] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
+            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0">' + off[key] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
           }
           document.body.appendChild(box);
         }
@@ -94,7 +95,7 @@
     if (!SOON[here]) return;
     var box = document.createElement("div"); box.id = "gxSoonPage";
     box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-    box.innerHTML = '<div style="font-size:52px">🚀</div><h2 style="margin:0">' + SOON[here] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.5">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
+    box.innerHTML = '<div style="font-size:52px">🚀</div><h2 style="margin:0">' + SOON[here] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
     if (role !== "admin" && !open[here]) document.body.appendChild(box);
   }
 
