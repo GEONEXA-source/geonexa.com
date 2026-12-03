@@ -53,6 +53,9 @@
 .bq-btn.ghost{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.45)}.bq-btn:disabled{opacity:.5}
 .bq-drop{border:2px dashed rgba(127,127,127,.5);border-radius:14px;padding:22px;text-align:center;cursor:pointer}
 .bq-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bq-files span{background:rgba(127,127,127,.18);padding:6px 10px;border-radius:8px;font-size:12.5px}
+.bq-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.bq-mode button{display:grid;gap:3px;justify-items:center;text-align:center;padding:14px 8px;border-radius:14px;border:2px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;cursor:pointer;font-size:22px}
+.bq-mode button b{font-size:14px}.bq-mode button small{font-size:11.5px;opacity:.65}.bq-mode button.on{border-color:var(--accent,#2dd4a7);background:rgba(45,212,167,.1)}
 .bq-sec{margin:14px 0 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent,#2dd4a7)}
 .bq-row{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
 .bq-row .r3{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px}.bq-row .amt{text-align:right;font-weight:800}
@@ -84,17 +87,26 @@
   <div class="subtitle">Upload measurement drawings. AI drafts the quantities, you add rates and get a priced BOQ.</div>
   <div class="bq">
     <div class="card noprint">
+      <div class="bq-mode" id="mode">
+        <button type="button" class="on" data-m="ai">🤖<b>Analyse drawings</b><small>AI reads your drawings and drafts the BOQ</small></button>
+        <button type="button" data-m="manual">✍️<b>Create BOQ</b><small>Build it yourself, line by line</small></button>
+      </div>
+      <div id="aiOnly">
       <h3>1. Upload drawings</h3>
       <div class="bq-drop" id="drop">📐 Tap to choose drawings<br><small>Plan, section, elevation — PNG, JPG or PDF (up to 4 files)</small></div>
       <input id="file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden>
       <div class="bq-files" id="files"></div>
+      </div>
       <div class="bq-grid">
         <div><label>Project name</label><input id="pname" placeholder="e.g. 3-bedroom house, Huye"></div>
         <div><label>Currency</label><input id="cur" value="RWF"></div>
       </div>
+      <div id="aiOnly2">
       <label>Scale, thicknesses and notes (helps accuracy)</label>
       <textarea id="notes" placeholder="e.g. Scale 1:100. Walls 200 mm blockwork. Slab 150 mm. Ceiling height 3.0 m. Roof: iron sheets."></textarea>
       <button class="bq-btn" id="go" type="button" style="margin-top:12px;width:100%">🤖 Analyse drawings &amp; draft BOQ</button>
+      </div>
+      <button class="bq-btn" id="startManual" type="button" style="margin-top:12px;width:100%;display:none">✍️ Start my BOQ</button>
       <div class="bq-err" id="err"></div>
     </div>
     <div class="card" id="result" style="display:none">
@@ -102,7 +114,7 @@
       <p class="bq-note" id="sum"></p>
       <div class="bq-warn" id="warn" style="display:none"></div>
       <div id="rows"></div>
-      <button class="bq-btn ghost noprint" id="add" type="button">➕ Add item</button>
+      <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="newSec" list="secs" placeholder="Section (e.g. Substructure)" style="flex:1;min-width:150px"><datalist id="secs"><option value="Preliminaries"><option value="Substructure"><option value="Superstructure"><option value="Roofing"><option value="Doors and Windows"><option value="Finishes"><option value="Plumbing and Drainage"><option value="Electrical"><option value="External Works"></datalist><button class="bq-btn ghost" id="add" type="button">➕ Add item</button></div>
       <div class="bq-tot" id="tot"></div>
       <p class="bq-note">AI quantities are a draft taken from what it could read on your drawings. Check every line against the drawings before using it for pricing, tenders or payment.</p>
       <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -117,6 +129,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="config.js"></script>
-<script defer src="boq.js?v=1"></script>
+<script defer src="boq.js?v=2"></script>
 </body>
 </html>

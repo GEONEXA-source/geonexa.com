@@ -6,6 +6,21 @@
   const UNITS = ["m", "m2", "m3", "nr", "kg", "item"];
   let files = [], items = [], vat = 18, cont = 5, boqId = null, sb = null;
 
+  /* ---------- mode: analyse drawings (AI) or create BOQ by hand ---------- */
+  const STARTER = ["Preliminaries", "Substructure", "Superstructure", "Roofing", "Doors and Windows", "Finishes", "Plumbing and Drainage", "Electrical", "External Works"];
+  function setMode(m) {
+    document.querySelectorAll("#mode button").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+    const ai = m === "ai";
+    $("aiOnly").style.display = ai ? "" : "none"; $("aiOnly2").style.display = ai ? "" : "none"; $("startManual").style.display = ai ? "none" : "block";
+    $("err").textContent = "";
+  }
+  document.querySelectorAll("#mode button").forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+  $("startManual").onclick = () => {
+    if (!items.length) items = STARTER.map((s) => ({ section: s, description: "", unit: "m2", quantity: 0, rate: 0, basis: "" }));
+    boqId = null; $("sum").textContent = "Fill in each line: description, unit, quantity and rate. Remove the sections you don't need.";
+    $("sc").textContent = ""; $("warn").style.display = "none"; $("result").style.display = "block"; render(); $("result").scrollIntoView({ behavior: "smooth" });
+  };
+
   /* ---------- file picking ---------- */
   $("drop").onclick = () => $("file").click();
   $("file").onchange = async (e) => {
@@ -75,7 +90,7 @@
     e.target.closest(".bq-row").querySelector(".amt").textContent = money(items[i].quantity * items[i].rate) + " " + $("cur").value; totals();
   });
   $("rows").addEventListener("click", (e) => { const x = e.target.closest("[data-x]"); if (x) { items.splice(+x.dataset.x, 1); render(); } });
-  $("add").onclick = () => { items.push({ section: "Added items", description: "New item", unit: "item", quantity: 1, rate: 0, basis: "" }); $("result").style.display = "block"; render(); };
+  $("add").onclick = () => { items.push({ section: $("newSec").value.trim() || "General", description: "New item", unit: "item", quantity: 1, rate: 0, basis: "" }); $("result").style.display = "block"; render(); };
 
   /* ---------- export / save ---------- */
   $("csv").onclick = () => {
