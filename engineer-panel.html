@@ -102,9 +102,16 @@
     .msg{max-width:94%;}
     .chat-form{flex-direction:column;align-items:stretch;}
   }
+  .ep-tabs{display:flex;gap:8px;margin:0 0 14px;}
+  .ep-tab{border:1px solid var(--border);background:var(--panel);color:var(--muted);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13.5px;cursor:pointer;}
+  .ep-tab.on{background:var(--teal-dim);color:var(--teal);border-color:var(--teal);}
+  body[data-tab="msg"] #locked, body[data-tab="msg"] #workspace{display:none !important;}
+  body[data-tab="ai"] #paneMsg{display:none;}
+  #paneMsg{margin-bottom:20px;}
 </style>
 <link rel="stylesheet" href="responsive.css?v=18">
 <script defer src="responsive.js?v=4"></script>
+<link rel="stylesheet" href="messenger.css?v=1">
 <script src="flip.js?v=3" defer></script>
 </head>
 <body>
@@ -119,7 +126,7 @@
     <a class="navlink" href="map-explorer.html">🗺️ Map Explorer</a>
     <a class="navlink active" href="engineer-panel.html">🧭 Engineer Panel</a>
     <a class="navlink" href="ai-assistant.html">🤖 AI Assistant</a>
-    <a class="navlink" href="engineer-chat.html">💬 Team Chat</a>
+    <a class="navlink" href="engineer-panel.html#messages">💬 Messages</a>
     <a class="navlink" href="subscription.html">💳 Subscription</a>
     <a class="navlink" href="settings.html">⚙️ Settings</a>
     <a class="navlink" href="login.html" id="signOut">↪ Sign out</a>
@@ -138,6 +145,12 @@
       <div class="avatar" id="avatarInitial">E</div>
     </div>
   </div>
+
+  <div class="ep-tabs">
+    <button class="ep-tab on" id="tabMsg" type="button">💬 Messages</button>
+    <button class="ep-tab" id="tabAi" type="button">🤖 AI Analysis</button>
+  </div>
+  <div id="paneMsg"><div id="messengerRoot"></div></div>
 
   <!-- Shown to engineers without an active subscription -->
   <div class="locked" id="locked">
@@ -202,6 +215,15 @@
 <script src="config.js"></script>
 <script src="loader.js"></script>
 <script src="engineer-panel.js"></script>
+<script src="messenger.js?v=1"></script>
+<script>
+  (function(){
+    function set(t){document.body.setAttribute("data-tab",t);document.getElementById("tabMsg").classList.toggle("on",t==="msg");document.getElementById("tabAi").classList.toggle("on",t==="ai");try{history.replaceState(null,"",t==="msg"?"#messages":"#ai");}catch(_){}}
+    document.getElementById("tabMsg").onclick=function(){set("msg");};
+    document.getElementById("tabAi").onclick=function(){set("ai");};
+    set(location.hash==="#ai"?"ai":"msg");
+  })();
+</script>
 <script>
   // Quick-question chips, Enter-to-send, and hide the empty-state once chatting.
   (function(){

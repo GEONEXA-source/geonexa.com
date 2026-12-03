@@ -41,6 +41,7 @@ async function loadEngineers() {
       ${e.phone ? `<div class="e-row">📞 ${esc(e.phone)}</div>` : ""}
       ${e.email ? `<div class="e-row">✉️ ${esc(e.email)}</div>` : ""}
       ${e.bio ? `<div class="e-row" style="margin-top:6px;color:var(--text);">${esc(e.bio)}</div>` : ""}
+      <a class="btn-msg" href="messages.html${e.id ? "?to=" + encodeURIComponent(e.id) : ""}" style="display:inline-block;margin-top:10px;padding:8px 14px;border-radius:9px;background:rgba(34,224,171,.14);color:var(--accent);font-weight:700;font-size:12.5px;">💬 Message</a>
     </div>
   `).join("");
 }
