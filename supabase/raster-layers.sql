@@ -23,3 +23,13 @@ create policy "read active layers" on public.raster_layers for select using (is_
 -- Publish a layer (edit the values, then run):
 -- insert into public.raster_layers(name, description, url, vmin, vmax)
 -- values ('Rwanda DEM', 'Elevation 30 m', 'https://pub-xxxx.r2.dev/dem_cog.tif', 900, 4500);
+
+-- ---------- Admin can manage layers from the Admin Panel ----------
+create or replace function public.gx_is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select lower(coalesce(to_jsonb(p)->>'role', to_jsonb(p)->>'user_type','')) = 'admin'
+                   from public.profiles p where p.id = auth.uid()), false)
+$$;
+drop policy if exists "admin manage layers" on public.raster_layers;
+create policy "admin manage layers" on public.raster_layers for all to authenticated
+  using (public.gx_is_admin()) with check (public.gx_is_admin());
