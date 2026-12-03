@@ -201,6 +201,12 @@
   window.addEventListener("beforeunload", () => { [dmChan, groupChan].forEach((c) => c && supabaseClient.removeChannel(c)); });
 
   /* ---------- start ---------- */
+  function addFs(){
+    const app=root.querySelector(".m-app"); if(!app||app.querySelector(".m-fs"))return;
+    const b=document.createElement("button"); b.className="m-fs"; b.type="button"; b.textContent="⛶"; b.title="Full screen";
+    b.onclick=()=>{document.body.classList.toggle("m-full"); b.textContent=document.body.classList.contains("m-full")?"✕":"⛶";};
+    app.appendChild(b);
+  }
   async function init() {
     const { data } = await supabaseClient.auth.getSession();
     if (!data.session) { location.href = "login.html"; return; }
@@ -215,6 +221,7 @@
     if (isEng && !sub) { root.innerHTML = `<div class="m-app"><div class="m-chat" style="grid-column:1/-1"><div class="m-lock">🔒 Messaging is for subscribed engineers.<br><a class="btn-solid" style="margin-top:14px" href="subscription.html">View plans →</a></div></div></div>`; return; }
     subscribe();
     await loadConversations();
+    addFs();
     const to = new URLSearchParams(location.search).get("to");
     if (to && to !== uid) { const list = await loadEngineers(); const person = list.find((x) => x.id === to); openChat(to, person || { full_name: "Engineer", role_group: "engineer" }); }
     else if (mode === "engineer") openChat(GROUP);
