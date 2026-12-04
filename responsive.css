@@ -362,3 +362,11 @@ body.gx-float { background: transparent !important; }
   background: var(--gx-contour) center / cover no-repeat; }
 .form-panel { position: relative; }
 .form-panel::before { opacity: .2; -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 25%, #000 90%); mask-image: radial-gradient(ellipse at 50% 50%, transparent 25%, #000 90%); }
+
+/* centred sign-up / verify / reset pages: contour map behind the card */
+body.gx-contour-front::before { z-index: 0; opacity: .22; -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 22%, #000 85%); mask-image: radial-gradient(ellipse at 50% 45%, transparent 22%, #000 85%); }
+body.gx-contour-front .card, body.gx-contour-front .signup-wrapper { position: relative; z-index: 1; }
+@media (max-width: 640px) { body.gx-contour-front::before { opacity: .3; -webkit-mask-image: none; mask-image: none; } }
+/* verify-otp / reset-password use body::before for glow blobs, so draw the contour on html instead */
+html:has(body.gx-glass.gx-contour-front)::before { content:""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--gx-contour) center / cover no-repeat; opacity: .26; }
+body.gx-glass.gx-contour-front { position: relative; z-index: 1; background: transparent; }
