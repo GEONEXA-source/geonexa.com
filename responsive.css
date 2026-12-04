@@ -370,3 +370,8 @@ body.gx-contour-front .card, body.gx-contour-front .signup-wrapper { position: r
 /* verify-otp / reset-password use body::before for glow blobs, so draw the contour on html instead */
 html:has(body.gx-glass.gx-contour-front)::before { content:""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--gx-contour) center / cover no-repeat; opacity: .26; }
 body.gx-glass.gx-contour-front { position: relative; z-index: 1; background: transparent; }
+
+.footer-social{display:flex;gap:12px;justify-content:center;margin:18px 0 6px}
+.footer-social a{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text,#e8f1ef);border:1px solid rgba(25,195,174,.35);transition:transform .2s,background .2s,color .2s,border-color .2s}
+.footer-social a:hover{background:#19c3ae;color:#06120e;border-color:#19c3ae;transform:translateY(-3px)}
+.footer-social a:focus-visible{outline:2px solid #f2b84b;outline-offset:3px}
