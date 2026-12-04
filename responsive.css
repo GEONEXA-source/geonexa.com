@@ -355,3 +355,11 @@ body.gx-float { background: transparent !important; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: var(--gx-contour) center / cover no-repeat; opacity: .22;
   -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 75%); }
+
+/* sign-in / sign-up: contour map behind the brand panel and the form */
+.brand-panel, .form-panel { isolation: isolate; }
+.brand-panel::before, .form-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--gx-contour) center / cover no-repeat; }
+.brand-panel::before { opacity: .38; }
+.form-panel { position: relative; }
+.form-panel::before { opacity: .2; -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 25%, #000 90%); mask-image: radial-gradient(ellipse at 50% 50%, transparent 25%, #000 90%); }
