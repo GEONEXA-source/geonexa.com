@@ -1,0 +1,51 @@
+/* Dashboard "command centre" layout: the map fills the screen, panels float over it (desktop only). */
+body.twin { --tw-l: 330px; --tw-r: 340px; --tw-x: calc(var(--gx-side, 230px) + 40px); overflow: hidden; }
+body.twin .main, body.gx-float.twin .main { margin-left: 0 !important; padding: 0 !important; }
+body.twin .main > footer { display: none; }
+body.twin .grid-2, body.twin .grid-4 { display: contents; }
+
+/* glass surface shared by every floating piece */
+body.twin .topbar, body.twin .twin-card, body.twin .stats, body.twin .twin-map .map-search-wrap, body.twin .twin-map .map-footer, body.twin #selectedLocationBar {
+  background: color-mix(in srgb, var(--panel, #131a24) 74%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.10) !important; box-shadow: 0 16px 40px -18px rgba(0,0,0,.7);
+}
+
+/* top bar */
+body.twin .topbar { position: fixed; top: 12px; left: var(--tw-x); right: 12px; margin: 0; z-index: 30; padding: 8px 12px; border-radius: 16px; flex-wrap: nowrap; }
+body.twin .topbar .search { background: rgba(255,255,255,.06) !important; }
+
+/* the map is the page */
+body.twin .twin-map { position: fixed; inset: 0; z-index: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; background-image: none !important; box-shadow: none !important; }
+body.twin .twin-map > .card-head { display: none; }
+body.twin #map { position: absolute; inset: 0; width: 100%; height: 100% !important; border: 0; border-radius: 0; }
+html:not([data-theme="light"]) body.twin .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55); }
+body.twin .twin-map .map-search-wrap { position: absolute; z-index: 1000; top: 84px; left: calc(var(--tw-x) + var(--tw-l) + 12px); right: calc(var(--tw-r) + 36px); max-width: 520px; margin: 0; border-radius: 14px; padding: 6px; }
+body.twin .twin-map .map-footer { position: absolute; z-index: 1000; bottom: 124px; left: calc(var(--tw-x) + var(--tw-l) + 12px); margin: 0; padding: 8px 12px; border-radius: 14px; gap: 14px; flex-wrap: nowrap; }
+body.twin #selectedLocationBar { position: absolute; z-index: 1000; bottom: 176px; left: calc(var(--tw-x) + var(--tw-l) + 12px); margin: 0 !important; border-radius: 14px !important; max-width: 480px; }
+body.twin .leaflet-top.leaflet-left { top: auto; bottom: 124px; left: auto; right: calc(var(--tw-r) + 24px); }
+body.twin .leaflet-bottom.leaflet-right { bottom: 124px; right: calc(var(--tw-r) + 12px); }
+body.twin .leaflet-bottom.leaflet-left { bottom: 124px; left: calc(var(--tw-x) + var(--tw-l) + 12px); }
+
+/* side columns */
+body.twin #twinLeft, body.twin #twinRight { position: fixed; top: 84px; bottom: 124px; z-index: 20; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: none; padding: 2px; }
+body.twin #twinLeft::-webkit-scrollbar, body.twin #twinRight::-webkit-scrollbar { display: none; }
+body.twin #twinLeft { left: var(--tw-x); width: var(--tw-l); }
+body.twin #twinRight { right: 12px; width: var(--tw-r); }
+body.twin .twin-card { flex: none; margin: 0 !important; padding: 14px !important; border-radius: 16px !important; background-image: none !important; transform: none !important; }
+body.twin .twin-card .card-head { margin-bottom: 10px; }
+body.twin #weatherBody { max-width: 100%; }
+
+/* bottom strip: the six numbers */
+body.twin .stats { position: fixed; z-index: 20; left: var(--tw-x); right: 12px; bottom: 12px; margin: 0 !important; padding: 8px; border-radius: 18px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
+body.twin .stats .stat-card { background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 14px !important; transform: none !important; border-left: 1px solid rgba(255,255,255,.08) !important; }
+body.twin .stats .stat-card:first-child { border-left: 0 !important; }
+body.twin .stats .stat-top { margin-bottom: 6px; gap: 8px; }
+body.twin .stats .stat-icon { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
+body.twin .stats .stat-label { font-size: 11px; }
+body.twin .stats .stat-value { font-size: 21px; margin-bottom: 2px; }
+body.twin .stats .stat-sub { font-size: 10.5px; }
+
+body.twin #pageStatus { position: fixed; z-index: 1000; top: 130px; left: calc(var(--tw-x) + var(--tw-l) + 12px); margin: 0; }
+body.twin #pageStatus:empty { display: none; }
+@media (max-width: 1399px) { body.twin { --tw-l: 300px; --tw-r: 310px; } }
