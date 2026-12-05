@@ -59,3 +59,14 @@ body.twin .twin-card .qa-btn .qi { width: 22px; height: 22px; border-radius: 6px
 body.twin .twin-card .qa-btn .qi svg { width: 14px; height: 14px; }
 body.twin .twin-card:has(.qa-btn) { padding: 12px !important; }
 body.twin .twin-card:has(.qa-btn) h3 { margin-bottom: 8px !important; }
+
+/* legend bottom-left, "Open Full Map" top-right next to the search, zoom buttons clear of the bottom strip */
+body.twin .twin-map .map-footer { position: absolute; inset: 0; z-index: 1000; margin: 0; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+body.twin .twin-map .map-footer .legend { position: absolute; bottom: 150px; left: calc(var(--tw-x) + var(--tw-l) + 12px); pointer-events: auto; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--panel, #131a24) 80%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.10); }
+body.twin .twin-map .map-footer .btn-outline { position: absolute; top: 84px; right: calc(var(--tw-r) + 36px); pointer-events: auto; padding: 11px 18px; border-radius: 14px; background: var(--teal, #14b8a6); color: #04201b; border: 0; font-weight: 700; box-shadow: 0 12px 28px -12px rgba(20,184,166,.8); }
+body.twin .twin-map .map-footer .btn-outline:hover { filter: brightness(1.08); }
+body.twin .leaflet-top.leaflet-left { bottom: 150px; right: calc(var(--tw-r) + 28px); }
+body.twin .leaflet-bottom.leaflet-right { bottom: 136px; right: calc(var(--tw-r) + 14px); }
+body.twin .leaflet-bottom.leaflet-left { bottom: 136px; }
+body.twin #selectedLocationBar { bottom: 200px; }
+body.twin .twin-map .map-search-wrap { right: calc(var(--tw-r) + 36px + 158px); max-width: none; }
