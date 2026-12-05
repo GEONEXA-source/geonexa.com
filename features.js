@@ -26,7 +26,7 @@
             var p = await window.supabaseClient.from("profiles").select("role,user_type,preferences").eq("id", s.data.session.user.id).single();
             role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase();
             try { if (p.data && p.data.preferences) localStorage.setItem("gx_prefs", JSON.stringify(p.data.preferences)); } catch (_) {}
-            try { var mh = p.data && p.data.preferences && p.data.preferences.menu_hidden; if (Array.isArray(mh)) localStorage.setItem("gx_menu_hidden", JSON.stringify(mh)); } catch (_) {}
+            try { var mh = p.data && p.data.preferences && p.data.preferences.menu_hidden;  } catch (_) {}
           }
           flags = { t: Date.now(), role: role, list: r.data };
           try { sessionStorage.setItem("gx_flags", JSON.stringify(flags)); } catch (_) {}
@@ -135,7 +135,7 @@
   var PAGES = { map: "map-explorer.html", ai: "ai-assistant.html", marketplace: "marketplace.html", notaires: "notaires.html", engineers: "engineers.html",
     reports: "reports.html", alerts: "alerts.html", messages: "messages.html", community: "community.html", property_analysis: "property-analysis.html", saved: "saved-properties.html" };
   function apply() {
-    var hidden = []; try { hidden = JSON.parse(localStorage.getItem("gx_menu_hidden") || "[]"); } catch (_) {}
+    var hidden = []; try { localStorage.removeItem("gx_menu_hidden"); } catch (_) {}
     if (!Array.isArray(hidden)) return;
     hidden.forEach(function (k) {
       var pg = PAGES[k]; if (!pg) return;
