@@ -27,6 +27,9 @@ function initMap() {
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
     maxZoom: 18,
+    keepBuffer: 8,            // keep extra tiles around the view
+    updateWhenZooming: false, // keep showing the old tiles (scaled) until the new ones are ready
+    updateWhenIdle: true,
   }).addTo(explorerMap);
 
   explorerMap.on("click", (e) => selectLocation(e.latlng.lat, e.latlng.lng));

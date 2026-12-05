@@ -427,3 +427,9 @@ a.btn-solid:focus-visible { outline: 2px solid var(--gx-gold, #f2b84b); outline-
 .navlink.active .gx-ic,.navlink:hover .gx-ic{opacity:1}
 .gx-dock .ic .gx-ic{width:22px;height:22px}
 .navlink .gx-ai-ic{width:19px;height:19px;margin:0 2px 0 0;vertical-align:baseline}
+
+/* maps: never flash white while zooming or loading tiles */
+.leaflet-container { background: #e5e3df; }
+.leaflet-tile { background: transparent !important; }
+.leaflet-fade-anim .leaflet-tile { will-change: opacity; }
+html:not([data-theme="light"]) body.twin .leaflet-container { background: #0e1217; }
