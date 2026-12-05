@@ -43,6 +43,10 @@
   .plan-row:last-child{border-bottom:none;}
   .plan-row .price{font-weight:700;color:var(--accent);}
 
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px;}
+  .member{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);}
+  .member .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#04201b;background:linear-gradient(135deg,#2dd4bf,#14b8a6);flex:none;box-shadow:0 8px 18px -8px rgba(20,184,166,.8);}
+  .member b{display:block;font-size:14px;} .member small{display:block;font-size:12px;color:var(--muted);margin-top:2px;}
   .soc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px;}
   .soc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text);text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s,background .18s;}
   .soc:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 14px 30px -16px var(--c);background:rgba(255,255,255,.07);}
@@ -105,6 +109,12 @@
   </div>
 
   <div class="card">
+    <h2>Co-founders</h2>
+    <p>The people behind GeoNEXA AI.</p>
+    <div class="team" id="team"></div>
+  </div>
+
+  <div class="card">
     <h2>Help & Support</h2>
     <p>Reach us directly, or find us on social media.</p>
     <div class="soc-grid">
@@ -127,5 +137,21 @@
     GeoNEXA's parcel information and AI-generated analysis are provided for informational purposes only and are not a substitute for official records from Rwanda's National Land Authority. See our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a> for more.
   </div>
 </div>
+<script>
+/* Add each co-founder as one line: ["Full name", "Role"] */
+(function () {
+  var TEAM = [
+    ["Manzi Rauf", "Co-Founder · Backend & Data Engineer"]
+  ];
+  var box = document.getElementById("team"); if (!box) return;
+  TEAM.forEach(function (m) {
+    var d = document.createElement("div"); d.className = "member";
+    var av = document.createElement("div"); av.className = "av"; av.textContent = m[0].trim().charAt(0).toUpperCase();
+    var t = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("small");
+    b.textContent = m[0]; sm.textContent = m[1]; t.appendChild(b); t.appendChild(sm);
+    d.appendChild(av); d.appendChild(t); box.appendChild(d);
+  });
+})();
+</script>
 </body>
 </html>
