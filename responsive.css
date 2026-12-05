@@ -441,39 +441,52 @@ html[data-theme="light"] .insight-item, html[data-theme="light"] .alert-item p {
 html[data-theme="light"] .property-feature .thumb { background: linear-gradient(135deg, #d9f0ea, #bfe3da); }
 html[data-theme="light"] .navlink:hover, html[data-theme="light"] .search-result:hover, html[data-theme="light"] .profile-menu button:hover { background: rgba(20,184,166,.12); color: #0b2b27; }
 
-/* ===== Glass mode (Settings -> Appearance) ===== */
-html[data-glass="1"] body::before { opacity: .42 !important; }
+/* ===== Glass mode (Settings -> Appearance) — crisp frosted glass on every page ===== */
+html[data-glass="1"] {
+  --panel: rgba(16, 24, 34, .52) !important; --panel-alt: rgba(255, 255, 255, .05) !important; --panel2: rgba(255, 255, 255, .05) !important;
+  --sidebar: rgba(10, 16, 24, .56) !important; --side: rgba(10, 16, 24, .56) !important; --surface: rgba(16, 24, 34, .52) !important;
+  --border: rgba(255, 255, 255, .16) !important;
+}
+html[data-glass="1"][data-theme="light"] {
+  --panel: rgba(255, 255, 255, .58) !important; --panel-alt: rgba(255, 255, 255, .45) !important; --panel2: rgba(255, 255, 255, .45) !important;
+  --sidebar: rgba(255, 255, 255, .6) !important; --side: rgba(255, 255, 255, .6) !important; --surface: rgba(255, 255, 255, .58) !important;
+  --border: rgba(15, 30, 45, .14) !important;
+}
+html[data-glass="1"] body::before { opacity: .45 !important; }
 html[data-glass="1"][data-theme="light"] body::before { opacity: .5 !important; }
 html[data-glass="1"] body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(520px 420px at 12% 18%, rgba(20,184,166,.28), transparent 70%),
-              radial-gradient(560px 460px at 88% 82%, rgba(59,130,246,.24), transparent 70%),
-              radial-gradient(420px 360px at 70% 8%, rgba(242,184,75,.14), transparent 70%);
+  background: radial-gradient(520px 420px at 12% 18%, rgba(20,184,166,.30), transparent 70%),
+              radial-gradient(560px 460px at 88% 82%, rgba(59,130,246,.26), transparent 70%),
+              radial-gradient(420px 360px at 70% 8%, rgba(242,184,75,.15), transparent 70%);
 }
-html[data-glass="1"] .card, html[data-glass="1"] .stat-card, html[data-glass="1"] .feature-card, html[data-glass="1"] .plan-card,
-html[data-glass="1"] .institution-card, html[data-glass="1"] .sidebar, html[data-glass="1"] .topbar, html[data-glass="1"] .profile-menu,
-html[data-glass="1"] .modal, html[data-glass="1"] .modal-card, html[data-glass="1"] .detail-modal, html[data-glass="1"] .ai-modal,
-html[data-glass="1"] .cmodal, html[data-glass="1"] .gx-dock, html[data-glass="1"] .pref-section, html[data-glass="1"] .tabs,
-html[data-glass="1"] .form-panel, html[data-glass="1"] .location-panel, html[data-glass="1"] .info-box, html[data-glass="1"] .gx-gsearch,
-html[data-glass="1"] .m-wrap, html[data-glass="1"] .m-list, html[data-glass="1"] .m-chat,
-html[data-glass="1"] .plan, html[data-glass="1"] .provider, html[data-glass="1"] .total-row, html[data-glass="1"] .trust-note, html[data-glass="1"] .qa-btn, html[data-glass="1"] .property-feature, html[data-glass="1"] .tab-btn.active {
-  background-color: color-mix(in srgb, var(--panel, #131a24) 30%, transparent) !important;
-  background-image: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 55%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
-  border-color: rgba(255,255,255,.16) !important;
-  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 20px 44px -22px rgba(0,0,0,.65) !important;
+/* every surface: clear blur, hairline edge, bright top rim — no milky wash */
+html[data-glass="1"] :where(.card, .stat-card, .feature-card, .plan-card, .plan, .provider, .institution-card, .sidebar, .topbar, .profile-menu,
+  .modal, .modal-card, .detail-modal, .ai-modal, .cmodal, .gx-dock, .form-panel, .location-panel, .info-box, .gx-gsearch, .qa-btn,
+  .bq, .m-wrap, .m-list, .m-chat, .m-card, .listing, .notary-card, .eng-card, .sidebar-card, .otp-box,
+  [class*="-card"], [class*="-panel"]):not(.brand-panel):not(.twin-map) {
+  background-color: var(--panel) !important; background-image: none !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 40px -22px rgba(0,0,0,.7) !important;
 }
-html[data-glass="1"][data-theme="light"] .card, html[data-glass="1"][data-theme="light"] .stat-card, html[data-glass="1"][data-theme="light"] .sidebar,
-html[data-glass="1"][data-theme="light"] .topbar, html[data-glass="1"][data-theme="light"] .pref-section, html[data-glass="1"][data-theme="light"] .modal,
-html[data-glass="1"][data-theme="light"] .gx-dock, html[data-glass="1"][data-theme="light"] .plan-card, html[data-glass="1"][data-theme="light"] .feature-card {
-  background-color: color-mix(in srgb, #ffffff 55%, transparent) !important;
-  background-image: linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,255,255,.15) 60%) !important;
-  border-color: rgba(255,255,255,.7) !important;
-  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 18px 40px -22px rgba(15,30,45,.3) !important;
+html[data-glass="1"][data-theme="light"] :where(.card, .stat-card, .feature-card, .plan-card, .plan, .provider, .sidebar, .topbar, .profile-menu,
+  .modal, .modal-card, .gx-dock, .qa-btn, .bq, [class*="-card"], [class*="-panel"]):not(.brand-panel):not(.twin-map) {
+  border-color: rgba(255,255,255,.85) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 16px 36px -22px rgba(15,30,45,.35) !important;
 }
+/* never nest glass on glass: sections inside a card stay clear */
+html[data-glass="1"] .card :where(.pref-section, .tabs, .card, .stat-card, [class*="-card"]) {
+  background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; border-color: rgba(255,255,255,.1) !important;
+}
+html[data-glass="1"] .pref-section, html[data-glass="1"] .tabs { background: transparent !important; box-shadow: none !important; }
 html[data-glass="1"] input:not([type=checkbox]):not([type=radio]), html[data-glass="1"] select, html[data-glass="1"] textarea {
-  background-color: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.18) !important;
+  background-color: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.2) !important;
 }
-html[data-glass="1"][data-theme="light"] input:not([type=checkbox]):not([type=radio]), html[data-glass="1"][data-theme="light"] select, html[data-glass="1"][data-theme="light"] textarea { background-color: rgba(255,255,255,.6) !important; }
+html[data-glass="1"][data-theme="light"] input:not([type=checkbox]):not([type=radio]), html[data-glass="1"][data-theme="light"] select, html[data-glass="1"][data-theme="light"] textarea { background-color: rgba(255,255,255,.65) !important; border-color: rgba(15,30,45,.18) !important; }
 html[data-glass="1"] .ai-overlay, html[data-glass="1"] .detail-overlay, html[data-glass="1"] .modal-overlay { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-@media (prefers-reduced-transparency: reduce) { html[data-glass="1"] .card, html[data-glass="1"] .sidebar, html[data-glass="1"] .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--panel) !important; } }
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass="1"] { --panel: #0f151c !important; --sidebar: #0a0d12 !important; --side: #0a0d12 !important; --surface: #0f151c !important; }
+  html[data-glass="1"][data-theme="light"] { --panel: #ffffff !important; --sidebar: #ffffff !important; --side: #ffffff !important; --surface: #ffffff !important; }
+  html[data-glass="1"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
