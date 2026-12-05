@@ -559,6 +559,8 @@ window.GX_DICT = {
 "Unavailable":["Ntibonetse","Indisponible"],
 "Couldn't load the forecast right now.":["Ntibishobotse gutegura iteganyagihe ubu.","Impossible de charger les prévisions pour le moment."],
 "Free Tier":["Ubuntu","Gratuit"],
+"Saved — applied across the whole site.":["Byabitswe — bikora kuri porogaramu yose.","Enregistré — appliqué sur tout le site."],
+"Saving…":["Kubika…","Enregistrement…"],
 "Sign out now":["Sohoka ubu","Se déconnecter maintenant"]
 };
 

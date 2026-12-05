@@ -115,7 +115,7 @@
   }
 
   function syncSwitchers() {
-    var s = document.querySelectorAll("#languageSwitcher, #fldLanguage, .gx-lang-select");
+    var s = document.querySelectorAll("#languageSwitcher, .gx-lang-select");
     for (var i = 0; i < s.length; i++) if (s[i].value !== lang) s[i].value = lang;
   }
 
@@ -164,8 +164,6 @@
     addPill();
     var sw = document.getElementById("languageSwitcher");
     if (sw) sw.addEventListener("change", function () { set(sw.value); });
-    var fld = document.getElementById("fldLanguage");
-    if (fld) fld.addEventListener("change", function () { set(fld.value); });
     if (lang !== "en") run(document.body);
     syncSwitchers();
     observe();

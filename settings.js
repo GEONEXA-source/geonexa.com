@@ -293,6 +293,7 @@ async function handleSavePreferences() {
     if (error) throw error;
     try { localStorage.setItem("gx_prefs", JSON.stringify(preferences)); } catch (_) {}
 
+    try { if (window.GX_I18N) window.GX_I18N.set(preferences.language, { silent: true }); } catch (_) {}
     // Make it the site-wide look: cache it so every page (and other open tabs) updates.
     if (window.GeoTheme) GeoTheme.apply(readAppearanceFromForm(), { persist: true });
 
