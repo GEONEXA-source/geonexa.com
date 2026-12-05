@@ -433,3 +433,10 @@ a.btn-solid:focus-visible { outline: 2px solid var(--gx-gold, #f2b84b); outline-
 .leaflet-tile { background: transparent !important; }
 .leaflet-fade-anim .leaflet-tile { will-change: opacity; }
 html:not([data-theme="light"]) body.twin .leaflet-container { background: #0e1217; }
+
+/* light theme: no dark leftovers on buttons / rows */
+html[data-theme="light"] .qa-btn { background: #f3f7f9; color: #13222b; border-color: rgba(15,30,45,.12); }
+html[data-theme="light"] .qa-btn:hover { background: rgba(20,184,166,.14); border-color: rgba(20,184,166,.5); }
+html[data-theme="light"] .insight-item, html[data-theme="light"] .alert-item p { color: #33424e; }
+html[data-theme="light"] .property-feature .thumb { background: linear-gradient(135deg, #d9f0ea, #bfe3da); }
+html[data-theme="light"] .navlink:hover, html[data-theme="light"] .search-result:hover, html[data-theme="light"] .profile-menu button:hover { background: rgba(20,184,166,.12); color: #0b2b27; }
