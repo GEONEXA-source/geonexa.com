@@ -404,3 +404,4 @@ html[data-theme="light"] .gx-lang-pill{background:rgba(255,255,255,.85);color:#1
 
 /* let the contour layer show on every page: body colour comes from <html> */
 body { background-color: transparent !important; }
+@media (max-width: 820px) { .gx-dock a > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 9px; letter-spacing: -.01em; } .gx-dock a { padding-left: 0 !important; padding-right: 0 !important; } }

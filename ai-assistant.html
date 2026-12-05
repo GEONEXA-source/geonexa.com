@@ -4,7 +4,7 @@
 <script src="apply-theme.js?v=9"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeoNEXA AI — AI Assistant</title>
+<title>GeoNEXA AI — Ask anything</title>
     <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,8 +89,8 @@
     .hamburger{display:flex;width:38px;height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--border);align-items:center;justify-content:center;color:var(--text);order:-1;}
   }
 </style>
-<link rel="stylesheet" href="responsive.css?v=35">
-<script defer src="responsive.js?v=7"></script>
+<link rel="stylesheet" href="responsive.css?v=37">
+<script defer src="responsive.js?v=9"></script>
 <script src="flip.js?v=3" defer></script>
 <script defer src="features.js?v=9"></script>
 <script defer src="i18n-dict.js?v=2"></script>
@@ -112,7 +112,7 @@
     <a class="navlink" href="engineer-panel.html" id="navEngineerPanel">🧭 Engineer Panel</a>
     <a class="navlink" href="reports.html" id="navReports">📄 Reports</a>
     <a class="navlink" href="saved-properties.html" id="navSaved">❤ Saved Properties</a>
-    <a class="navlink active" href="ai-assistant.html">🤖 AI Assistant</a>
+    <a class="navlink active" href="ai-assistant.html">🤖 GeoNEXA AI</a>
     <a class="navlink" href="engineer-panel.html#messages" id="navTeamChat">💬 Team Chat</a>
     <a class="navlink" href="subscription.html">💳 Subscription</a>
     <a class="navlink" href="settings.html">⚙️ Settings</a>
@@ -123,7 +123,7 @@
   <div class="topbar">
     <button class="hamburger" id="hamb">☰</button>
     <div>
-      <h1>AI Assistant</h1>
+      <h1>GeoNEXA AI</h1>
       <div class="subtitle">Ask about any parcel, zoning, or spatial risk.</div>
       <span id="planBadge"></span>
     </div>
@@ -137,19 +137,19 @@
     <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:22px;">
       <div style="width:52px;height:52px;border-radius:14px;background:rgba(34,224,171,.12);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🔒</div>
       <div>
-        <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;">Unlock the AI Assistant</h2>
-        <p id="lockStatus" style="font-size:13px;color:var(--muted);line-height:1.6;margin:0;">The AI Assistant is available on Monthly, Annual, and Institution plans.</p>
+        <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;">Unlock GeoNEXA AI</h2>
+        <p id="lockStatus" style="font-size:13px;color:var(--muted);line-height:1.6;margin:0;">GeoNEXA AI is available on Monthly, Annual, and Institution plans.</p>
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;">
       <div style="background:var(--panel-alt);border:1px solid var(--border-soft);border-radius:12px;padding:14px;opacity:.55;">
         <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;">Weekly · 3,000 RWF</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">✕ No AI Assistant access</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">✕ No GeoNEXA AI access</div>
       </div>
       <div style="background:rgba(34,224,171,.08);border:1px solid rgba(34,224,171,.3);border-radius:12px;padding:14px;">
         <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.03em;">Monthly & up</div>
-        <div style="font-size:12px;color:var(--text);margin-top:6px;">✓ Full AI Assistant access<br>✓ PDF report generation</div>
+        <div style="font-size:12px;color:var(--text);margin-top:6px;">✓ Full GeoNEXA AI access<br>✓ PDF report generation</div>
       </div>
     </div>
 

@@ -561,6 +561,12 @@ window.GX_DICT = {
 "Free Tier":["Ubuntu","Gratuit"],
 "Saved — applied across the whole site.":["Byabitswe — bikora kuri porogaramu yose.","Enregistré — appliqué sur tout le site."],
 "Saving…":["Kubika…","Enregistrement…"],
+"Ask GeoNEXA AI":["Baza GeoNEXA AI","Demander à GeoNEXA AI"],
+"Ask anything":["Baza icyo ushaka","Posez vos questions"],
+"Unlock GeoNEXA AI":["Fungura GeoNEXA AI","Débloquez GeoNEXA AI"],
+"GeoNEXA AI is available on Monthly, Annual, and Institution plans.":["GeoNEXA AI iboneka ku bifatabuguzi by'ukwezi, umwaka n'ibigo.","GeoNEXA AI est disponible avec les offres Mensuelle, Annuelle et Institution."],
+"No GeoNEXA AI access":["Nta burenganzira bwa GeoNEXA AI","Pas d'accès à GeoNEXA AI"],
+"Full GeoNEXA AI access":["Uburenganzira bwuzuye bwa GeoNEXA AI","Accès complet à GeoNEXA AI"],
 "Sign out now":["Sohoka ubu","Se déconnecter maintenant"]
 };
 
