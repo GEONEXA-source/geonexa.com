@@ -1,26 +1,81 @@
-// GeoNEXA AI — Map Explorer: big raster layers (Cloud Optimized GeoTIFF files on Cloudflare R2).
-// Layer list comes from the Supabase table `raster_layers`. Files are read in small pieces
-// (HTTP Range requests), so a 690 MB COG never downloads in full.
+// GeoNEXA AI — Map Explorer: smart raster layers (Cloud Optimized GeoTIFF on Cloudflare R2).
+// Layer list comes from Supabase table `raster_layers`. Files are read in small pieces (HTTP Range),
+// so a 690 MB COG never downloads in full. This version adds: colour styles, 5-class view, legend,
+// automatic value range, click-to-read values with a plain-language meaning, and categorical (class) maps.
 (function () {
   var LIBS = {
-    georaster: [
-      "https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js",
-      "https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"
-    ],
-    layer: [
-      "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js",
-      "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js"
-    ]
+    georaster: ["https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js", "https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"],
+    layer: ["https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js", "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js"],
+    proj4: ["https://cdn.jsdelivr.net/npm/proj4@2.9.2/dist/proj4.js", "https://unpkg.com/proj4@2.9.2/dist/proj4.js"]
   };
 
+  /* ---------- colour ramps ---------- */
+  var RAMPS = {
+    terrain: { name: "Terrain", stops: [[34, 139, 34], [240, 230, 100], [160, 110, 60], [255, 255, 255]] },
+    heat: { name: "Heat", stops: [[255, 255, 204], [253, 141, 60], [189, 0, 38], [80, 0, 38]] },
+    blue: { name: "Water", stops: [[224, 243, 248], [116, 169, 207], [43, 108, 176], [8, 29, 88]] },
+    green: { name: "Vegetation", stops: [[166, 130, 90], [237, 224, 140], [120, 190, 80], [20, 100, 40]] },
+    risk: { name: "Risk", stops: [[34, 170, 90], [250, 220, 60], [245, 130, 40], [200, 30, 40]] },
+    viridis: { name: "Viridis", stops: [[68, 1, 84], [49, 104, 142], [53, 183, 121], [253, 231, 37]] },
+    grey: { name: "Grey", stops: [[20, 20, 20], [130, 130, 130], [245, 245, 245]] }
+  };
+  var QUAL = [[31, 119, 180], [255, 127, 14], [44, 160, 44], [214, 39, 40], [148, 103, 189], [140, 86, 75], [227, 119, 194], [127, 127, 127], [188, 189, 34], [23, 190, 207], [174, 199, 232], [255, 187, 120]];
+  var LEVELS = ["Very low", "Low", "Moderate", "High", "Very high"];
+
+  /* What a layer means is guessed from its name/description, so no database change is needed.
+     Name a layer with one of these words (e.g. "Eco slope", "Flood risk") and it gets matching colours + wording. */
+  var PROFILES = [
+    { id: "landcover", re: /land.?cover|land.?use|lulc|ecosystem|eco.?system|habitat|classif|class\b/i, cat: true, title: "Land cover / ecosystem" },
+    { id: "risk", re: /risk|flood|landslide|susceptib|hazard|erosion|vulnerab/i, ramp: "risk", unit: "", title: "Risk level", lv: ["Very low risk", "Low risk", "Moderate risk", "High risk", "Very high risk"], say: function (l) { return "This spot is rated " + l.toLowerCase() + " compared with the rest of this layer. Check the legend for the full scale."; } },
+    { id: "slope", re: /slope|steep|gradient/i, ramp: "heat", unit: "°", title: "Slope", lv: ["Flat", "Gentle", "Moderate", "Steep", "Very steep"], say: function (l, v, u) { return "The ground here is " + l.toLowerCase() + " (about " + v + u + "). Steeper land is harder and costlier to build on and more likely to erode."; } },
+    { id: "elev", re: /dem|dtm|dsm|elevation|altitude|height|terrain/i, ramp: "terrain", unit: " m", title: "Elevation", lv: ["Very low ground", "Low ground", "Mid-level ground", "High ground", "Very high ground"], say: function (l, v, u) { return "This spot is about " + v + u + " above sea level (" + l.toLowerCase() + " for this area)."; } },
+    { id: "veg", re: /ndvi|evi|vegetation|greenness|green|forest|canopy|biomass/i, ramp: "green", unit: "", title: "Vegetation", lv: ["Bare / built-up", "Sparse", "Moderate", "Dense", "Very dense"], say: function (l) { return "Vegetation cover here is " + l.toLowerCase() + ". Higher values mean healthier, thicker plants."; } },
+    { id: "water", re: /water|depth|bathy|lake|river|ndwi|wetland|moisture/i, ramp: "blue", unit: "", title: "Water", lv: ["Very shallow / dry", "Shallow", "Medium", "Deep", "Very deep / wet"], say: function (l, v, u) { return "Water reading here is " + v + u + " (" + l.toLowerCase() + " for this layer)."; } },
+    { id: "temp", re: /temp|lst|heat|thermal/i, ramp: "heat", unit: " °C", title: "Temperature", lv: ["Cool", "Mild", "Warm", "Hot", "Very hot"], say: function (l, v, u) { return "Surface temperature here is about " + v + u + " (" + l.toLowerCase() + " for this layer)."; } },
+    { id: "rain", re: /rain|precip/i, ramp: "blue", unit: " mm", title: "Rainfall", lv: ["Very dry", "Dry", "Moderate", "Wet", "Very wet"], say: function (l, v, u) { return "Rainfall here is about " + v + u + " (" + l.toLowerCase() + " for this layer)."; } }
+  ];
+  var GENERIC = { id: "generic", ramp: "viridis", unit: "", title: "Values", lv: LEVELS, say: function (l, v, u) { return "The value here is " + v + u + ", which is " + l.toLowerCase() + " compared with the rest of this layer."; } };
+  function profileOf(row) {
+    var t = (row.name || "") + " " + (row.description || "");
+    for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i].re.test(t)) return PROFILES[i];
+    return GENERIC;
+  }
+
+  function lerp(stops, t) {
+    t = Math.min(Math.max(t, 0), 1);
+    var p = t * (stops.length - 1), i = Math.min(Math.floor(p), stops.length - 2), f = p - i, a = stops[i], b = stops[i + 1];
+    return [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * f); });
+  }
+  function rgb(c) { return "rgb(" + c.join(",") + ")"; }
+  function fmt(v) {
+    if (v == null || isNaN(v)) return "–";
+    var a = Math.abs(v);
+    return a >= 1000 ? Math.round(v).toLocaleString("en") : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2).replace(/\.?0+$/, "");
+  }
+
+  /* ---------- styles & script loading ---------- */
   var css = document.createElement("style");
   css.textContent =
-    ".rl-btn{position:absolute;top:12px;right:12px;z-index:600;padding:9px 13px;border-radius:12px;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;color:#f3f6f8;background:rgba(14,20,28,.78);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}" +
-    ".rl-panel{position:absolute;top:56px;right:12px;z-index:600;width:min(300px,calc(100vw - 24px));max-height:60vh;overflow:auto;padding:12px;border-radius:16px;display:none;color:#f3f6f8;font:13px Inter,system-ui,sans-serif;background:rgba(14,20,28,.86);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.5)}" +
-    ".rl-panel.show{display:block}.rl-panel h4{margin:0 0 8px;font-size:13px}" +
-    ".rl-item{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.rl-item label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}" +
-    ".rl-item small{display:block;color:#8b99a6;margin:2px 0 0 26px}.rl-item input[type=range]{width:100%;margin-top:6px}" +
-    ".rl-msg{color:#8b99a6;font-size:12px;margin-top:4px}.rl-err{color:#ff8d8d}";
+    ".rl-panel{position:absolute;top:12px;right:62px;z-index:660;width:min(320px,calc(100vw - 76px));max-height:calc(100% - 24px);overflow:auto;padding:12px;border-radius:16px;display:none;color:#e8eef2;font:13px Inter,system-ui,sans-serif;background:rgba(14,20,28,.9);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.5)}" +
+    ".rl-panel.show{display:block}.rl-panel h4{margin:0 0 4px;font-size:14px}.rl-sub{color:#8b99a6;font-size:12px;margin-bottom:8px}" +
+    ".rl-item{padding:10px 0;border-top:1px solid rgba(255,255,255,.09)}.rl-item>label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700}" +
+    ".rl-item input[type=checkbox]{accent-color:#14b8a6;width:17px;height:17px}.rl-item small{display:block;color:#8b99a6;margin:2px 0 0 25px}" +
+    ".rl-more{display:none;margin:8px 0 0 25px}.rl-more.show{display:block}" +
+    ".rl-row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.rl-row span{color:#8b99a6;font-size:12px;min-width:52px}" +
+    ".rl-row select{flex:1;min-width:0;background:#0f161e;color:#e8eef2;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:5px 6px;font:12px inherit}" +
+    ".rl-row input[type=range]{flex:1;min-width:0;accent-color:#14b8a6}" +
+    ".rl-seg{display:flex;border:1px solid rgba(255,255,255,.16);border-radius:8px;overflow:hidden;flex:1}.rl-seg button{flex:1;border:0;background:transparent;color:#c5d0d8;padding:5px 4px;font:600 12px inherit;cursor:pointer}.rl-seg button.on{background:#14b8a6;color:#04201b}" +
+    ".rl-link{border:0;background:transparent;color:#2dd4bf;font:600 12px inherit;cursor:pointer;padding:0}" +
+    ".rl-msg{color:#8b99a6;font-size:12px;margin-top:4px}.rl-err{color:#ff8d8d}" +
+    ".rl-legend{position:absolute;top:104px;left:12px;z-index:630;width:min(210px,calc(100vw - 100px));display:none;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}" +
+    ".rl-legend.show{display:flex}.rl-lg{padding:9px 11px;border-radius:12px;color:#e8eef2;font:12px Inter,system-ui,sans-serif;background:rgba(14,20,28,.86);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}" +
+    ".rl-lg b{display:block;font-size:12.5px;margin-bottom:6px}.rl-bar{height:10px;border-radius:5px;border:1px solid rgba(255,255,255,.2)}.rl-ends{display:flex;justify-content:space-between;margin-top:3px;color:#9fb0bd;font-variant-numeric:tabular-nums}" +
+    ".rl-cls{display:flex;align-items:center;gap:8px;margin-top:4px}.rl-cls i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.25)}.rl-cls em{margin-left:auto;color:#8b99a6;font-style:normal;font-variant-numeric:tabular-nums}" +
+    ".rl-read{margin:10px 0 2px;display:flex;flex-direction:column;gap:8px}.rl-rd{padding:9px 10px;border-radius:11px;background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.28);font-size:12.5px;line-height:1.4}" +
+    ".rl-rd .t{display:flex;align-items:center;gap:7px;font-weight:700}.rl-rd .t i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(255,255,255,.3);flex:none}" +
+    ".rl-rd .v{font-size:15px;font-weight:800;margin:3px 0}.rl-rd .m{color:#c5d0d8}" +
+    "html[data-theme=light] .rl-panel,html[data-theme=light] .rl-lg{color:#0f1720;background:rgba(255,255,255,.93);border-color:rgba(15,23,32,.14)}" +
+    "html[data-theme=light] .rl-row select{background:#fff;color:#0f1720}html[data-theme=light] .rl-rd .m,html[data-theme=light] .rl-seg button{color:#33414d}";
   document.head.appendChild(css);
 
   function loadScript(urls) {
@@ -28,8 +83,7 @@
       var i = 0;
       (function next() {
         if (i >= urls.length) return reject(new Error("could not load " + urls[0]));
-        var s = document.createElement("script");
-        s.src = urls[i++]; s.onload = resolve; s.onerror = function () { s.remove(); next(); };
+        var s = document.createElement("script"); s.src = urls[i++]; s.onload = resolve; s.onerror = function () { s.remove(); next(); };
         document.head.appendChild(s);
       })();
     });
@@ -40,69 +94,198 @@
     if (!libsReady) libsReady = loadScript(LIBS.georaster).then(function () { return loadScript(LIBS.layer); });
     return libsReady.catch(function (e) { libsReady = null; throw e; });
   }
+  function ensureProj() { return window.proj4 ? Promise.resolve() : loadScript(LIBS.proj4).catch(function () {}); }
 
-  function ramp(t) { // 0..1 → green → yellow → brown → white (elevation-style)
-    var stops = [[34,139,34],[240,230,100],[160,110,60],[255,255,255]];
-    var p = Math.min(Math.max(t, 0), 1) * (stops.length - 1), i = Math.min(Math.floor(p), stops.length - 2), f = p - i;
-    var a = stops[i], b = stops[i + 1];
-    return "rgb(" + [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * f); }).join(",") + ")";
+  /* ---------- raster helpers ---------- */
+  function projDef(code) {
+    code = +code;
+    if (code === 4326 || !code) return null;
+    if (code === 3857) return "EPSG:3857";
+    if (code >= 32601 && code <= 32660) return "+proj=utm +zone=" + (code - 32600) + " +datum=WGS84 +units=m +no_defs";
+    if (code >= 32701 && code <= 32760) return "+proj=utm +zone=" + (code - 32700) + " +south +datum=WGS84 +units=m +no_defs";
+    return undefined; // unknown
+  }
+  function toRasterXY(g, ll) {
+    var d = projDef(g.projection);
+    if (d === null) return [ll.lng, ll.lat];
+    if (d === undefined || !window.proj4) return null;
+    try { return window.proj4("EPSG:4326", d, [ll.lng, ll.lat]); } catch (_) { return null; }
+  }
+  async function valueAt(g, ll) {
+    var xy = toRasterXY(g, ll); if (!xy) return { err: "proj" };
+    var col = Math.floor((xy[0] - g.xmin) / g.pixelWidth), rowi = Math.floor((g.ymax - xy[1]) / Math.abs(g.pixelHeight));
+    if (col < 0 || rowi < 0 || col >= g.width || rowi >= g.height) return { out: true };
+    var v;
+    if (g.values) v = g.values[0][rowi][col];
+    else {
+      var r = await g.getValues({ left: col, top: rowi, right: col + 1, bottom: rowi + 1, width: 1, height: 1, resampleMethod: "nearest" });
+      v = r && r[0] && r[0][0] && r[0][0][0];
+    }
+    var nd = g.noDataValue;
+    if (v == null || isNaN(v) || (nd != null && v === nd)) return { nodata: true };
+    return { v: v };
+  }
+  /* sample a coarse grid → 2–98 % range (ignores odd outliers) and whether it is a class map */
+  async function sampleStats(g) {
+    var out = { lo: null, hi: null, cat: false, classes: [] };
+    try {
+      var vals;
+      if (g.values) {
+        var H = g.height, W = g.width, st = Math.max(1, Math.floor(Math.max(H, W) / 90)); vals = [];
+        for (var y = 0; y < H; y += st) for (var x = 0; x < W; x += st) vals.push(g.values[0][y][x]);
+      } else {
+        var r = await g.getValues({ left: 0, top: 0, right: g.width, bottom: g.height, width: Math.min(96, g.width), height: Math.min(96, g.height), resampleMethod: "nearest" });
+        vals = []; r[0].forEach(function (row) { for (var i = 0; i < row.length; i++) vals.push(row[i]); });
+      }
+      var nd = g.noDataValue;
+      vals = vals.filter(function (v) { return v != null && !isNaN(v) && !(nd != null && v === nd) && isFinite(v); });
+      if (!vals.length) return out;
+      vals.sort(function (a, b) { return a - b; });
+      var uniq = {}; vals.forEach(function (v) { uniq[v] = 1; });
+      var keys = Object.keys(uniq).map(Number);
+      out.cat = keys.length <= 24 && keys.every(function (v) { return Math.round(v) === v; });
+      out.classes = keys.sort(function (a, b) { return a - b; });
+      out.lo = vals[Math.floor(vals.length * 0.02)]; out.hi = vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.98))];
+      if (!(out.hi > out.lo)) { out.lo = vals[0]; out.hi = vals[vals.length - 1]; }
+    } catch (e) { console.warn("sample failed", e); }
+    return out;
+  }
+  function parseClassNames(desc) {
+    var m = {}, re = /(\d+)\s*=\s*([^,;\n]+)/g, x;
+    while ((x = re.exec(desc || ""))) m[x[1]] = x[2].trim();
+    return m;
   }
 
-  function makeLayer(row, georaster) {
-    var opts = { georaster: georaster, opacity: 0.8, resolution: 128 };
-    var nd = georaster.noDataValue;
-    if (georaster.numberOfRasters === 1) {
-      var lo = row.vmin != null ? +row.vmin : (georaster.mins ? georaster.mins[0] : 0);
-      var hi = row.vmax != null ? +row.vmax : (georaster.maxs ? georaster.maxs[0] : 3000);
-      if (!(hi > lo)) { lo = 0; hi = 3000; }
-      opts.pixelValuesToColorFn = function (v) {
-        var x = v[0];
-        if (x == null || isNaN(x) || (nd != null && x === nd)) return null;
-        return ramp((x - lo) / (hi - lo));
+  /* ---------- one layer's state ---------- */
+  function Entry(row) {
+    this.row = row; this.prof = profileOf(row); this.rampKey = this.prof.ramp || "viridis";
+    this.mode = "smooth"; this.opacity = 0.8; this.g = null; this.layer = null; this.stats = null;
+    this.names = parseClassNames(row.description);
+    this.cat = !!this.prof.cat;
+  }
+  Entry.prototype.range = function () {
+    var r = this.row, s = this.stats || {};
+    var lo = r.vmin != null ? +r.vmin : s.lo, hi = r.vmax != null ? +r.vmax : s.hi;
+    if (lo == null || hi == null || !(hi > lo)) { lo = this.g && this.g.mins ? this.g.mins[0] : 0; hi = this.g && this.g.maxs ? this.g.maxs[0] : 100; }
+    return [lo, hi];
+  };
+  Entry.prototype.color = function (v) {
+    if (this.cat) { var i = (this.stats && this.stats.classes || []).indexOf(Math.round(v)); return QUAL[(i < 0 ? Math.abs(Math.round(v)) : i) % QUAL.length]; }
+    var r = this.range(), t = (v - r[0]) / (r[1] - r[0]);
+    if (this.mode === "classes") t = (Math.min(4, Math.max(0, Math.floor(t * 5))) + 0.5) / 5;
+    return lerp(RAMPS[this.rampKey].stops, t);
+  };
+  Entry.prototype.level = function (v) { var r = this.range(), t = (v - r[0]) / (r[1] - r[0]); return Math.min(4, Math.max(0, Math.floor(t * 5))); };
+  Entry.prototype.build = function () {
+    var self = this, g = this.g, nd = g.noDataValue, opts = { georaster: g, opacity: this.opacity, resolution: 128 };
+    if (g.numberOfRasters === 1) {
+      opts.pixelValuesToColorFn = function (vv) {
+        var x = vv[0]; if (x == null || isNaN(x) || (nd != null && x === nd)) return null;
+        return rgb(self.color(x));
       };
     }
     return new GeoRasterLayer(opts);
-  }
+  };
 
+  /* ---------- UI ---------- */
   function init(map) {
     var area = document.querySelector(".map-area") || document.body;
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "rl-btn"; btn.textContent = "🗺️ Layers";
-    var panel = document.createElement("div");
-    panel.className = "rl-panel";
-    panel.innerHTML = "<h4>Raster layers</h4><div class='rl-msg'>Loading…</div>";
-    area.appendChild(btn); area.appendChild(panel);
-    ["click", "dblclick", "mousedown", "touchstart", "wheel"].forEach(function (ev) {
-      btn.addEventListener(ev, function (e) { e.stopPropagation(); });
-      panel.addEventListener(ev, function (e) { e.stopPropagation(); });
-    });
-    btn.addEventListener("click", function () { panel.classList.toggle("show"); });
+    var T = window.GX_TOOLS, panel, btn;
+    panel = document.createElement("div"); panel.className = "rl-panel"; panel.id = "rlPanel";
+    panel.innerHTML = "<h4>Map layers</h4><div class='rl-msg'>Loading…</div>";
+    area.appendChild(panel);
+    function stopAll(el) { ["click", "dblclick", "mousedown", "touchstart", "wheel"].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }); }); }
+    stopAll(panel);
+    function toggle() { var s = !panel.classList.contains("show"); if (T) T.closePops(); panel.classList.toggle("show", s); }
+    if (T) btn = T.add(T.svg("layers"), "Data layers", toggle, { first: true });
+    else { btn = document.createElement("button"); btn.className = "gx-tool"; btn.textContent = "Layers"; btn.style.cssText = "position:absolute;top:12px;right:12px;z-index:650"; area.appendChild(btn); stopAll(btn); btn.addEventListener("click", toggle); }
+    // keep other popups from stacking on top of this panel
+    if (T) T.bar.addEventListener("click", function (e) { var b = e.target.closest(".gx-tool"); if (b && b !== btn) panel.classList.remove("show"); });
 
+    var legend = document.createElement("div"); legend.className = "rl-legend"; stopAll(legend); area.appendChild(legend);
+    var readout = document.getElementById("rasterReadout");
     var active = {};
+
+    function drawLegend() {
+      var ids = Object.keys(active), h = "";
+      ids.forEach(function (id) {
+        var e = active[id]; if (!e.g || !e.stats) return;
+        var r = e.range(), u = e.prof.unit || "";
+        h += "<div class='rl-lg'><b>" + esc(e.row.name) + "</b>";
+        if (e.cat) {
+          (e.stats.classes || []).forEach(function (c) { h += "<div class='rl-cls'><i style='background:" + rgb(e.color(c)) + "'></i>" + esc(e.names[c] || "Class " + c) + "</div>"; });
+        } else if (e.mode === "classes") {
+          for (var i = 4; i >= 0; i--) {
+            var a = r[0] + (r[1] - r[0]) * i / 5, b = r[0] + (r[1] - r[0]) * (i + 1) / 5;
+            h += "<div class='rl-cls'><i style='background:" + rgb(lerp(RAMPS[e.rampKey].stops, (i + .5) / 5)) + "'></i>" + e.prof.lv[i] + "<em>" + fmt(a) + "–" + fmt(b) + "</em></div>";
+          }
+        } else {
+          h += "<div class='rl-bar' style='background:linear-gradient(90deg," + RAMPS[e.rampKey].stops.map(rgb).join(",") + ")'></div><div class='rl-ends'><span>" + fmt(r[0]) + u + "</span><span>" + fmt(r[1]) + u + "</span></div>";
+        }
+        h += "</div>";
+      });
+      legend.innerHTML = h; legend.classList.toggle("show", !!h);
+    }
+    function esc(s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; }
+
+    function restyle(e) {
+      if (!e.g) return;
+      var was = e.layer; e.layer = e.build(); e.layer.addTo(map);
+      if (was) map.removeLayer(was);
+      drawLegend();
+    }
+
     function render(rows) {
-      panel.innerHTML = "<h4>Raster layers</h4>";
-      if (!rows.length) { panel.insertAdjacentHTML("beforeend", "<div class='rl-msg'>No layers published yet.</div>"); return; }
+      panel.innerHTML = "<h4>Map layers</h4><div class='rl-sub'>Switch a layer on, then tap the map to read its value.</div>";
+      if (!rows.length) { panel.insertAdjacentHTML("beforeend", "<div class='rl-msg'>No layers published yet. Once a raster is uploaded in the admin panel it appears here.</div>"); return; }
       rows.forEach(function (row) {
+        var e = new Entry(row);
         var d = document.createElement("div"); d.className = "rl-item";
-        var l = document.createElement("label"), cb = document.createElement("input");
-        cb.type = "checkbox"; l.appendChild(cb); l.appendChild(document.createTextNode(row.name));
-        d.appendChild(l);
-        if (row.description) { var s = document.createElement("small"); s.textContent = row.description; d.appendChild(s); }
+        var l = document.createElement("label"), cb = document.createElement("input"); cb.type = "checkbox";
+        l.appendChild(cb); l.appendChild(document.createTextNode(row.name)); d.appendChild(l);
+        if (row.description) { var s = document.createElement("small"); s.textContent = row.description.replace(/(\d+)\s*=\s*[^,;\n]+[,;\n]?\s*/g, "").trim() || e.prof.title; d.appendChild(s); }
         var msg = document.createElement("div"); msg.className = "rl-msg"; d.appendChild(msg);
-        var rng = document.createElement("input"); rng.type = "range"; rng.min = 10; rng.max = 100; rng.value = 80; rng.style.display = "none"; d.appendChild(rng);
-        rng.addEventListener("input", function () { if (active[row.id]) active[row.id].setOpacity(rng.value / 100); });
+        var more = document.createElement("div"); more.className = "rl-more"; d.appendChild(more);
+
+        function buildMore() {
+          var h = "";
+          if (!e.cat) {
+            h += "<div class='rl-row'><span>Colours</span><select data-k='ramp'>" + Object.keys(RAMPS).map(function (k) { return "<option value='" + k + "'" + (k === e.rampKey ? " selected" : "") + ">" + RAMPS[k].name + "</option>"; }).join("") + "</select></div>";
+            h += "<div class='rl-row'><span>View</span><div class='rl-seg'><button type='button' data-m='smooth' class='" + (e.mode === "smooth" ? "on" : "") + "'>Smooth</button><button type='button' data-m='classes' class='" + (e.mode === "classes" ? "on" : "") + "'>5 classes</button></div></div>";
+          }
+          h += "<div class='rl-row'><span>Opacity</span><input type='range' min='10' max='100' value='" + Math.round(e.opacity * 100) + "' data-k='op'></div>";
+          var r = e.range();
+          if (!e.cat) h += "<div class='rl-msg'>Typical range: " + fmt(r[0]) + " to " + fmt(r[1]) + (e.prof.unit || "") + " · shown as " + e.prof.title.toLowerCase() + "</div>";
+          else h += "<div class='rl-msg'>" + (e.stats ? e.stats.classes.length : "") + " classes · " + e.prof.title + "</div>";
+          h += "<div class='rl-row'><button type='button' class='rl-link' data-k='zoom'>Zoom to this layer</button></div>";
+          more.innerHTML = h;
+        }
+        more.addEventListener("input", function (ev) { if (ev.target.dataset.k === "op") { e.opacity = ev.target.value / 100; if (e.layer) e.layer.setOpacity(e.opacity); } });
+        more.addEventListener("change", function (ev) { if (ev.target.dataset.k === "ramp") { e.rampKey = ev.target.value; restyle(e); } });
+        more.addEventListener("click", function (ev) {
+          var m = ev.target.closest("[data-m]"), z = ev.target.closest("[data-k=zoom]");
+          if (m) { e.mode = m.dataset.m; restyle(e); buildMore(); }
+          if (z && e.layer) { try { map.fitBounds(e.layer.getBounds()); } catch (_) {} }
+        });
+
         cb.addEventListener("change", async function () {
-          if (!cb.checked) { if (active[row.id]) { map.removeLayer(active[row.id]); delete active[row.id]; } rng.style.display = "none"; msg.textContent = ""; return; }
+          if (!cb.checked) {
+            if (e.layer) map.removeLayer(e.layer); e.layer = null; delete active[row.id];
+            more.classList.remove("show"); msg.textContent = ""; drawLegend(); return;
+          }
           msg.className = "rl-msg"; msg.textContent = "Loading raster…";
           try {
-            await ensureLibs();
-            var parse = window.parseGeoraster || window.GeoRaster;
-            var georaster = await parse(row.url);
-            var layer = makeLayer(row, georaster);
-            layer.setOpacity(rng.value / 100);
-            layer.addTo(map); active[row.id] = layer;
-            try { map.fitBounds(layer.getBounds()); } catch (_) {}
-            rng.style.display = "block"; msg.textContent = "";
+            await ensureLibs(); ensureProj();
+            if (!e.g) {
+              var parse = window.parseGeoraster || window.GeoRaster;
+              e.g = await parse(row.url);
+              e.stats = await sampleStats(e.g);
+              if (e.stats.cat && e.g.numberOfRasters === 1) e.cat = true; else if (!e.prof.cat) e.cat = false;
+              if (e.prof.cat && !e.stats.cat) e.cat = false; // "class" in the name but continuous values
+            }
+            e.layer = e.build(); e.layer.addTo(map); active[row.id] = e;
+            try { map.fitBounds(e.layer.getBounds()); } catch (_) {}
+            buildMore(); more.classList.add("show"); msg.textContent = ""; drawLegend();
           } catch (err) {
             console.error("Raster layer failed:", err);
             cb.checked = false; msg.className = "rl-msg rl-err";
@@ -113,22 +296,54 @@
       });
     }
 
-    supabaseClient.from("raster_layers").select("id,name,description,url,vmin,vmax")
-      .eq("is_active", true).order("created_at", { ascending: false })
+    /* ---------- tap the map → plain-language reading ---------- */
+    var tapId = 0;
+    map.on("click", async function (ev) {
+      if (window.gxMeasuring) return;
+      var ids = Object.keys(active); window.GX_RASTER_READOUT = null;
+      if (!readout) return;
+      if (!ids.length) { readout.innerHTML = ""; return; }
+      var my = ++tapId, out = [], html = "";
+      readout.innerHTML = "<div class='rl-msg'>Reading layers…</div>";
+      for (var i = 0; i < ids.length; i++) {
+        var e = active[ids[i]], res; try { res = await valueAt(e.g, ev.latlng); } catch (_) { res = { err: "read" }; }
+        if (my !== tapId) return;
+        var u = e.prof.unit || "", name = esc(e.row.name);
+        if (res.err === "proj") { html += "<div class='rl-rd'><div class='t'>" + name + "</div><div class='m'>Can't read values for this file's map projection yet. Re-export it as WGS84 (EPSG:4326) or UTM.</div></div>"; continue; }
+        if (res.err) { html += "<div class='rl-rd'><div class='t'>" + name + "</div><div class='m'>Couldn't read this point.</div></div>"; continue; }
+        if (res.out || res.nodata) { html += "<div class='rl-rd'><div class='t'>" + name + "</div><div class='m'>" + (res.out ? "This layer doesn't cover this point." : "No data at this point.") + "</div></div>"; continue; }
+        var v = res.v, col = rgb(e.color(v)), txt, lab;
+        if (e.cat) {
+          lab = e.names[Math.round(v)] || "Class " + Math.round(v);
+          txt = "This area is mapped as <b>" + esc(lab) + "</b>.";
+          html += "<div class='rl-rd'><div class='t'><i style='background:" + col + "'></i>" + name + "</div><div class='v'>" + esc(lab) + "</div><div class='m'>" + txt + "</div></div>";
+          out.push({ layer: e.row.name, value: v, label: lab });
+        } else {
+          lab = e.prof.lv[e.level(v)]; var vs = fmt(v);
+          txt = esc(e.prof.say(lab, vs, u));
+          html += "<div class='rl-rd'><div class='t'><i style='background:" + col + "'></i>" + name + "</div><div class='v'>" + vs + u + " · " + esc(lab) + "</div><div class='m'>" + txt + "</div></div>";
+          out.push({ layer: e.row.name, value: v, unit: u.trim(), level: lab });
+        }
+      }
+      readout.innerHTML = "<div class='rl-read'>" + html + "</div>";
+      window.GX_RASTER_READOUT = out;
+    });
+
+    supabaseClient.from("raster_layers").select("id,name,description,url,vmin,vmax").eq("is_active", true).order("created_at", { ascending: false })
       .then(function (r) {
         if (r.error) {
-          // vmin/vmax columns may not exist yet — retry without them
           return supabaseClient.from("raster_layers").select("id,name,description,url").eq("is_active", true)
             .then(function (r2) { if (r2.error) throw r2.error; render(r2.data || []); });
         }
         render(r.data || []);
       })
-      .catch(function (e) { console.error(e); panel.innerHTML = "<h4>Raster layers</h4><div class='rl-msg rl-err'>Couldn't load the layer list.</div>"; });
+      .catch(function (err) { console.error(err); panel.innerHTML = "<h4>Map layers</h4><div class='rl-msg rl-err'>Couldn't load the layer list.</div>"; });
   }
 
   var tries = 0;
   (function wait() {
-    if (typeof explorerMap !== "undefined" && explorerMap && typeof supabaseClient !== "undefined") return init(explorerMap);
+    var ready = typeof explorerMap !== "undefined" && explorerMap && typeof supabaseClient !== "undefined";
+    if (ready && (window.GX_TOOLS || tries > 30)) return init(explorerMap);
     if (++tries < 100) setTimeout(wait, 100);
   })();
 })();

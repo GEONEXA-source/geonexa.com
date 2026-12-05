@@ -81,7 +81,7 @@
   }
 
   .location-panel{
-    position:absolute;left:14px;right:14px;bottom:14px;z-index:300;
+    position:absolute;left:14px;right:14px;bottom:14px;z-index:300;max-height:62vh;overflow-y:auto;
     background:var(--panel);border:1px solid var(--border);border-radius:14px;
     padding:16px;display:none;max-width:420px;
   }
@@ -119,6 +119,7 @@
   <div class="location-panel" id="locationPanel">
     <h4 id="locName">Selected location</h4>
     <div class="coords" id="locCoords"></div>
+    <div id="rasterReadout"></div>
     <div class="nearby-list" id="nearbyList"></div>
     <div class="row" style="margin-top:12px;">
       <button class="btn-solid" id="analyzeBtn">Analyze with AI →</button>
@@ -128,8 +129,9 @@
 </div>
 
 <script src="config.js"></script>
-<script src="map-explorer.js?v=2b"></script>
-<script src="raster-layers.js?v=1" defer></script>
+<script src="map-explorer.js?v=3"></script>
+<script src="map-tools.js?v=1" defer></script>
+<script src="raster-layers.js?v=2" defer></script>
 <script src="./pwa-register.js"></script><script src="loader.js"></script>
 </body>
 </html>

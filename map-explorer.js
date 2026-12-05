@@ -32,7 +32,7 @@ function initMap() {
     updateWhenIdle: true,
   }).addTo(explorerMap);
 
-  explorerMap.on("click", (e) => selectLocation(e.latlng.lat, e.latlng.lng));
+  explorerMap.on("click", (e) => { if (window.gxMeasuring) return; selectLocation(e.latlng.lat, e.latlng.lng); });
 }
 
 // Removes any marker AND any boundary polygon currently shown, so a new
