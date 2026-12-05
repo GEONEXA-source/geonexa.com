@@ -440,3 +440,40 @@ html[data-theme="light"] .qa-btn:hover { background: rgba(20,184,166,.14); borde
 html[data-theme="light"] .insight-item, html[data-theme="light"] .alert-item p { color: #33424e; }
 html[data-theme="light"] .property-feature .thumb { background: linear-gradient(135deg, #d9f0ea, #bfe3da); }
 html[data-theme="light"] .navlink:hover, html[data-theme="light"] .search-result:hover, html[data-theme="light"] .profile-menu button:hover { background: rgba(20,184,166,.12); color: #0b2b27; }
+
+/* ===== Glass mode (Settings -> Appearance) ===== */
+html[data-glass="1"] body::before { opacity: .42 !important; }
+html[data-glass="1"][data-theme="light"] body::before { opacity: .5 !important; }
+html[data-glass="1"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(520px 420px at 12% 18%, rgba(20,184,166,.28), transparent 70%),
+              radial-gradient(560px 460px at 88% 82%, rgba(59,130,246,.24), transparent 70%),
+              radial-gradient(420px 360px at 70% 8%, rgba(242,184,75,.14), transparent 70%);
+}
+html[data-glass="1"] .card, html[data-glass="1"] .stat-card, html[data-glass="1"] .feature-card, html[data-glass="1"] .plan-card,
+html[data-glass="1"] .institution-card, html[data-glass="1"] .sidebar, html[data-glass="1"] .topbar, html[data-glass="1"] .profile-menu,
+html[data-glass="1"] .modal, html[data-glass="1"] .modal-card, html[data-glass="1"] .detail-modal, html[data-glass="1"] .ai-modal,
+html[data-glass="1"] .cmodal, html[data-glass="1"] .gx-dock, html[data-glass="1"] .pref-section, html[data-glass="1"] .tabs,
+html[data-glass="1"] .form-panel, html[data-glass="1"] .location-panel, html[data-glass="1"] .info-box, html[data-glass="1"] .gx-gsearch,
+html[data-glass="1"] .m-wrap, html[data-glass="1"] .m-list, html[data-glass="1"] .m-chat,
+html[data-glass="1"] .plan, html[data-glass="1"] .provider, html[data-glass="1"] .total-row, html[data-glass="1"] .trust-note, html[data-glass="1"] .qa-btn, html[data-glass="1"] .property-feature, html[data-glass="1"] .tab-btn.active {
+  background-color: color-mix(in srgb, var(--panel, #131a24) 30%, transparent) !important;
+  background-image: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 55%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  border-color: rgba(255,255,255,.16) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 20px 44px -22px rgba(0,0,0,.65) !important;
+}
+html[data-glass="1"][data-theme="light"] .card, html[data-glass="1"][data-theme="light"] .stat-card, html[data-glass="1"][data-theme="light"] .sidebar,
+html[data-glass="1"][data-theme="light"] .topbar, html[data-glass="1"][data-theme="light"] .pref-section, html[data-glass="1"][data-theme="light"] .modal,
+html[data-glass="1"][data-theme="light"] .gx-dock, html[data-glass="1"][data-theme="light"] .plan-card, html[data-glass="1"][data-theme="light"] .feature-card {
+  background-color: color-mix(in srgb, #ffffff 55%, transparent) !important;
+  background-image: linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,255,255,.15) 60%) !important;
+  border-color: rgba(255,255,255,.7) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 18px 40px -22px rgba(15,30,45,.3) !important;
+}
+html[data-glass="1"] input:not([type=checkbox]):not([type=radio]), html[data-glass="1"] select, html[data-glass="1"] textarea {
+  background-color: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.18) !important;
+}
+html[data-glass="1"][data-theme="light"] input:not([type=checkbox]):not([type=radio]), html[data-glass="1"][data-theme="light"] select, html[data-glass="1"][data-theme="light"] textarea { background-color: rgba(255,255,255,.6) !important; }
+html[data-glass="1"] .ai-overlay, html[data-glass="1"] .detail-overlay, html[data-glass="1"] .modal-overlay { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (prefers-reduced-transparency: reduce) { html[data-glass="1"] .card, html[data-glass="1"] .sidebar, html[data-glass="1"] .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--panel) !important; } }

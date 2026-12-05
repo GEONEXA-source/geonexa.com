@@ -6,7 +6,7 @@
   if (window.GeoTheme) return;
 
   var KEY = "geonexa_appearance";
-  var DEFAULTS = { theme: "dark", density: "comfortable", accent: "teal", textSize: "1", bold: false, contrast: false, reduceMotion: false };
+  var DEFAULTS = { theme: "dark", density: "comfortable", accent: "teal", textSize: "1", bold: false, contrast: false, reduceMotion: false, glass: false };
   var ACCENT = { teal: "#14b8a6", blue: "#3b82f6", purple: "#a855f7", green: "#22c55e" };
   var LIGHT = {
     "--bg": "#f4f6f8", "--sidebar": "#ffffff", "--panel": "#ffffff", "--panel-alt": "#eef1f4",
@@ -60,6 +60,7 @@
       var hc = theme === "light" ? HC_LIGHT : HC_DARK;
       Object.keys(hc).forEach(function (k) { root.style.setProperty(k, hc[k]); });
     }
+    root.setAttribute("data-glass", a.glass ? "1" : "0");
     root.setAttribute("data-bold", a.bold ? "1" : "0");
     root.setAttribute("data-contrast", a.contrast ? "1" : "0");
     root.setAttribute("data-motion", a.reduceMotion ? "reduce" : "normal");

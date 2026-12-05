@@ -361,7 +361,7 @@ async function handleSave(e) {
 }
 
 // ---------- Appearance ----------
-const DEFAULT_APPEARANCE = { theme: "dark", density: "comfortable", accent: "teal", textSize: "1", bold: false, contrast: false, reduceMotion: false };
+const DEFAULT_APPEARANCE = { theme: "dark", density: "comfortable", accent: "teal", textSize: "1", bold: false, contrast: false, reduceMotion: false, glass: false };
 
 async function loadAppearance(userId) {
   let appearance = DEFAULT_APPEARANCE;
@@ -386,6 +386,7 @@ function applyAppearance(appearance) {
   const fb = document.getElementById("fldBoldText"); if (fb) fb.checked = !!appearance.bold;
   const fc = document.getElementById("fldHighContrast"); if (fc) fc.checked = !!appearance.contrast;
   const fm = document.getElementById("fldReduceMotion"); if (fm) fm.checked = !!appearance.reduceMotion;
+  const fg = document.getElementById("fldGlass"); if (fg) fg.checked = !!appearance.glass;
   document.querySelectorAll("#accentSwatches .swatch").forEach((sw) => {
     sw.classList.toggle("active", sw.dataset.value === appearance.accent);
   });
@@ -402,7 +403,7 @@ function wireAppearance() {
     });
   });
 
-  ["fldBoldText", "fldHighContrast", "fldReduceMotion"].forEach((id) => {
+  ["fldBoldText", "fldHighContrast", "fldReduceMotion", "fldGlass"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", previewAppearance);
   });
@@ -433,6 +434,7 @@ function readAppearanceFromForm() {
     bold: !!document.getElementById("fldBoldText")?.checked,
     contrast: !!document.getElementById("fldHighContrast")?.checked,
     reduceMotion: !!document.getElementById("fldReduceMotion")?.checked,
+    glass: !!document.getElementById("fldGlass")?.checked,
   };
 }
 

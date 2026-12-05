@@ -567,6 +567,9 @@ window.GX_DICT = {
 "GeoNEXA AI is available on Monthly, Annual, and Institution plans.":["GeoNEXA AI iboneka ku bifatabuguzi by'ukwezi, umwaka n'ibigo.","GeoNEXA AI est disponible avec les offres Mensuelle, Annuelle et Institution."],
 "No GeoNEXA AI access":["Nta burenganzira bwa GeoNEXA AI","Pas d'accès à GeoNEXA AI"],
 "Full GeoNEXA AI access":["Uburenganzira bwuzuye bwa GeoNEXA AI","Accès complet à GeoNEXA AI"],
+"Glass mode":["Uburyo bw'ibirahure","Mode verre"],
+"Turns cards, menus, panels and pop-ups into frosted glass over the contour background.":["Bihindura amakarita, menu n'ibindi bigahinduka nk'ikirahure.","Transforme cartes, menus, panneaux et fenêtres en verre dépoli sur le fond topographique."],
+"See-through panels with a soft blur, on every page":["Ibice bigaragaramo imbere, ku mapaji yose","Panneaux transparents avec léger flou, sur chaque page"],
 "Sign out now":["Sohoka ubu","Se déconnecter maintenant"]
 };
 
