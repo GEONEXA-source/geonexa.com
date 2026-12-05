@@ -86,3 +86,4 @@ body.twin .leaflet-bar a:hover { background: rgba(20,184,166,.25); }
 .gx-gsearch a small { color: var(--muted, #8b99a6); font-size: 11px; }
 .gx-gsearch a.on, .gx-gsearch a:hover { background: rgba(20,184,166,.16); }
 .gx-gsearch a.place span { color: var(--teal, #2dd4bf); }
+body.twin .twin-card .qa-btn .qi .gx-ic, .qa-btn .qi .gx-ic, .qa-btn .qi .gx-ai-ic { width: 15px; height: 15px; vertical-align: baseline; margin: 0; }
