@@ -421,3 +421,9 @@ button.btn-solid:not(:disabled), button.btn-solid:not(:disabled):hover, button.b
 a.btn-solid:hover, button.btn-solid:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
 a.btn-solid:active, button.btn-solid:not(:disabled):active { filter: brightness(.94); transform: translateY(0); }
 a.btn-solid:focus-visible { outline: 2px solid var(--gx-gold, #f2b84b); outline-offset: 3px; }
+
+.gx-ic{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
+.navlink .gx-ic{width:19px;height:19px;margin-right:2px;opacity:.9}
+.navlink.active .gx-ic,.navlink:hover .gx-ic{opacity:1}
+.gx-dock .ic .gx-ic{width:22px;height:22px}
+.navlink .gx-ai-ic{width:19px;height:19px;margin:0 2px 0 0;vertical-align:baseline}
