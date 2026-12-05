@@ -64,19 +64,19 @@ async function init(){
 
   if(!subscribed){
     document.getElementById("planBadge").textContent = plan === "weekly"
-      ? "Weekly plan — AI Assistant needs Monthly or Annual"
+      ? "Weekly plan — GeoNEXA AI needs Monthly or Annual"
       : "Free plan — subscription required";
-    showLocked("The AI Assistant is available on Monthly, Annual, and Institution plans. Weekly and free accounts don't include AI access.");
+    showLocked("GeoNEXA AI is available on Monthly, Annual, and Institution plans. Weekly and free accounts don't include AI access.");
     return;
   }
 
-  document.getElementById("planBadge").textContent = isAdmin ? "✓ Admin — full AI access" : `✓ ${PLAN_CONFIG[plan].label} plan — AI Assistant access`;
+  document.getElementById("planBadge").textContent = isAdmin ? "✓ Admin — full AI access" : `✓ ${PLAN_CONFIG[plan].label} plan — GeoNEXA AI access`;
   document.getElementById("workspace").style.display="grid";
   document.getElementById("chatForm").addEventListener("submit",sendMessage);
   document.getElementById("reportBtn").addEventListener("click",generateReport);
  }catch(err){
   if(window.hideLoader)hideLoader();
-  console.error("AI Assistant init failed:",err);
+  console.error("GeoNEXA AI init failed:",err);
   showLocked("Something went wrong loading this page: "+(err.message||err)+". Try refreshing.");
  }
 }
@@ -95,7 +95,7 @@ async function sendMessage(e){e.preventDefault();const input=document.getElement
  }catch(_){ /* fail open — never block on the limiter itself misbehaving */ }
  append("user",msg);input.value="";const thinking=append("assistant","Thinking…");
  const apiMessage=`${cfg.promptPrefix}${ROLE_LENS[currentRole] ? " " + ROLE_LENS[currentRole] : ""}\n\nQuestion: ${msg}`;
- try{const res=await fetch(ENGINEER_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`},body:JSON.stringify({message:apiMessage,context:{user_type:profile.user_type,role:profile.role,plan:planLevel,workspace:"engineer"},location:(function(){try{return JSON.parse(localStorage.getItem("gx_prefs")||"{}").grounded_ai===false?null:selectedLocation}catch(_){return selectedLocation}})()})});const data=await res.json();if(!res.ok)throw new Error(data.error||`AI request failed (${res.status})`);thinking.textContent=data.reply||"No response received.";latestAnalysis={message:msg,reply:data.reply||"No response received.",location:selectedLocation,plan:planLevel,timestamp:new Date().toISOString()};sessionStorage.setItem("geonexa_latest_ai_analysis",JSON.stringify(latestAnalysis));sessionStorage.setItem("geonexa_report_payload",JSON.stringify(latestAnalysis));document.getElementById("reportBtn").disabled=false;document.getElementById("reportStatus").textContent="Full report ready — you can generate and download the PDF.";}catch(err){thinking.textContent="AI Assistant error: "+(err.message||err);}finally{btn.disabled=false;if(window.hideLoader)hideLoader();}}
+ try{const res=await fetch(ENGINEER_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`},body:JSON.stringify({message:apiMessage,context:{user_type:profile.user_type,role:profile.role,plan:planLevel,workspace:"engineer"},location:(function(){try{return JSON.parse(localStorage.getItem("gx_prefs")||"{}").grounded_ai===false?null:selectedLocation}catch(_){return selectedLocation}})()})});const data=await res.json();if(!res.ok)throw new Error(data.error||`AI request failed (${res.status})`);thinking.textContent=data.reply||"No response received.";latestAnalysis={message:msg,reply:data.reply||"No response received.",location:selectedLocation,plan:planLevel,timestamp:new Date().toISOString()};sessionStorage.setItem("geonexa_latest_ai_analysis",JSON.stringify(latestAnalysis));sessionStorage.setItem("geonexa_report_payload",JSON.stringify(latestAnalysis));document.getElementById("reportBtn").disabled=false;document.getElementById("reportStatus").textContent="Full report ready — you can generate and download the PDF.";}catch(err){thinking.textContent="GeoNEXA AI error: "+(err.message||err);}finally{btn.disabled=false;if(window.hideLoader)hideLoader();}}
 function append(role,text){const row=document.createElement("div");row.className=`msg ${role}`;row.textContent=text;document.getElementById("chatLog").appendChild(row);document.getElementById("chatLog").scrollTop=999999;return row;}
 function generateReport(){if(!latestAnalysis?.reply){const raw=sessionStorage.getItem("geonexa_latest_ai_analysis");if(raw)try{latestAnalysis=JSON.parse(raw)}catch(_){} }if(latestAnalysis?.reply){sessionStorage.setItem("geonexa_report_payload",JSON.stringify(latestAnalysis));location.href="ai-report.html";}}
 function esc(s){const d=document.createElement("div");d.textContent=String(s??"");return d.innerHTML;}

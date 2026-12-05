@@ -412,3 +412,12 @@ body { background-color: transparent !important; }
 
 .navlink .gx-ai-ic{width:1.1em;height:1.1em;margin:0 .15em 0 .05em}
 .gx-dock .ic{display:flex;align-items:center;justify-content:center;height:21px}
+
+/* solid buttons stay bright and readable in every state (hover, press, focus, visited) */
+a.btn-solid, a.btn-solid:visited, a.btn-solid:hover, a.btn-solid:active, a.btn-solid:focus,
+button.btn-solid:not(:disabled), button.btn-solid:not(:disabled):hover, button.btn-solid:not(:disabled):active {
+  background-color: var(--accent, #14b8a6) !important; color: #04201b !important; opacity: 1 !important; text-decoration: none;
+}
+a.btn-solid:hover, button.btn-solid:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
+a.btn-solid:active, button.btn-solid:not(:disabled):active { filter: brightness(.94); transform: translateY(0); }
+a.btn-solid:focus-visible { outline: 2px solid var(--gx-gold, #f2b84b); outline-offset: 3px; }
