@@ -276,17 +276,17 @@ html[data-theme="light"] .btn-solid:hover, html[data-theme="light"] .btn.primary
   --gx-gold: #f2b84b;
   --gx-tick: rgba(242,184,75,.55);
   --gx-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.0055' numOctaves='2' seed='11'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='170'/%3E%3C/filter%3E%3Cg fill='none' stroke='%2319c3ae' stroke-opacity='0.9' stroke-width='1.3' filter='url(%23f)'%3E%3Ccircle cx='300' cy='360' r='40'/%3E%3Ccircle cx='300' cy='360' r='76'/%3E%3Ccircle cx='300' cy='360' r='112'/%3E%3Ccircle cx='300' cy='360' r='148'/%3E%3Ccircle cx='300' cy='360' r='184'/%3E%3Ccircle cx='300' cy='360' r='220'/%3E%3Ccircle cx='300' cy='360' r='256'/%3E%3Ccircle cx='300' cy='360' r='292'/%3E%3Ccircle cx='300' cy='360' r='328'/%3E%3Ccircle cx='300' cy='360' r='364'/%3E%3Ccircle cx='300' cy='360' r='400'/%3E%3Ccircle cx='300' cy='360' r='436'/%3E%3Ccircle cx='300' cy='360' r='472'/%3E%3Ccircle cx='300' cy='360' r='508'/%3E%3Ccircle cx='300' cy='360' r='544'/%3E%3Ccircle cx='300' cy='360' r='580'/%3E%3Ccircle cx='300' cy='360' r='616'/%3E%3Ccircle cx='300' cy='360' r='652'/%3E%3Ccircle cx='300' cy='360' r='688'/%3E%3Ccircle cx='300' cy='360' r='724'/%3E%3Ccircle cx='980' cy='900' r='30'/%3E%3Ccircle cx='980' cy='900' r='62'/%3E%3Ccircle cx='980' cy='900' r='94'/%3E%3Ccircle cx='980' cy='900' r='126'/%3E%3Ccircle cx='980' cy='900' r='158'/%3E%3Ccircle cx='980' cy='900' r='190'/%3E%3Ccircle cx='980' cy='900' r='222'/%3E%3Ccircle cx='980' cy='900' r='254'/%3E%3Ccircle cx='980' cy='900' r='286'/%3E%3Ccircle cx='980' cy='900' r='318'/%3E%3Ccircle cx='980' cy='900' r='350'/%3E%3Ccircle cx='980' cy='900' r='382'/%3E%3Ccircle cx='980' cy='900' r='414'/%3E%3Ccircle cx='980' cy='900' r='446'/%3E%3Ccircle cx='980' cy='900' r='478'/%3E%3Ccircle cx='980' cy='900' r='510'/%3E%3Ccircle cx='980' cy='900' r='542'/%3E%3Ccircle cx='980' cy='900' r='574'/%3E%3Ccircle cx='980' cy='900' r='606'/%3E%3C/g%3E%3C/svg%3E");
-  --gx-contour-op: .13;
+  --gx-contour-op: .24;
 }
 html[data-theme="light"] {
   --gx-tick: rgba(168,112,6,.5);
   --gx-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.0055' numOctaves='2' seed='11'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='170'/%3E%3C/filter%3E%3Cg fill='none' stroke='%230e8f80' stroke-opacity='0.9' stroke-width='1.3' filter='url(%23f)'%3E%3Ccircle cx='300' cy='360' r='40'/%3E%3Ccircle cx='300' cy='360' r='76'/%3E%3Ccircle cx='300' cy='360' r='112'/%3E%3Ccircle cx='300' cy='360' r='148'/%3E%3Ccircle cx='300' cy='360' r='184'/%3E%3Ccircle cx='300' cy='360' r='220'/%3E%3Ccircle cx='300' cy='360' r='256'/%3E%3Ccircle cx='300' cy='360' r='292'/%3E%3Ccircle cx='300' cy='360' r='328'/%3E%3Ccircle cx='300' cy='360' r='364'/%3E%3Ccircle cx='300' cy='360' r='400'/%3E%3Ccircle cx='300' cy='360' r='436'/%3E%3Ccircle cx='300' cy='360' r='472'/%3E%3Ccircle cx='300' cy='360' r='508'/%3E%3Ccircle cx='300' cy='360' r='544'/%3E%3Ccircle cx='300' cy='360' r='580'/%3E%3Ccircle cx='300' cy='360' r='616'/%3E%3Ccircle cx='300' cy='360' r='652'/%3E%3Ccircle cx='300' cy='360' r='688'/%3E%3Ccircle cx='300' cy='360' r='724'/%3E%3Ccircle cx='980' cy='900' r='30'/%3E%3Ccircle cx='980' cy='900' r='62'/%3E%3Ccircle cx='980' cy='900' r='94'/%3E%3Ccircle cx='980' cy='900' r='126'/%3E%3Ccircle cx='980' cy='900' r='158'/%3E%3Ccircle cx='980' cy='900' r='190'/%3E%3Ccircle cx='980' cy='900' r='222'/%3E%3Ccircle cx='980' cy='900' r='254'/%3E%3Ccircle cx='980' cy='900' r='286'/%3E%3Ccircle cx='980' cy='900' r='318'/%3E%3Ccircle cx='980' cy='900' r='350'/%3E%3Ccircle cx='980' cy='900' r='382'/%3E%3Ccircle cx='980' cy='900' r='414'/%3E%3Ccircle cx='980' cy='900' r='446'/%3E%3Ccircle cx='980' cy='900' r='478'/%3E%3Ccircle cx='980' cy='900' r='510'/%3E%3Ccircle cx='980' cy='900' r='542'/%3E%3Ccircle cx='980' cy='900' r='574'/%3E%3Ccircle cx='980' cy='900' r='606'/%3E%3C/g%3E%3C/svg%3E");
-  --gx-contour-op: .16;
+  --gx-contour-op: .26;
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: var(--gx-contour) center / cover no-repeat; opacity: var(--gx-contour-op);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.8) 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.8) 100%);
 }
 h1, h2, h3, .stat-value, .t1, .page-title, .brand b { font-family: var(--gx-display); letter-spacing: -.012em; }
 h1 { font-weight: 700; }
@@ -401,3 +401,6 @@ html[data-theme="light"] .card, html[data-theme="light"] .stat-card { background
 .gx-lang-pill select{background:transparent;color:inherit;border:0;font:inherit;outline:0;cursor:pointer;padding:2px}
 .gx-lang-pill select option{color:#111;background:#fff}
 html[data-theme="light"] .gx-lang-pill{background:rgba(255,255,255,.85);color:#13222b}
+
+/* let the contour layer show on every page: body colour comes from <html> */
+body { background-color: transparent !important; }
