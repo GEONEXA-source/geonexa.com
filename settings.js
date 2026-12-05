@@ -225,6 +225,7 @@ async function loadPreferences(userId) {
   setSegmentedValue("unitsSegmented", prefs.units);
   document.getElementById("fldCurrency").value = prefs.currency;
   document.getElementById("fldLanguage").value = prefs.language;
+  try { if (window.GX_I18N) window.GX_I18N.set(prefs.language, { silent: true }); } catch (_) {}
   document.getElementById("fldDefaultLayer").value = prefs.default_map_layer;
   document.getElementById("fldZoom").value = prefs.default_zoom;
   document.getElementById("zoomValue").textContent = prefs.default_zoom;

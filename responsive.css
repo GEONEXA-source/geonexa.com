@@ -395,3 +395,9 @@ body.gx-glass.gx-contour-front { position: relative; z-index: 1; background: tra
 /* no corner ticks on cards */
 .card, .stat-card { background-image: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 45%); background-size: 100% 100%; background-position: 0 0; }
 html[data-theme="light"] .card, html[data-theme="light"] .stat-card { background-image: none; }
+
+/* language pill (public pages) */
+.gx-lang-pill{position:fixed;bottom:14px;left:14px;z-index:60;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(10,18,26,.72);border:1px solid rgba(25,195,174,.35);color:#e8f1ef;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gx-lang-pill select{background:transparent;color:inherit;border:0;font:inherit;outline:0;cursor:pointer;padding:2px}
+.gx-lang-pill select option{color:#111;background:#fff}
+html[data-theme="light"] .gx-lang-pill{background:rgba(255,255,255,.85);color:#13222b}
