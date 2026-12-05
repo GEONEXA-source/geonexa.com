@@ -425,7 +425,7 @@
 
   <div class="topbar">
     <button class="hamburger" id="hamburgerBtn">☰</button>
-    <input class="search" type="text" placeholder="Search location, property ID, or place...">
+    <input class="search" id="globalSearch" type="search" placeholder="Search pages, settings or a place…" autocomplete="off" aria-label="Search">
     <button class="icon-btn" id="notifBellBtn">🔔<span class="badge-dot" id="alertCount" style="display:none;">0</span></button>
     <button class="icon-btn" id="helpBtn">?</button>
     <div class="profile" id="profileToggle">
@@ -720,5 +720,6 @@
 <script src="./pwa-register.js"></script>
 <script src="loader.js"></script>
 <script src="dashboard-twin.js?v=2"></script>
+<script src="dashboard-search.js?v=1"></script>
 </body>
 </html>
