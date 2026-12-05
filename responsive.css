@@ -405,3 +405,10 @@ html[data-theme="light"] .gx-lang-pill{background:rgba(255,255,255,.85);color:#1
 /* let the contour layer show on every page: body colour comes from <html> */
 body { background-color: transparent !important; }
 @media (max-width: 820px) { .gx-dock a > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 9px; letter-spacing: -.01em; } .gx-dock a { padding-left: 0 !important; padding-right: 0 !important; } }
+
+.gx-ai-ic{vertical-align:-.2em;flex:none}
+.navlink .gx-ai-ic,.nav a .gx-ai-ic{margin-right:2px}
+.gx-dock .ic .gx-ai-ic{width:21px;height:21px;vertical-align:baseline}
+
+.navlink .gx-ai-ic{width:1.1em;height:1.1em;margin:0 .15em 0 .05em}
+.gx-dock .ic{display:flex;align-items:center;justify-content:center;height:21px}

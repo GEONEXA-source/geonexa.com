@@ -109,8 +109,8 @@
   body[data-tab="ai"] #paneMsg{display:none;}
   #paneMsg{margin-bottom:20px;}
 </style>
-<link rel="stylesheet" href="responsive.css?v=37">
-<script defer src="responsive.js?v=9"></script>
+<link rel="stylesheet" href="responsive.css?v=39">
+<script defer src="responsive.js?v=10"></script>
 <link rel="stylesheet" href="messenger.css?v=5">
 <script src="flip.js?v=3" defer></script>
 <script defer src="features.js?v=9"></script>
@@ -128,7 +128,7 @@
     <a class="navlink" href="dashboard.html">🏠 Dashboard</a>
     <a class="navlink" href="map-explorer.html">🗺️ Map Explorer</a>
     <a class="navlink active" href="engineer-panel.html">🧭 Engineer Panel</a>
-    <a class="navlink" href="ai-assistant.html">🤖 GeoNEXA AI</a>
+    <a class="navlink" href="ai-assistant.html"><svg class="gx-ai-ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor" fill-opacity=".18"/><path d="M18.5 15l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>GeoNEXA AI</a>
     <a class="navlink" href="engineer-panel.html#messages">💬 Messages</a>
     <a class="navlink" href="subscription.html">💳 Subscription</a>
     <a class="navlink" href="settings.html">⚙️ Settings</a>
@@ -151,7 +151,7 @@
 
   <div class="ep-tabs">
     <button class="ep-tab on" id="tabMsg" type="button">💬 Messages</button>
-    <button class="ep-tab" id="tabAi" type="button">🤖 AI Analysis</button>
+    <button class="ep-tab" id="tabAi" type="button"><svg class="gx-ai-ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor" fill-opacity=".18"/><path d="M18.5 15l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>AI Analysis</button>
   </div>
   <div id="paneMsg"><div id="messengerRoot"></div></div>
 
@@ -173,7 +173,7 @@
   <div class="workspace" id="workspace">
     <div>
       <div class="card">
-        <div class="card-title"><div class="ic">🤖</div><div><b>AI Site Analysis</b><small>Ask about terrain, risk, foundations, materials, permits…</small></div></div>
+        <div class="card-title"><div class="ic"><svg class="gx-ai-ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor" fill-opacity=".18"/><path d="M18.5 15l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg></div><div><b>AI Site Analysis</b><small>Ask about terrain, risk, foundations, materials, permits…</small></div></div>
         <div class="chat-log" id="chatLog">
           <div class="chat-empty" id="chatEmpty"><span class="big">🧭</span>Pick a location on the map, then ask the AI anything about it.<br>Or start with one of the quick questions below.</div>
         </div>
@@ -208,7 +208,7 @@
         <div class="card-title"><div class="ic">⚡</div><div><b>Quick tools</b><small>Jump to your other workspaces</small></div></div>
         <div class="tools">
           <a class="tool" href="engineer-panel.html#messages"><span class="e">💬</span><div>Team Chat<small>Talk with other engineers</small></div></a>
-          <a class="tool" href="ai-assistant.html"><span class="e">🤖</span><div>AI Assistant<small>General questions</small></div></a>
+          <a class="tool" href="ai-assistant.html"><span class="e"><svg class="gx-ai-ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor" fill-opacity=".18"/><path d="M18.5 15l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg></span><div>GeoNEXA AI<small>General questions</small></div></a>
           <a class="tool" href="reports.html"><span class="e">📄</span><div>My Reports<small>Past analyses and PDFs</small></div></a>
         </div>
       </div>

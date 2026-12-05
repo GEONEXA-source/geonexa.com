@@ -36,7 +36,7 @@
     var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     var wanted = [
       ["dashboard.html", "🏠", "Home"], ["map-explorer.html", "🗺️", "Map"],
-      ["ai-assistant.html", "🤖", "GeoNEXA"], ["community.html", "👥", "Community"], ["messages.html", "💬", "Chat"], ["alerts.html", "🔔", "Alerts"]
+      ["ai-assistant.html", '<svg class="gx-ai-ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor" fill-opacity=".18"/><path d="M18.5 15l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>', "GeoNEXA"], ["community.html", "👥", "Community"], ["messages.html", "💬", "Chat"], ["alerts.html", "🔔", "Alerts"]
     ];
     var dock = document.createElement("div");
     dock.className = "gx-dock";
