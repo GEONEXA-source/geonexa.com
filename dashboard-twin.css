@@ -49,3 +49,7 @@ body.twin .stats .stat-sub { font-size: 10.5px; }
 body.twin #pageStatus { position: fixed; z-index: 1000; top: 130px; left: calc(var(--tw-x) + var(--tw-l) + 12px); margin: 0; }
 body.twin #pageStatus:empty { display: none; }
 @media (max-width: 1399px) { body.twin { --tw-l: 300px; --tw-r: 310px; } }
+/* map background: dark in dark mode so unloaded tiles never show as light patches */
+body.twin #map.leaflet-container { background: #0e1217 !important; }
+html[data-theme="light"] body.twin #map.leaflet-container { background: #e5e3df !important; }
+body.twin .leaflet-tile-pane, body.twin .leaflet-tile { background: transparent !important; }
