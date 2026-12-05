@@ -490,3 +490,5 @@ html[data-glass="1"] .ai-overlay, html[data-glass="1"] .detail-overlay, html[dat
   html[data-glass="1"][data-theme="light"] { --panel: #ffffff !important; --sidebar: #ffffff !important; --side: #ffffff !important; --surface: #ffffff !important; }
   html[data-glass="1"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+/* glass mode: plain top strip on normal pages (only the dashboard's floating bar keeps its glass box) */
+html[data-glass="1"] body:not(.twin) .topbar { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
