@@ -235,7 +235,95 @@
     }
     return out;
   }
-  window.GX_RASTER = { readAll: readAll, profileOf: profileOf };
+
+  /* ---------- stats for a whole parcel (polygon) ---------- */
+  function ringsOf(geom) {
+    if (!geom) return [];
+    if (geom.type === "Polygon") return [geom.coordinates];
+    if (geom.type === "MultiPolygon") return geom.coordinates;
+    return [];
+  }
+  function inRing(x, y, ring) {
+    var c = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  function inPoly(x, y, polys) {
+    for (var k = 0; k < polys.length; k++) {
+      var rings = polys[k];
+      if (inRing(x, y, rings[0])) { var hole = false; for (var h = 1; h < rings.length; h++) if (inRing(x, y, rings[h])) hole = true; if (!hole) return true; }
+    }
+    return false;
+  }
+  async function entryFor(row) {
+    var e = readCache[row.id];
+    if (!e) {
+      e = new Entry(row);
+      e.g = await (window.parseGeoraster || window.GeoRaster)(row.url);
+      e.stats = await sampleStats(e.g);
+      e.cat = !!(e.stats.cat && e.g.numberOfRasters === 1);
+      readCache[row.id] = e;
+    }
+    return e;
+  }
+  async function polygonStats(geom) {
+    var out = [], rows = [], polys = ringsOf(geom);
+    if (!polys.length) return out;
+    try { rows = await fetchRows(); await ensureLibs(); await ensureProj(); } catch (_) { return out; }
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      try {
+        var e = await entryFor(row), g = e.g;
+        // polygon vertices in the raster's own coordinates
+        var pp = [], ok = true, minx = 1e30, maxx = -1e30, miny = 1e30, maxy = -1e30;
+        polys.forEach(function (rings) {
+          pp.push(rings.map(function (ring) {
+            return ring.map(function (c) {
+              var xy = toRasterXY(g, { lng: c[0], lat: c[1] }); if (!xy) { ok = false; return [0, 0]; }
+              if (xy[0] < minx) minx = xy[0]; if (xy[0] > maxx) maxx = xy[0]; if (xy[1] < miny) miny = xy[1]; if (xy[1] > maxy) maxy = xy[1];
+              return xy;
+            });
+          }));
+        });
+        if (!ok) { out.push({ name: row.name, kind: e.prof.id, covered: false, note: "projection" }); continue; }
+        var pw = g.pixelWidth, ph = Math.abs(g.pixelHeight);
+        var c0 = Math.max(0, Math.floor((minx - g.xmin) / pw)), c1 = Math.min(g.width - 1, Math.floor((maxx - g.xmin) / pw));
+        var r0 = Math.max(0, Math.floor((g.ymax - maxy) / ph)), r1 = Math.min(g.height - 1, Math.floor((g.ymax - miny) / ph));
+        if (c1 < c0 || r1 < r0) { out.push({ name: row.name, kind: e.prof.id, covered: false }); continue; }
+        var w = c1 - c0 + 1, h = r1 - r0 + 1, n = Math.min(w, 48), m = Math.min(h, 48), grid;
+        if (g.values) { grid = []; for (var yy = 0; yy < m; yy++) { var rr = g.values[0][r0 + Math.floor(yy * h / m)], row2 = []; for (var xx = 0; xx < n; xx++) row2.push(rr[c0 + Math.floor(xx * w / n)]); grid.push(row2); } }
+        else { var rs = await g.getValues({ left: c0, top: r0, right: c1 + 1, bottom: r1 + 1, width: n, height: m, resampleMethod: "nearest" }); grid = rs[0]; }
+        var vals = [], nd = g.noDataValue;
+        for (var a = 0; a < m; a++) for (var b = 0; b < n; b++) {
+          var v = grid[a][b]; if (v == null || isNaN(v) || (nd != null && v === nd)) continue;
+          var x = g.xmin + (c0 + (b + .5) * w / n) * pw, y = g.ymax - (r0 + (a + .5) * h / m) * ph;
+          if (inPoly(x, y, pp)) vals.push(v);
+        }
+        if (!vals.length) { // parcel smaller than one pixel: use the pixel under its centre
+          var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, col = Math.floor((cx - g.xmin) / pw), rw = Math.floor((g.ymax - cy) / ph), v1;
+          if (col >= 0 && rw >= 0 && col < g.width && rw < g.height) { v1 = g.values ? g.values[0][rw][col] : (await g.getValues({ left: col, top: rw, right: col + 1, bottom: rw + 1, width: 1, height: 1 }))[0][0][0]; if (v1 != null && !isNaN(v1) && !(nd != null && v1 === nd)) vals = [v1]; }
+        }
+        if (!vals.length) { out.push({ name: row.name, kind: e.prof.id, covered: false }); continue; }
+        var item = { name: row.name, kind: e.prof.id, title: e.prof.title, unit: (e.prof.unit || "").trim(), covered: true, categorical: !!e.cat, samples: vals.length };
+        if (e.cat) {
+          var cnt = {}; vals.forEach(function (v) { v = Math.round(v); cnt[v] = (cnt[v] || 0) + 1; });
+          item.classes = Object.keys(cnt).map(function (k) { return { value: +k, label: e.names[k] || "Class " + k, pct: Math.round(100 * cnt[k] / vals.length), color: rgb(e.color(+k)) }; }).sort(function (p, q) { return q.pct - p.pct; });
+          item.value = item.classes[0].value; item.label = item.classes[0].label;
+        } else {
+          var sum = 0, mn = vals[0], mx = vals[0]; vals.forEach(function (v) { sum += v; if (v < mn) mn = v; if (v > mx) mx = v; });
+          item.value = sum / vals.length; item.min = mn; item.max = mx; item.range = e.range(); item.level = e.level(item.value); item.label = e.prof.lv[item.level];
+          item.say = e.prof.say(item.label, fmt(item.value), e.prof.unit || ""); item.color = rgb(e.color(item.value));
+        }
+        out.push(item);
+      } catch (err) { console.warn("parcel stats failed", row.name, err); }
+    }
+    return out;
+  }
+
+  window.GX_RASTER = { readAll: readAll, polygonStats: polygonStats, profileOf: profileOf, fmt: fmt };
 
 
   /* find out WHY a layer won't open, in words the admin can act on */

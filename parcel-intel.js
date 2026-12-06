@@ -1,0 +1,76 @@
+// GeoNEXA AI — search a UPI → see that parcel's boundary on the map plus what's inside it
+// (elevation, land cover, soil…) and the GeoNEXA Engine's scores. Used by Map Explorer.
+(function () {
+  var css = document.createElement("style");
+  css.textContent =
+    ".gx-parcel{filter:drop-shadow(0 0 6px rgba(255,209,102,.9))}" +
+    ".gx-parcel-tip{background:rgba(14,20,28,.92)!important;color:#ffd166!important;border:1px solid rgba(255,209,102,.5)!important;border-radius:8px!important;font:700 12px Inter,system-ui,sans-serif!important;box-shadow:0 6px 18px rgba(0,0,0,.4)!important;padding:3px 8px!important}" +
+    ".gx-parcel-tip:before{display:none!important}" +
+    ".pi-card{margin:10px 0 4px;padding:12px;border-radius:14px;background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.32);font-size:13px;line-height:1.45}" +
+    ".pi-head b{display:block;font-size:14px;color:#ffd166;word-break:break-all}.pi-head span{color:var(--muted,#8b99a6);font-size:12px}" +
+    ".pi-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.pi-facts div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)}.pi-facts small{display:block;color:var(--muted,#8b99a6);font-size:11px}.pi-facts b{font-size:14px}" +
+    ".pi-card h5{margin:12px 0 6px;font-size:12.5px}.pi-row{display:flex;gap:9px;margin:7px 0;align-items:flex-start}.pi-row>i{width:12px;height:12px;border-radius:4px;flex:none;margin-top:4px;border:1px solid rgba(255,255,255,.3)}" +
+    ".pi-row small{display:block;color:var(--muted,#8b99a6);font-size:12px}.pi-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:5px 0;border:1px solid rgba(255,255,255,.15)}" +
+    ".pi-cls{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.pi-cls span{display:inline-flex;gap:5px;align-items:center}.pi-cls i{width:10px;height:10px;border-radius:3px;display:inline-block}" +
+    ".pi-note{color:var(--muted,#8b99a6);font-size:12px;margin-top:6px}.pi-btn{margin-top:10px;width:100%;padding:9px;border-radius:10px;border:0;background:#14b8a6;color:#04201b;font:700 13px inherit;cursor:pointer}";
+  document.head.appendChild(css);
+
+  var token = 0;
+  function esc(s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; }
+  function area(a) { a = +a; if (!a) return "–"; return a >= 10000 ? (a / 10000).toFixed(2) + " ha" : Math.round(a).toLocaleString("en") + " m²"; }
+  function fmt(n) { return window.GX_RASTER ? GX_RASTER.fmt(n) : String(Math.round(n)); }
+
+  function drawBoundary(geo, label) {
+    try {
+      if (explorerBoundaryLayer) explorerMap.removeLayer(explorerBoundaryLayer);
+      explorerBoundaryLayer = L.geoJSON(geo, { style: { color: "#ffd166", weight: 3, fillColor: "#14b8a6", fillOpacity: 0.2, className: "gx-parcel" } }).addTo(explorerMap);
+      explorerBoundaryLayer.bindTooltip(label, { permanent: true, direction: "center", className: "gx-parcel-tip" });
+      explorerMap.fitBounds(explorerBoundaryLayer.getBounds(), { padding: [60, 60], maxZoom: 19 });
+    } catch (e) { console.warn("parcel outline failed", e); }
+  }
+
+  function layerHtml(r) {
+    if (!r.covered) return "";
+    if (r.categorical) {
+      var top = r.classes.slice(0, 5);
+      var bar = top.map(function (c) { return "<i style='width:" + c.pct + "%;background:" + c.color + "'></i>"; }).join("");
+      var leg = top.map(function (c) { return "<span><i style='background:" + c.color + "'></i>" + esc(c.label) + " " + c.pct + "%</span>"; }).join("");
+      return "<div class='pi-row'><div style='flex:1'><b>" + esc(r.name) + "</b> mostly <b>" + esc(r.label) + "</b><div class='pi-bar'>" + bar + "</div><div class='pi-cls'>" + leg + "</div></div></div>";
+    }
+    var u = r.unit ? " " + r.unit : "";
+    return "<div class='pi-row'><i style='background:" + (r.color || "#14b8a6") + "'></i><div><b>" + esc(r.name) + "</b>: " + fmt(r.value) + u + " average<small>" + (r.max > r.min ? "from " + fmt(r.min) + " to " + fmt(r.max) + u + " · " : "") + esc(r.label || "") + "</small>" + (r.say ? "<small>" + esc(r.say) + "</small>" : "") + "</div></div>";
+  }
+
+  async function show(p, sel) {
+    var my = ++token, box = document.getElementById("parcelIntel"); if (!box) return;
+    var label = p.upi || ("Parcel " + p.gid);
+    box.innerHTML = "<div class='pi-card'><div class='pi-head'><b>" + esc(label) + "</b><span>Finding the boundary and reading the map layers…</span></div></div>";
+    var info = null;
+    try { var r = await supabaseClient.rpc("get_parcel_geojson", { p_gid: p.gid == null ? null : p.gid, p_upi: p.upi || null }); if (!r.error) info = r.data; } catch (_) {}
+    if (my !== token) return;
+    var geo = info && info.geojson;
+    if (geo) drawBoundary(geo, label);
+    var merged = Object.assign({}, p, info ? { area_sqm: info.area_sqm, land_use: info.land_use || p.land_use, district: info.district || p.district, sector: info.sector || p.sector, cell: info.cell || p.cell } : {});
+    if (sel) sel.parcel = Object.assign(sel.parcel || {}, merged);
+    var where = [merged.district, merged.sector, merged.cell].filter(Boolean).map(esc).join(" › ");
+    var head = "<div class='pi-head'><b>" + esc(label) + "</b><span>" + (where || "Cadastral parcel") + "</span></div>" +
+      "<div class='pi-facts'><div><small>Area</small><b>" + area(merged.area_sqm) + "</b></div><div><small>Land use</small><b>" + esc(merged.land_use || "Not recorded") + "</b></div></div>";
+    box.innerHTML = "<div class='pi-card'>" + head + "<div class='pi-note'>Reading what's inside the parcel…</div></div>";
+
+    var stats = [];
+    try { stats = window.GX_RASTER ? (geo ? await GX_RASTER.polygonStats(geo) : await GX_RASTER.readAll(+sel.lat, +sel.lng)) : []; } catch (e) { console.warn(e); }
+    if (my !== token) return;
+    if (sel) sel.rasters = stats;
+    var rows = stats.map(layerHtml).join("");
+    var eng = "";
+    if (window.GX_ENGINE) {
+      try { var res = GX_ENGINE.assess({ parcel: merged, rasters: stats, nearbyCount: null }); eng = "<h5>GeoNEXA Engine · " + (res.scores[res.best] < 45 ? "no use recommended yet" : esc(res.ratings[res.best]) + " for " + ({ build: "building", farm: "farming", invest: "investment" })[res.best]) + "</h5>" + GX_ENGINE.toMini(res); } catch (e) { console.warn(e); }
+    }
+    box.innerHTML = "<div class='pi-card'>" + head +
+      "<h5>Inside this parcel</h5>" + (rows || "<div class='pi-note'>No map layers cover this parcel yet.</div>") + eng +
+      (geo ? "" : "<div class='pi-note'>The parcel outline isn't available yet. Ask the admin to run <b>supabase/parcel-geometry.sql</b>.</div>") +
+      "<button class='pi-btn' type='button' id='piFull'>Full report with GeoNEXA AI</button></div>";
+    var b = document.getElementById("piFull"); if (b) b.onclick = function () { if (window.handleAnalyze) handleAnalyze(); };
+  }
+  window.GX_PARCEL = { show: show, clear: function () { token++; var b = document.getElementById("parcelIntel"); if (b) b.innerHTML = ""; } };
+})();

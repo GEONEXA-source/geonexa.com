@@ -43,6 +43,7 @@ function clearMapLayers() {
 }
 
 async function selectLocation(lat, lng, knownLabel) {
+  if (window.GX_PARCEL && !window.__gxKeepParcel) GX_PARCEL.clear();
   currentSelection = { lat, lng, label: knownLabel || `${lat.toFixed(5)}, ${lng.toFixed(5)}` };
 
   clearMapLayers();
@@ -111,6 +112,7 @@ function selectAreaBoundary(geojson, lat, lng, label) {
 }
 
 function clearSelection() {
+  if (window.GX_PARCEL) GX_PARCEL.clear();
   currentSelection = null;
   clearMapLayers();
   document.getElementById("locationPanel").classList.remove("open");
@@ -268,6 +270,7 @@ async function runSearch(query, resultsEl) {
           area_sqm: p.area_sqm, source: p.source, data_date: p.data_date
         };
         document.getElementById("searchInput").value = label;
+        if (window.GX_PARCEL) GX_PARCEL.show(p, currentSelection);
       } else {
         const p = placeResults[idx];
         const lat = parseFloat(p.lat);

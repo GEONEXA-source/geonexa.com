@@ -50,6 +50,10 @@
   var FARM_LU = { agriculture: [26, "Agricultural zoning"], protected: [-25, "Protected land"], wetland: [-20, "Wetland: farming is restricted"], residential: [-18, "Residential zoning"], commercial: [-25, "Commercial zoning"], mixed: [-15, "Mixed-use zoning"], industrial: [-30, "Industrial zoning"] };
   var INV_LU = { commercial: [15, "Commercial zoning"], residential: [10, "Residential zoning"], mixed: [13, "Mixed-use zoning"], industrial: [6, "Industrial zoning"], agriculture: [-4, "Agricultural zoning limits resale uses"], protected: [-40, "Protected land"], wetland: [-40, "Wetland"], unknown: [-6, "Zoning not confirmed"] };
 
+  function share(R, re) { // % of the parcel covered by land-cover classes matching re
+    var lc = (R || []).filter(function (r) { return r.covered && r.categorical && r.classes; })[0]; if (!lc) return null;
+    return lc.classes.reduce(function (a, c) { return a + (re.test(c.label) ? c.pct : 0); }, 0);
+  }
   function assess(input) {
     var p = input.parcel || {}, R = input.rasters || [], area = +p.area_sqm || 0, lc = landClass(p.land_use);
     var slope = pick(R, "slope"), sb = slopeBand(slope), risks = pickAll(R, "risk"), veg = pick(R, "veg"), water = pick(R, "water"), elev = pick(R, "elev");
@@ -64,6 +68,10 @@
     if (water && water.level >= 3) b.add(-10, "Very close to water or very wet ground");
     if (area) { if (area < 100) b.add(-15, "Very small plot (" + fmtNum(area) + " m²)"); else if (area < 200) b.add(-5, "Small plot (" + fmtNum(area) + " m²)"); else if (area >= 300) b.add(3, "Comfortable plot size (" + fmtNum(area) + " m²)"); }
 
+    var tree = share(R, /tree|forest|mangrove/i), crop = share(R, /crop/i), built = share(R, /built/i), wat = share(R, /water|wetland/i);
+    if (tree != null && tree >= 50) b.add(-10, tree + "% of the parcel is tree cover");
+    if (wat != null && wat >= 20) b.add(-20, wat + "% of the parcel is water or wetland");
+
     /* farm */
     var f = new Score(52);
     var m2 = FARM_LU[lc]; if (m2 && m2[0]) f.add(m2[0], m2[1]);
@@ -73,6 +81,10 @@
     if (worstRisk >= 3) f.add(-12, "High erosion/flood hazard");
     if (area) { if (area >= 2000) f.add(8, "Large enough for real production"); else if (area < 500) f.add(-8, "Small for commercial farming"); }
 
+    if (crop != null && crop >= 50) f.add(10, crop + "% of the parcel is already cropland");
+    if (tree != null && tree >= 50) f.add(-8, "Mostly tree cover: clearing may need approval");
+    if (wat != null && wat >= 20) f.add(-10, wat + "% is water or wetland");
+
     /* invest */
     var v = new Score(52);
     var m3 = INV_LU[lc]; if (m3) v.add(m3[0], m3[1]);
@@ -81,6 +93,7 @@
     if (area >= 300 && area <= 2000) v.add(5, "Plot size is easy to sell");
     if (near != null) { if (near >= 5) v.add(6, near + " registered plots nearby: active area"); else if (near <= 1) v.add(-4, "Few registered plots nearby"); }
 
+    if (built != null && built >= 40) v.add(6, built + "% already built-up: established area");
     var scores = { build: clamp(b.v), farm: clamp(f.v), invest: clamp(v.v) };
     var best = Object.keys(scores).sort(function (a, c) { return scores[c] - scores[a]; })[0];
     var known = (lc !== "unknown") + (area > 0) + Math.min(3, R.filter(function (r) { return r.covered; }).length);
@@ -149,7 +162,8 @@
       jobs.push(sb.rpc("get_nearby_parcels", { search_lat: +loc.lat, search_lng: +loc.lng, radius_m: 500 }).then(function (r) {
         if (r && r.data) { near = r.data.length; if (!p.land_use && r.data[0] && r.data[0].land_use && r.data[0].distance_m < 30) { p.land_use = r.data[0].land_use; p.area_sqm = p.area_sqm || r.data[0].area_sqm; p.upi = p.upi || r.data[0].upi; } }
       }).catch(function () {}));
-      if (window.GX_RASTER) jobs.push(window.GX_RASTER.readAll(+loc.lat, +loc.lng).then(function (x) { rasters = x; }).catch(function () {}));
+      if (loc.rasters && loc.rasters.length) rasters = loc.rasters;
+      else if (window.GX_RASTER) jobs.push(window.GX_RASTER.readAll(+loc.lat, +loc.lng).then(function (x) { rasters = x; }).catch(function () {}));
     }
     await Promise.all(jobs);
     var out = assess({ parcel: p, rasters: rasters, nearbyCount: near });
@@ -197,6 +211,12 @@
     var cost = r.cost ? "<h5>Indicative cost</h5><p>About " + fmtNum(r.cost.builtM2) + " m² built: <b>" + money(r.cost.tiers.basic) + "</b> basic · <b>" + money(r.cost.tiers.standard) + "</b> standard · <b>" + money(r.cost.tiers.premium) + "</b> premium. Planning figure only.</p>" : "";
     return "<div class='ge-card'><div class='ge-head'><b>GeoNEXA Engine</b><span>" + (r.scores[r.best] < 45 ? "No use recommended" : esc(r.ratings[r.best]) + " for " + PURPOSE[r.best].toLowerCase()) + " · confidence " + esc(r.confidence) + "</span></div>" + bars +
       "<h5>Why</h5><ul class='ge-why'>" + why + "</ul><h5>Risks</h5><ul class='ge-risk'>" + risks + "</ul><h5>Design brief: " + esc(r.design.use) + "</h5><ul>" + design + "</ul>" + cost + "</div>";
+  }
+  function toMini(r) {
+    var col = function (n) { return n >= 75 ? "#22c55e" : n >= 60 ? "#84cc16" : n >= 45 ? "#eab308" : n >= 30 ? "#f97316" : "#ef4444"; };
+    return ["build", "farm", "invest"].map(function (k) {
+      return "<div class='ge-row'><span>" + PURPOSE[k] + (k === r.best ? " ★" : "") + "</span><div class='ge-bar'><i style='width:" + r.scores[k] + "%;background:" + col(r.scores[k]) + "'></i></div><b>" + r.scores[k] + "</b></div>";
+    }).join("") + (r.risks[0] ? "<div class='ge-risk'><ul><li class='s" + r.risks[0].sev + "'>" + esc(r.risks[0].t) + "</li></ul></div>" : "");
   }
   var css = document.createElement("style");
   css.textContent = ".ge-card{margin:6px 0;padding:14px;border-radius:14px;background:rgba(20,184,166,.08);border:1px solid rgba(20,184,166,.32);font-size:13px;line-height:1.5;color:var(--text,#e8eef2)}" +
@@ -255,5 +275,5 @@
     return "VERIFIED FACTS FROM THE GEONEXA ENGINE (use these numbers; do not invent others):\n" + toText(r);
   }
 
-  window.GX_ENGINE = { assess: assess, analyzeAt: analyzeAt, toText: toText, toHtml: toHtml, answerApp: answerApp, wantsAssessment: wantsAssessment, factsFor: factsFor, fallbackReply: fallbackReply, RATES: RATES, landClass: landClass };
+  window.GX_ENGINE = { assess: assess, analyzeAt: analyzeAt, toText: toText, toHtml: toHtml, toMini: toMini, answerApp: answerApp, wantsAssessment: wantsAssessment, factsFor: factsFor, fallbackReply: fallbackReply, RATES: RATES, landClass: landClass };
 })();
