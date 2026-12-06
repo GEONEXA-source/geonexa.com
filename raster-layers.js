@@ -4,10 +4,22 @@
 // automatic value range, click-to-read values with a plain-language meaning, and categorical (class) maps.
 (function () {
   var LIBS = {
-    georaster: ["https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js", "https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"],
-    layer: ["https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js", "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js"],
-    proj4: ["https://cdn.jsdelivr.net/npm/proj4@2.9.2/dist/proj4.js", "https://unpkg.com/proj4@2.9.2/dist/proj4.js"]
+    georaster: [
+      "https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js",
+      "https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js",
+      "https://cdn.jsdelivr.net/npm/georaster/dist/georaster.browser.bundle.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/georaster/1.5.6/georaster.browser.bundle.min.js"
+    ],
+    layer: [
+      "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
+      "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
+      "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
+      "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js",
+      "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js"
+    ],
+    proj4: ["https://cdn.jsdelivr.net/npm/proj4@2.9.2/dist/proj4.js", "https://unpkg.com/proj4@2.9.2/dist/proj4.js", "https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"]
   };
+
 
   /* ---------- colour ramps ---------- */
   var RAMPS = {
@@ -78,12 +90,14 @@
     "html[data-theme=light] .rl-row select{background:#fff;color:#0f1720}html[data-theme=light] .rl-rd .m,html[data-theme=light] .rl-seg button{color:#33414d}";
   document.head.appendChild(css);
 
-  function loadScript(urls) {
+  function loadScript(urls, test) {
     return new Promise(function (resolve, reject) {
       var i = 0;
       (function next() {
         if (i >= urls.length) return reject(new Error("could not load " + urls[0]));
-        var s = document.createElement("script"); s.src = urls[i++]; s.onload = resolve; s.onerror = function () { s.remove(); next(); };
+        var s = document.createElement("script"); s.src = urls[i++];
+        s.onload = function () { if (!test || test()) resolve(); else { s.remove(); next(); } };
+        s.onerror = function () { s.remove(); next(); };
         document.head.appendChild(s);
       })();
     });
@@ -91,10 +105,10 @@
   var libsReady = null;
   function ensureLibs() {
     if (window.GeoRasterLayer && (window.parseGeoraster || window.GeoRaster)) return Promise.resolve();
-    if (!libsReady) libsReady = loadScript(LIBS.georaster).then(function () { return loadScript(LIBS.layer); });
+    if (!libsReady) libsReady = loadScript(LIBS.georaster, function () { return !!(window.parseGeoraster || window.GeoRaster); }).then(function () { return loadScript(LIBS.layer, function () { return !!window.GeoRasterLayer; }); });
     return libsReady.catch(function (e) { libsReady = null; throw e; });
   }
-  function ensureProj() { return window.proj4 ? Promise.resolve() : loadScript(LIBS.proj4).catch(function () {}); }
+  function ensureProj() { return window.proj4 ? Promise.resolve() : loadScript(LIBS.proj4, function () { return !!window.proj4; }).catch(function () {}); }
 
   /* ---------- raster helpers ---------- */
   function projDef(code) {
