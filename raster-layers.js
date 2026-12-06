@@ -223,6 +223,25 @@
   }
   window.GX_RASTER = { readAll: readAll, profileOf: profileOf };
 
+
+  /* find out WHY a layer won't open, in words the admin can act on */
+  async function diagnose(url, err) {
+    var m = String((err && err.message) || err || "");
+    if (/could not load/i.test(m)) return "Couldn't load the map reading tools (cdn.jsdelivr.net / unpkg.com). Check your internet connection and try again.";
+    try {
+      var r = await fetch(url, { headers: { Range: "bytes=0-1023" } });
+      if (r.status === 401 || r.status === 403) return "R2 refused the file (" + r.status + "). Turn on Public access for the bucket, or use the public r2.dev / custom-domain link.";
+      if (r.status === 404) return "File not found at this link (404). Check the file name and link in Admin → Raster layers.";
+      if (!r.ok) return "The file link answered with error " + r.status + ".";
+      var b = new Uint8Array(await r.arrayBuffer()), t = String.fromCharCode(b[0], b[1]);
+      if (!((t === "II" || t === "MM") && (b[2] === 42 || b[3] === 42 || b[2] === 43 || b[3] === 43))) return "This link is not a GeoTIFF (.tif). Upload a GeoTIFF/COG.";
+      if (r.status === 200) return "R2 sent the whole file instead of a small piece. Add \"Range\" support: in the bucket CORS, allow header * and expose Content-Range, Accept-Ranges and Content-Length.";
+      return "The file opens but can't be read. It is probably not a Cloud Optimized GeoTIFF or uses an unsupported compression. Re-export it with: gdal_translate in.tif out.tif -of COG -co COMPRESS=DEFLATE";
+    } catch (e) {
+      return "The browser was blocked from reading the file. In Cloudflare R2 → bucket → Settings → CORS, allow origin " + location.origin + " (methods GET, HEAD; headers *; expose Content-Range, Accept-Ranges, Content-Length). Also make sure the bucket's public link is on.";
+    }
+  }
+
   /* ---------- UI ---------- */
   function init(map) {
     var area = document.querySelector(".map-area") || document.body;
@@ -325,7 +344,8 @@
           } catch (err) {
             console.error("Raster layer failed:", err);
             cb.checked = false; msg.className = "rl-msg rl-err";
-            msg.textContent = "Couldn't load this layer. Check the file link and R2 CORS settings.";
+            msg.textContent = "Checking why…";
+            diagnose(row.url, err).then(function (t) { msg.textContent = t; });
           }
         });
         panel.appendChild(d);
