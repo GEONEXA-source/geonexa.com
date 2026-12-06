@@ -1,7 +1,7 @@
 /* Dashboard command-centre layout: moves existing panels into two floating columns over the full-screen map. Desktop only. */
 (function () {
   var mq = window.matchMedia("(min-width: 1200px)");
-  if (!mq.matches) { mq.addEventListener && mq.addEventListener("change", function (e) { if (e.matches) location.reload(); }); mobile(); return; }
+  if (!mq.matches) { mq.addEventListener && mq.addEventListener("change", function (e) { if (e.matches) location.reload(); }); return; }
   /* Phones & tablets: same idea as the desktop command centre — the map fills the screen,
      the six numbers scroll along the top, everything else sits in a pull-up sheet above the bottom bar. */
   function mobile() {
