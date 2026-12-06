@@ -187,6 +187,42 @@
     return new GeoRasterLayer(opts);
   };
 
+
+  /* ---------- shared reader: used by the GeoNEXA Engine (works on any page) ---------- */
+  var readCache = {};
+  async function fetchRows() {
+    var r = await supabaseClient.from("raster_layers").select("id,name,description,url,vmin,vmax").eq("is_active", true);
+    if (r.error) r = await supabaseClient.from("raster_layers").select("id,name,description,url").eq("is_active", true);
+    return (r && r.data) || [];
+  }
+  async function readAll(lat, lng) {
+    var out = [], rows = [];
+    try { rows = await fetchRows(); } catch (_) { return out; }
+    if (!rows.length) return out;
+    try { await ensureLibs(); await ensureProj(); } catch (_) { return out; }
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      try {
+        var e = readCache[row.id];
+        if (!e) {
+          e = new Entry(row);
+          e.g = await (window.parseGeoraster || window.GeoRaster)(row.url);
+          e.stats = await sampleStats(e.g);
+          if (e.stats.cat && e.g.numberOfRasters === 1) e.cat = true; else e.cat = false;
+          readCache[row.id] = e;
+        }
+        var res = await valueAt(e.g, { lat: lat, lng: lng });
+        if (res.v == null) { out.push({ name: row.name, kind: e.prof.id, covered: false }); continue; }
+        var item = { name: row.name, kind: e.prof.id, title: e.prof.title, unit: (e.prof.unit || "").trim(), value: res.v, covered: true, categorical: !!e.cat };
+        if (e.cat) item.label = e.names[Math.round(res.v)] || "Class " + Math.round(res.v);
+        else { item.level = e.level(res.v); item.label = e.prof.lv[item.level]; item.range = e.range(); }
+        out.push(item);
+      } catch (err) { console.warn("raster read failed", row.name, err); }
+    }
+    return out;
+  }
+  window.GX_RASTER = { readAll: readAll, profileOf: profileOf };
+
   /* ---------- UI ---------- */
   function init(map) {
     var area = document.querySelector(".map-area") || document.body;
@@ -342,6 +378,7 @@
 
   var tries = 0;
   (function wait() {
+    if (!document.querySelector(".map-area")) return;
     var ready = typeof explorerMap !== "undefined" && explorerMap && typeof supabaseClient !== "undefined";
     if (ready && (window.GX_TOOLS || tries > 30)) return init(explorerMap);
     if (++tries < 100) setTimeout(wait, 100);

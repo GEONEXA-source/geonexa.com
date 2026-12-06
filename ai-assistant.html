@@ -73,6 +73,7 @@
   #chatLog{display:flex;flex-direction:column;gap:10px;min-height:320px;max-height:480px;overflow-y:auto;padding:6px 2px 12px;}
   .msg{max-width:82%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;}
   .msg.user{align-self:flex-end;background:var(--accent-glow);color:var(--accent);border:1px solid rgba(34,224,171,.25);}
+  .msg.engine{max-width:100%;white-space:normal;background:none;border:0;padding:0;}
   .msg.assistant{align-self:flex-start;background:var(--panel-alt);border:1px solid var(--border-soft);}
 
   #chatForm{display:flex;gap:8px;margin-top:12px;}
@@ -181,7 +182,9 @@
 </div>
 
 <script defer src="config.js"></script>
-<script defer src="ai-assistant.js?v=3x"></script>
+<script defer src="raster-layers.js?v=2"></script>
+<script defer src="engine.js?v=1"></script>
+<script defer src="ai-assistant.js?v=4"></script>
 <script defer src="./pwa-register.js"></script>
 </body>
 </html>
