@@ -125,31 +125,33 @@
     if (d === undefined || !window.proj4) return null;
     try { return window.proj4("EPSG:4326", d, [ll.lng, ll.lat]); } catch (_) { return null; }
   }
-  async function valueAt(g, ll) {
+  async function valueAt(g, ll, band) {
+    band = band || 0;
     var xy = toRasterXY(g, ll); if (!xy) return { err: "proj" };
     var col = Math.floor((xy[0] - g.xmin) / g.pixelWidth), rowi = Math.floor((g.ymax - xy[1]) / Math.abs(g.pixelHeight));
     if (col < 0 || rowi < 0 || col >= g.width || rowi >= g.height) return { out: true };
     var v;
-    if (g.values) v = g.values[0][rowi][col];
+    if (g.values) v = g.values[band][rowi][col];
     else {
       var r = await g.getValues({ left: col, top: rowi, right: col + 1, bottom: rowi + 1, width: 1, height: 1, resampleMethod: "nearest" });
-      v = r && r[0] && r[0][0] && r[0][0][0];
+      v = r && r[band] && r[band][0] && r[band][0][0];
     }
     var nd = g.noDataValue;
     if (v == null || isNaN(v) || (nd != null && v === nd)) return { nodata: true };
     return { v: v };
   }
   /* sample a coarse grid → 2–98 % range (ignores odd outliers) and whether it is a class map */
-  async function sampleStats(g) {
+  async function sampleStats(g, band) {
+    band = band || 0;
     var out = { lo: null, hi: null, cat: false, classes: [] };
     try {
       var vals;
       if (g.values) {
         var H = g.height, W = g.width, st = Math.max(1, Math.floor(Math.max(H, W) / 90)); vals = [];
-        for (var y = 0; y < H; y += st) for (var x = 0; x < W; x += st) vals.push(g.values[0][y][x]);
+        for (var y = 0; y < H; y += st) for (var x = 0; x < W; x += st) vals.push(g.values[band][y][x]);
       } else {
         var r = await g.getValues({ left: 0, top: 0, right: g.width, bottom: g.height, width: Math.min(96, g.width), height: Math.min(96, g.height), resampleMethod: "nearest" });
-        vals = []; r[0].forEach(function (row) { for (var i = 0; i < row.length; i++) vals.push(row[i]); });
+        vals = []; r[band].forEach(function (row) { for (var i = 0; i < row.length; i++) vals.push(row[i]); });
       }
       var nd = g.noDataValue;
       vals = vals.filter(function (v) { return v != null && !isNaN(v) && !(nd != null && v === nd) && isFinite(v); });
@@ -164,6 +166,14 @@
     } catch (e) { console.warn("sample failed", e); }
     return out;
   }
+  Entry.prototype.setBand = async function (b) {
+    this.band = b;
+    if (!this.bst[b]) this.bst[b] = await sampleStats(this.g, b);
+    this.stats = this.bst[b];
+    this.cat = !!(this.stats.cat && (this.g.numberOfRasters === 1 || !!this.prof.cat));
+  };
+  Entry.prototype.title = function () { return this.g && this.g.numberOfRasters > 1 ? this.row.name + " · " + this.bandLabel(this.band) : this.row.name; };
+  Entry.prototype.bandLabel = function (i) { return this.bandNames[i] || "Band " + (i + 1); };
   function parseClassNames(desc) {
     var m = {}, re = /(\d+)\s*=\s*([^,;\n]+)/g, x;
     while ((x = re.exec(desc || ""))) m[x[1]] = x[2].trim();
@@ -174,7 +184,9 @@
   function Entry(row) {
     this.row = row; this.prof = profileOf(row); this.rampKey = this.prof.ramp || "viridis";
     this.mode = "smooth"; this.opacity = 0.8; this.g = null; this.layer = null; this.stats = null;
-    this.names = parseClassNames(row.description);
+    this.names = parseClassNames((row.description || "").replace(/bands?\s*:[^\n]*/i, ""));
+    var bm = /bands?\s*:\s*([^\n]+)/i.exec(row.description || ""); this.bandNames = bm ? bm[1].split(",").map(function (x) { return x.trim(); }).filter(Boolean) : [];
+    this.band = 0; this.bst = {};
     this.cat = !!this.prof.cat;
   }
   Entry.prototype.range = function () {
@@ -192,9 +204,9 @@
   Entry.prototype.level = function (v) { var r = this.range(), t = (v - r[0]) / (r[1] - r[0]); return Math.min(4, Math.max(0, Math.floor(t * 5))); };
   Entry.prototype.build = function () {
     var self = this, g = this.g, nd = g.noDataValue, opts = { georaster: g, opacity: this.opacity, resolution: 128 };
-    if (g.numberOfRasters === 1) {
+    if (g.numberOfRasters >= 1) {
       opts.pixelValuesToColorFn = function (vv) {
-        var x = vv[0]; if (x == null || isNaN(x) || (nd != null && x === nd)) return null;
+        var x = vv[self.band]; if (x == null || isNaN(x) || (nd != null && x === nd)) return null;
         return rgb(self.color(x));
       };
     }
@@ -221,16 +233,21 @@
         if (!e) {
           e = new Entry(row);
           e.g = await (window.parseGeoraster || window.GeoRaster)(row.url);
-          e.stats = await sampleStats(e.g);
-          if (e.stats.cat && e.g.numberOfRasters === 1) e.cat = true; else e.cat = false;
+          await e.setBand(0);
           readCache[row.id] = e;
         }
-        var res = await valueAt(e.g, { lat: lat, lng: lng });
-        if (res.v == null) { out.push({ name: row.name, kind: e.prof.id, covered: false }); continue; }
-        var item = { name: row.name, kind: e.prof.id, title: e.prof.title, unit: (e.prof.unit || "").trim(), value: res.v, covered: true, categorical: !!e.cat };
+        var bl = e.g.numberOfRasters > 1 ? (e.bandNames.length ? e.bandNames.slice(0, 6).map(function (n, i) { return i; }) : []) : [0], keep = e.band;
+        for (var bi = 0; bi < bl.length; bi++) {
+          await e.setBand(bl[bi]);
+          var nm = e.g.numberOfRasters > 1 ? row.name + " – " + e.bandLabel(bl[bi]) : row.name;
+        var res = await valueAt(e.g, { lat: lat, lng: lng }, e.band);
+        if (res.v == null) { out.push({ name: nm, kind: e.prof.id, covered: false }); continue; }
+        var item = { name: nm, kind: e.prof.id, title: e.prof.title, unit: (e.prof.unit || "").trim(), value: res.v, covered: true, categorical: !!e.cat };
         if (e.cat) item.label = e.names[Math.round(res.v)] || "Class " + Math.round(res.v);
         else { item.level = e.level(res.v); item.label = e.prof.lv[item.level]; item.range = e.range(); }
         out.push(item);
+        }
+        await e.setBand(keep);
       } catch (err) { console.warn("raster read failed", row.name, err); }
     }
     return out;
@@ -263,8 +280,7 @@
     if (!e) {
       e = new Entry(row);
       e.g = await (window.parseGeoraster || window.GeoRaster)(row.url);
-      e.stats = await sampleStats(e.g);
-      e.cat = !!(e.stats.cat && e.g.numberOfRasters === 1);
+      await e.setBand(0);
       readCache[row.id] = e;
     }
     return e;
@@ -277,6 +293,10 @@
       var row = rows[i];
       try {
         var e = await entryFor(row), g = e.g;
+        var bl = g.numberOfRasters > 1 ? (e.bandNames.length ? e.bandNames.slice(0, 6).map(function (n, i) { return i; }) : []) : [0], keep = e.band;
+        for (var bi = 0; bi < bl.length; bi++) {
+          await e.setBand(bl[bi]);
+          var nm = g.numberOfRasters > 1 ? row.name + " – " + e.bandLabel(bl[bi]) : row.name;
         // polygon vertices in the raster's own coordinates
         var pp = [], ok = true, minx = 1e30, maxx = -1e30, miny = 1e30, maxy = -1e30;
         polys.forEach(function (rings) {
@@ -288,14 +308,14 @@
             });
           }));
         });
-        if (!ok) { out.push({ name: row.name, kind: e.prof.id, covered: false, note: "projection" }); continue; }
+        if (!ok) { out.push({ name: nm, kind: e.prof.id, covered: false, note: "projection" }); continue; }
         var pw = g.pixelWidth, ph = Math.abs(g.pixelHeight);
         var c0 = Math.max(0, Math.floor((minx - g.xmin) / pw)), c1 = Math.min(g.width - 1, Math.floor((maxx - g.xmin) / pw));
         var r0 = Math.max(0, Math.floor((g.ymax - maxy) / ph)), r1 = Math.min(g.height - 1, Math.floor((g.ymax - miny) / ph));
-        if (c1 < c0 || r1 < r0) { out.push({ name: row.name, kind: e.prof.id, covered: false }); continue; }
+        if (c1 < c0 || r1 < r0) { out.push({ name: nm, kind: e.prof.id, covered: false }); continue; }
         var w = c1 - c0 + 1, h = r1 - r0 + 1, n = Math.min(w, 48), m = Math.min(h, 48), grid;
-        if (g.values) { grid = []; for (var yy = 0; yy < m; yy++) { var rr = g.values[0][r0 + Math.floor(yy * h / m)], row2 = []; for (var xx = 0; xx < n; xx++) row2.push(rr[c0 + Math.floor(xx * w / n)]); grid.push(row2); } }
-        else { var rs = await g.getValues({ left: c0, top: r0, right: c1 + 1, bottom: r1 + 1, width: n, height: m, resampleMethod: "nearest" }); grid = rs[0]; }
+        if (g.values) { grid = []; for (var yy = 0; yy < m; yy++) { var rr = g.values[e.band][r0 + Math.floor(yy * h / m)], row2 = []; for (var xx = 0; xx < n; xx++) row2.push(rr[c0 + Math.floor(xx * w / n)]); grid.push(row2); } }
+        else { var rs = await g.getValues({ left: c0, top: r0, right: c1 + 1, bottom: r1 + 1, width: n, height: m, resampleMethod: "nearest" }); grid = rs[e.band]; }
         var vals = [], nd = g.noDataValue;
         for (var a = 0; a < m; a++) for (var b = 0; b < n; b++) {
           var v = grid[a][b]; if (v == null || isNaN(v) || (nd != null && v === nd)) continue;
@@ -304,10 +324,10 @@
         }
         if (!vals.length) { // parcel smaller than one pixel: use the pixel under its centre
           var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, col = Math.floor((cx - g.xmin) / pw), rw = Math.floor((g.ymax - cy) / ph), v1;
-          if (col >= 0 && rw >= 0 && col < g.width && rw < g.height) { v1 = g.values ? g.values[0][rw][col] : (await g.getValues({ left: col, top: rw, right: col + 1, bottom: rw + 1, width: 1, height: 1 }))[0][0][0]; if (v1 != null && !isNaN(v1) && !(nd != null && v1 === nd)) vals = [v1]; }
+          if (col >= 0 && rw >= 0 && col < g.width && rw < g.height) { v1 = g.values ? g.values[e.band][rw][col] : (await g.getValues({ left: col, top: rw, right: col + 1, bottom: rw + 1, width: 1, height: 1 }))[e.band][0][0]; if (v1 != null && !isNaN(v1) && !(nd != null && v1 === nd)) vals = [v1]; }
         }
-        if (!vals.length) { out.push({ name: row.name, kind: e.prof.id, covered: false }); continue; }
-        var item = { name: row.name, kind: e.prof.id, title: e.prof.title, unit: (e.prof.unit || "").trim(), covered: true, categorical: !!e.cat, samples: vals.length };
+        if (!vals.length) { out.push({ name: nm, kind: e.prof.id, covered: false }); continue; }
+        var item = { name: nm, kind: e.prof.id, title: e.prof.title, unit: (e.prof.unit || "").trim(), covered: true, categorical: !!e.cat, samples: vals.length };
         if (e.cat) {
           var cnt = {}; vals.forEach(function (v) { v = Math.round(v); cnt[v] = (cnt[v] || 0) + 1; });
           item.classes = Object.keys(cnt).map(function (k) { return { value: +k, label: e.names[k] || "Class " + k, pct: Math.round(100 * cnt[k] / vals.length), color: rgb(e.color(+k)) }; }).sort(function (p, q) { return q.pct - p.pct; });
@@ -318,6 +338,8 @@
           item.say = e.prof.say(item.label, fmt(item.value), e.prof.unit || ""); item.color = rgb(e.color(item.value));
         }
         out.push(item);
+        }
+        await e.setBand(keep);
       } catch (err) { console.warn("parcel stats failed", row.name, err); }
     }
     return out;
@@ -370,7 +392,7 @@
       ids.forEach(function (id) {
         var e = active[id]; if (!e.g || !e.stats) return;
         var r = e.range(), u = e.prof.unit || "";
-        h += "<div class='rl-lg'><b>" + esc(e.row.name) + "</b>";
+        h += "<div class='rl-lg'><b>" + esc(e.title()) + "</b>";
         if (e.cat) {
           (e.stats.classes || []).forEach(function (c) { h += "<div class='rl-cls'><i style='background:" + rgb(e.color(c)) + "'></i>" + esc(e.names[c] || "Class " + c) + "</div>"; });
         } else if (e.mode === "classes") {
@@ -402,12 +424,17 @@
         var d = document.createElement("div"); d.className = "rl-item";
         var l = document.createElement("label"), cb = document.createElement("input"); cb.type = "checkbox";
         l.appendChild(cb); l.appendChild(document.createTextNode(row.name)); d.appendChild(l);
-        if (row.description) { var s = document.createElement("small"); s.textContent = row.description.replace(/(\d+)\s*=\s*[^,;\n]+[,;\n]?\s*/g, "").trim() || e.prof.title; d.appendChild(s); }
+        if (row.description) { var s = document.createElement("small"); s.textContent = row.description.replace(/bands?\s*:[^\n]*/i, "").replace(/(\d+)\s*=\s*[^,;\n]+[,;\n]?\s*/g, "").trim() || e.prof.title; d.appendChild(s); }
         var msg = document.createElement("div"); msg.className = "rl-msg"; d.appendChild(msg);
         var more = document.createElement("div"); more.className = "rl-more"; d.appendChild(more);
 
         function buildMore() {
           var h = "";
+          if (e.g.numberOfRasters > 1) {
+            h += "<div class='rl-row'><span>Data</span><select data-k='band'>";
+            for (var bi = 0; bi < e.g.numberOfRasters; bi++) h += "<option value='" + bi + "'" + (bi === e.band ? " selected" : "") + ">" + esc(e.bandLabel(bi)) + "</option>";
+            h += "</select></div>";
+          }
           if (!e.cat) {
             h += "<div class='rl-row'><span>Colours</span><select data-k='ramp'>" + Object.keys(RAMPS).map(function (k) { return "<option value='" + k + "'" + (k === e.rampKey ? " selected" : "") + ">" + RAMPS[k].name + "</option>"; }).join("") + "</select></div>";
             h += "<div class='rl-row'><span>View</span><div class='rl-seg'><button type='button' data-m='smooth' class='" + (e.mode === "smooth" ? "on" : "") + "'>Smooth</button><button type='button' data-m='classes' class='" + (e.mode === "classes" ? "on" : "") + "'>5 classes</button></div></div>";
@@ -420,7 +447,10 @@
           more.innerHTML = h;
         }
         more.addEventListener("input", function (ev) { if (ev.target.dataset.k === "op") { e.opacity = ev.target.value / 100; if (e.layer) e.layer.setOpacity(e.opacity); } });
-        more.addEventListener("change", function (ev) { if (ev.target.dataset.k === "ramp") { e.rampKey = ev.target.value; restyle(e); } });
+        more.addEventListener("change", async function (ev) {
+          if (ev.target.dataset.k === "ramp") { e.rampKey = ev.target.value; restyle(e); }
+          if (ev.target.dataset.k === "band") { msg.className = "rl-msg"; msg.textContent = "Reading this data…"; await e.setBand(+ev.target.value); restyle(e); buildMore(); msg.textContent = ""; }
+        });
         more.addEventListener("click", function (ev) {
           var m = ev.target.closest("[data-m]"), z = ev.target.closest("[data-k=zoom]");
           if (m) { e.mode = m.dataset.m; restyle(e); buildMore(); }
@@ -438,13 +468,12 @@
             if (!e.g) {
               var parse = window.parseGeoraster || window.GeoRaster;
               e.g = await parse(row.url);
-              e.stats = await sampleStats(e.g);
-              if (e.stats.cat && e.g.numberOfRasters === 1) e.cat = true; else if (!e.prof.cat) e.cat = false;
+              await e.setBand(0);
               if (e.prof.cat && !e.stats.cat) e.cat = false; // "class" in the name but continuous values
             }
             e.layer = e.build(); e.layer.addTo(map); active[row.id] = e;
             try { map.fitBounds(e.layer.getBounds()); } catch (_) {}
-            buildMore(); more.classList.add("show"); msg.textContent = ""; drawLegend();
+            buildMore(); more.classList.add("show"); msg.textContent = (e.stats && e.stats.lo == null) ? "Loaded, but no readable values were found in this data." : ""; drawLegend();
           } catch (err) {
             console.error("Raster layer failed:", err);
             cb.checked = false; msg.className = "rl-msg rl-err";
@@ -466,9 +495,9 @@
       var my = ++tapId, out = [], html = "";
       readout.innerHTML = "<div class='rl-msg'>Reading layers…</div>";
       for (var i = 0; i < ids.length; i++) {
-        var e = active[ids[i]], res; try { res = await valueAt(e.g, ev.latlng); } catch (_) { res = { err: "read" }; }
+        var e = active[ids[i]], res; try { res = await valueAt(e.g, ev.latlng, e.band); } catch (_) { res = { err: "read" }; }
         if (my !== tapId) return;
-        var u = e.prof.unit || "", name = esc(e.row.name);
+        var u = e.prof.unit || "", name = esc(e.title());
         if (res.err === "proj") { html += "<div class='rl-rd'><div class='t'>" + name + "</div><div class='m'>Can't read values for this file's map projection yet. Re-export it as WGS84 (EPSG:4326) or UTM.</div></div>"; continue; }
         if (res.err) { html += "<div class='rl-rd'><div class='t'>" + name + "</div><div class='m'>Couldn't read this point.</div></div>"; continue; }
         if (res.out || res.nodata) { html += "<div class='rl-rd'><div class='t'>" + name + "</div><div class='m'>" + (res.out ? "This layer doesn't cover this point." : "No data at this point.") + "</div></div>"; continue; }
