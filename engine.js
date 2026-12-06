@@ -238,10 +238,22 @@
   }
   function wantsAssessment(q) { return /\b(analy[sz]e|assess|score|suitab|suit|build|farm|invest|risk|design|cost|estimate|buy|plot|parcel|safe|flood|slope|report)\b/i.test(String(q || "")); }
 
+
+  /* what the engine says on its own when Gemini is out of allowance (or unreachable) */
+  function fallbackReply(q, hasLocation, hasAssessment, why) {
+    var note = why === "limit" || why === "quota" ? "The written AI summary has reached today's limit and returns tomorrow. The GeoNEXA Engine is answering on its own, so nothing is lost.\n\n" : "The written AI summary isn't reachable right now. The GeoNEXA Engine is answering on its own.\n\n";
+    if (hasAssessment) return note + "The assessment above is complete: scores, risks, design brief and cost. You can still download the PDF report.";
+    var app = null, ql = String(q || "").toLowerCase();
+    for (var i = 0; i < KB.length; i++) if (KB[i].k.test(ql)) { app = KB[i]; break; }
+    if (app) return note + app.a + (app.link ? "\nOpen: " + app.link[0] : "");
+    if (wantsAssessment(q) && !hasLocation) return note + "To assess a plot, pick it first: open Map Explorer, search the UPI or tap the plot, then choose Analyze with GeoNEXA AI. I'll give you the scores, risks, design brief and cost.";
+    return note + "I can still help with: scoring a plot for building, farming or investment (pick one in Map Explorer first), explaining risks and design, rough cost, and using GeoNEXA (plans, photo, language, layers, reports, messages). Try asking one of those.";
+  }
+
   /* a compact fact sheet the AI must stick to when it words the answer */
   function factsFor(r) {
     return "VERIFIED FACTS FROM THE GEONEXA ENGINE (use these numbers; do not invent others):\n" + toText(r);
   }
 
-  window.GX_ENGINE = { assess: assess, analyzeAt: analyzeAt, toText: toText, toHtml: toHtml, answerApp: answerApp, wantsAssessment: wantsAssessment, factsFor: factsFor, RATES: RATES, landClass: landClass };
+  window.GX_ENGINE = { assess: assess, analyzeAt: analyzeAt, toText: toText, toHtml: toHtml, answerApp: answerApp, wantsAssessment: wantsAssessment, factsFor: factsFor, fallbackReply: fallbackReply, RATES: RATES, landClass: landClass };
 })();
