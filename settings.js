@@ -211,6 +211,7 @@ const DEFAULT_PREFS = {
   default_map_layer: "all",
   default_zoom: 8,
   grounded_ai: true,
+  show_online: true,
 };
 
 async function loadPreferences(userId) {
@@ -237,6 +238,7 @@ async function loadPreferences(userId) {
   document.getElementById("fldZoom").value = prefs.default_zoom;
   document.getElementById("zoomValue").textContent = prefs.default_zoom;
   document.getElementById("fldGroundedAI").checked = !!prefs.grounded_ai;
+  document.getElementById("fldShowOnline").checked = prefs.show_online !== false;
 }
 
 function setSegmentedValue(containerId, value) {
@@ -289,6 +291,7 @@ async function handleSavePreferences() {
     default_map_layer: document.getElementById("fldDefaultLayer").value,
     default_zoom: Number(document.getElementById("fldZoom").value),
     grounded_ai: document.getElementById("fldGroundedAI").checked,
+    show_online: document.getElementById("fldShowOnline").checked,
   };
 
   try {
@@ -299,6 +302,7 @@ async function handleSavePreferences() {
 
     if (error) throw error;
     try { localStorage.setItem("gx_prefs", JSON.stringify(preferences)); } catch (_) {}
+    if (window.GX_PRESENCE) GX_PRESENCE.setEnabled(preferences.show_online !== false);
 
     try { if (window.GX_I18N) window.GX_I18N.set(preferences.language, { silent: true }); } catch (_) {}
     // Make it the site-wide look: cache it so every page (and other open tabs) updates.

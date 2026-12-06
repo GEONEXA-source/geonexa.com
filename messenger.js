@@ -18,6 +18,28 @@
     const i = (String(name || "?").trim()[0] || "?").toUpperCase();
     return `<span class="m-av ${cls || ""}" style="${url ? "" : "background:" + colorOf(name)}">${url ? `<img src="${esc(url)}" alt="">` : esc(i)}</span>`;
   }
+  const P = () => window.GX_PRESENCE;
+  const lastSeenMap = {};
+  const isOn = (id) => !!(P() && P().isOnline(id));
+  function avatarOn(name, url, id) { return avatar(name, url).replace(/<\/span>$/, (isOn(id) ? `<i class="m-on" title="Online"></i>` : "") + "</span>"); }
+  function subFor(id, fallback) {
+    if (isOn(id)) return "online";
+    const t = lastSeenMap[id];
+    return t && P() ? P().label(t) : fallback;
+  }
+  function paintHead() {
+    if (!active || active === GROUP) return;
+    const c = convs.find((x) => x.user_id === active) || {};
+    const el = $("mSub"); if (!el) return;
+    el.textContent = subFor(active, roleLabel(c.role_group || "engineer"));
+    el.classList.toggle("m-online", isOn(active));
+    $("mHeadAv").innerHTML = avatarOn(c.full_name || $("mTitle").textContent, c.avatar_url, active);
+  }
+  async function refreshSeen() {
+    if (!P()) return;
+    const ids = convs.map((c) => c.user_id).filter(Boolean); if (active && active !== GROUP && !ids.includes(active)) ids.push(active);
+    Object.assign(lastSeenMap, await P().lastSeen(ids)); paintHead();
+  }
   const fmtTime = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   function fmtDay(iso) {
     const d = new Date(iso), t = new Date(), y = new Date(Date.now() - 864e5);
@@ -53,7 +75,7 @@
         $("mConvs").dataset.setup = "1";
       }
     } else convs = data || [];
-    renderList();
+    renderList(); refreshSeen();
   }
 
   function renderList() {
@@ -67,7 +89,7 @@
     }
     const eng = rows.filter((c) => c.role_group === "engineer" || c.role_group === "admin");
     const cli = rows.filter((c) => !(c.role_group === "engineer" || c.role_group === "admin"));
-    const item = (c) => `<button class="m-conv ${active === c.user_id ? "active" : ""}" data-k="${esc(c.user_id)}" type="button">${avatar(c.full_name, c.avatar_url)}<div class="m-meta"><div class="m-name">${esc(c.full_name || "User")}</div><div class="m-prev">${c.last_from_me ? "You: " : ""}${esc(c.last_message || "")}</div></div><div class="m-side"><span class="m-time">${c.last_at ? fmtTime(c.last_at) : ""}</span>${c.unread > 0 ? `<span class="m-badge">${c.unread}</span>` : ""}</div></button>`;
+    const item = (c) => `<button class="m-conv ${active === c.user_id ? "active" : ""}" data-k="${esc(c.user_id)}" type="button">${avatarOn(c.full_name, c.avatar_url, c.user_id)}<div class="m-meta"><div class="m-name">${esc(c.full_name || "User")}</div><div class="m-prev">${c.last_from_me ? "You: " : ""}${esc(c.last_message || "")}</div></div><div class="m-side"><span class="m-time">${c.last_at ? fmtTime(c.last_at) : ""}</span>${c.unread > 0 ? `<span class="m-badge">${c.unread}</span>` : ""}</div></button>`;
     if (mode === "engineer") {
       if (eng.length) html += `<div class="m-sec">Engineers</div>` + eng.map(item).join("");
       if (cli.length) html += `<div class="m-sec">Clients</div>` + cli.map(item).join("");
@@ -115,7 +137,7 @@
       $("mMsgs").innerHTML = `<div class="m-blank"><span class="big">⚠️</span>Couldn't load this chat.<br><small>${esc(err.message || "")}</small></div>`;
       return;
     }
-    renderMessages();
+    renderMessages(); refreshSeen(); paintHead();
     $("mInput").focus({ preventScroll: true });
   }
 
@@ -272,6 +294,7 @@
         const m = p.new;
         if (active === m.sender_id) { appendMessage(dmRow(m)); supabaseClient.rpc("mark_conversation_read", { p_other: m.sender_id }); }
         await loadConversations();
+    const hookP = () => { if (P()) { P().onChange(() => { renderList(); paintHead(); }); setInterval(refreshSeen, 60000); } else setTimeout(hookP, 500); }; hookP();
       }).subscribe();
     updChan = supabaseClient.channel("dm-upd-" + me.id)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "direct_messages", filter: "sender_id=eq." + me.id }, (p) => { const m = msgs.find((x) => String(x.id) === String(p.new.id)); if (m) { m.read = p.new.read_at; m.deleted = p.new.deleted_for_all; if (m.deleted) m.text = ""; refreshMsg(m.id); } })

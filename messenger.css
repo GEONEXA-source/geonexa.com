@@ -138,3 +138,12 @@ html[data-theme="light"] .m-actions button.danger { color: #c0262d; }
 .m-row.m-announce .m-bubble { background: #fde68a !important; }
 .m-opt-c { position: static; justify-content: flex-end; margin-top: 6px; order: 9; }
 .m-bubble .m-opt-c { display: flex; }
+
+/* online dot + status line */
+.m-on { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: #22c55e; border: 2px solid #0f1720; box-shadow: 0 0 0 1px rgba(34,197,94,.4); }
+.m-row .m-av .m-on { width: 9px; height: 9px; }
+.m-head small.m-online { color: #22c55e; opacity: 1; font-weight: 600; }
+html[data-theme="light"] .m-on { border-color: #fff; }
+.m-av { overflow: visible !important; }
+.m-av img { border-radius: 50%; }
+.m-on { right: -1px; bottom: -1px; z-index: 2; }
