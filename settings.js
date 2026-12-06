@@ -103,6 +103,8 @@ function setAvatarDisplay(name, avatarUrl) {
     document.getElementById("avatarInitial"),
     document.getElementById("avatarLg"),
   ];
+  const rm = document.getElementById("avatarRemoveBtn");
+  if (rm) rm.style.display = avatarUrl ? "" : "none";
   targets.forEach((el) => {
     if (!el) return;
     if (avatarUrl) {
@@ -121,6 +123,19 @@ function wireAvatarUpload() {
   if (!fileInput || !pickBtn) return;
 
   pickBtn.addEventListener("click", () => fileInput.click());
+  const avBig = document.getElementById("avatarLg");
+  if (avBig) avBig.addEventListener("click", () => fileInput.click());
+  const rmBtn = document.getElementById("avatarRemoveBtn");
+  if (rmBtn) rmBtn.addEventListener("click", async () => {
+    if (!confirm("Remove your profile photo?")) return;
+    try {
+      await supabaseClient.storage.from("avatars").remove([`${currentUserId}/avatar.jpg`]);
+      const { error } = await supabaseClient.from("profiles").update({ avatar_url: null }).eq("id", currentUserId);
+      if (error) throw error;
+      setAvatarDisplay(document.getElementById("fldFullName").value || document.getElementById("fldEmail").value, null);
+      if (statusEl) { statusEl.style.color = "var(--green)"; statusEl.textContent = "Photo removed."; }
+    } catch (err) { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Couldn't remove: " + (err.message || err); } }
+  });
 
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files[0];
@@ -135,7 +150,7 @@ function wireAvatarUpload() {
     if (window.showLoader) showLoader("Uploading photo…");
 
     try {
-      const resizedBlob = await resizeImage(file, 320, 0.82);
+      const resizedBlob = await resizeImage(file, 400, 0.85);
       const path = `${currentUserId}/avatar.jpg`;
 
       const { error: uploadError } = await supabaseClient.storage
@@ -157,7 +172,6 @@ function wireAvatarUpload() {
       setAvatarDisplay(name, avatarUrl);
 
       if (statusEl) { statusEl.style.color = "var(--green)"; statusEl.textContent = "Photo updated."; }
-      setTimeout(() => { if (statusEl) statusEl.textContent = ""; }, 2500);
     } catch (err) {
       console.error("Avatar upload failed:", err);
       if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.textContent = "Couldn't upload: " + (err.message || err); }
@@ -177,18 +191,11 @@ function resizeImage(file, maxDimension, quality) {
     reader.onload = () => { img.src = reader.result; };
     reader.onerror = reject;
     img.onload = () => {
-      let { width, height } = img;
-      if (width > height && width > maxDimension) {
-        height = Math.round(height * (maxDimension / width));
-        width = maxDimension;
-      } else if (height > maxDimension) {
-        width = Math.round(width * (maxDimension / height));
-        height = maxDimension;
-      }
+      const side = Math.min(img.width, img.height), out = Math.min(maxDimension, side);
+      const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
       const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      canvas.width = out; canvas.height = out;
+      canvas.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, out, out);
       canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not process image"))), "image/jpeg", quality);
     };
     img.onerror = reject;

@@ -87,3 +87,56 @@ body.twin .leaflet-bar a:hover { background: rgba(20,184,166,.25); }
 .gx-gsearch a.on, .gx-gsearch a:hover { background: rgba(20,184,166,.16); }
 .gx-gsearch a.place span { color: var(--teal, #2dd4bf); }
 body.twin .twin-card .qa-btn .qi .gx-ic, .qa-btn .qi .gx-ic, .qa-btn .qi .gx-ai-ic { width: 15px; height: 15px; vertical-align: baseline; margin: 0; }
+
+/* ===== Phones & tablets: map-first command centre ===== */
+@media (max-width: 1199px) {
+  body.twin-m { overflow: hidden; }
+  body.twin-m .main { margin-left: 0 !important; padding: 0 !important; }
+  body.twin-m .main > footer { display: none; }
+  body.twin-m .grid-2, body.twin-m .grid-4 { display: contents; }
+  /* the map is the page */
+  body.twin-m .twin-map { position: fixed; inset: 0; z-index: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; background-image: none !important; box-shadow: none !important; }
+  body.twin-m .twin-map > .card-head { display: none; }
+  body.twin-m #map { position: absolute; inset: 0; width: 100%; height: 100% !important; border: 0; border-radius: 0; }
+  body.twin-m #map.leaflet-container { background: #0e1217 !important; }
+  html[data-theme="light"] body.twin-m #map.leaflet-container { background: #e5e3df !important; }
+  html:not([data-theme="light"]) body.twin-m .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55); }
+  /* floating top bar */
+  body.twin-m .topbar { position: fixed; top: 8px; left: 8px; right: 8px; margin: 0; z-index: 40; padding: 8px 10px; border-radius: 16px; flex-wrap: nowrap;
+    background: color-mix(in srgb, var(--panel, #131a24) 80%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.10) !important; box-shadow: 0 12px 30px -16px rgba(0,0,0,.7); }
+  /* the six numbers scroll sideways under the top bar */
+  body.twin-m .stats { position: fixed; z-index: 30; top: 70px; left: 0; right: 0; margin: 0 !important; padding: 2px 8px 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 8px; background: none !important; border: 0 !important; box-shadow: none !important; }
+  body.twin-m .stats::-webkit-scrollbar { display: none; }
+  body.twin-m .stats .stat-card { flex: 0 0 auto; min-width: 116px; padding: 8px 12px !important; border-radius: 14px !important; scroll-snap-align: start; transform: none !important;
+    background: color-mix(in srgb, var(--panel, #131a24) 78%, transparent) !important; background-image: none !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.10) !important; box-shadow: 0 10px 24px -14px rgba(0,0,0,.7) !important; }
+  body.twin-m .stats .stat-top { margin-bottom: 2px; gap: 7px; }
+  body.twin-m .stats .stat-icon { width: 22px; height: 22px; border-radius: 7px; font-size: 11px; }
+  body.twin-m .stats .stat-label { font-size: 10.5px; line-height: 1.15; }
+  body.twin-m .stats .stat-value { font-size: 19px; margin: 0; }
+  body.twin-m .stats .stat-sub { display: none; }
+  /* map buttons */
+  body.twin-m .twin-map .map-search-wrap { display: none !important; }
+  body.twin-m .twin-map .map-footer { position: absolute; inset: 0; margin: 0; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; pointer-events: none; z-index: 500; }
+  body.twin-m .twin-map .map-footer .legend { display: none; }
+  body.twin-m .twin-map .map-footer .btn-outline { position: absolute; top: 134px; right: 10px; pointer-events: auto; padding: 8px 14px; border-radius: 12px; font-size: 12.5px; background: var(--teal, #14b8a6); color: #04201b; border: 0; font-weight: 700; box-shadow: 0 10px 24px -10px rgba(20,184,166,.8); }
+  body.twin-m .leaflet-top.leaflet-left { top: 180px; left: auto; right: 10px; }
+  body.twin-m .leaflet-top.leaflet-left .leaflet-control { margin: 0; }
+  body.twin-m .leaflet-bottom { bottom: 150px; }
+  body.twin-m .leaflet-bar { border: 1px solid rgba(255,255,255,.14) !important; border-radius: 12px !important; overflow: hidden; }
+  body.twin-m .leaflet-bar a { background: color-mix(in srgb, var(--panel, #131a24) 82%, transparent); color: var(--text, #e8f1ef); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  body.twin-m #selectedLocationBar { position: fixed; z-index: 35; left: 8px; right: 8px; bottom: 150px; margin: 0 !important; border-radius: 14px !important; }
+  body.twin-m #pageStatus { position: fixed; z-index: 45; top: 62px; left: 12px; margin: 0; }
+  body.twin-m #pageStatus:empty { display: none; }
+  /* pull-up sheet above the bottom bar */
+  body.twin-m #twinSheet { position: fixed; z-index: 36; left: 0; right: 0; bottom: 86px; margin: 0 auto; width: calc(100% - 16px); max-width: 620px; border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+    background: color-mix(in srgb, var(--panel, #131a24) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 -10px 40px -14px rgba(0,0,0,.7); max-height: 54px; transition: max-height .28s ease; }
+  body.twin-m #twinSheet.open { max-height: min(62vh, 560px); }
+  body.twin-m .ts-handle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 14px; border: 0; background: transparent; color: var(--text, #e8f1ef); font: 600 12.5px inherit; cursor: pointer; position: relative; flex: none; min-height: 54px; }
+  body.twin-m .ts-handle i { position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgba(255,255,255,.28); }
+  body.twin-m .ts-handle svg { transition: transform .28s; color: var(--teal, #2dd4bf); }
+  body.twin-m #twinSheet.open .ts-handle svg { transform: rotate(180deg); }
+  body.twin-m .ts-body { overflow-y: auto; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+  body.twin-m .twin-card { flex: none; margin: 0 !important; padding: 14px !important; border-radius: 16px !important; background-image: none !important; transform: none !important; }
+  body.twin-m .twin-card .qa-btn { min-height: 0 !important; padding: 8px 10px; font-size: 12.5px; margin-bottom: 6px; border-radius: 10px; }
+  html[data-theme="light"] body.twin-m .topbar, html[data-theme="light"] body.twin-m #twinSheet, html[data-theme="light"] body.twin-m .stats .stat-card { border-color: rgba(15,23,32,.12) !important; }
+}

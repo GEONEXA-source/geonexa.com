@@ -69,6 +69,12 @@
 
   .avatar-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid var(--border);}
   .avatar-lg{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#0891b2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#04231d;font-size:24px;flex-shrink:0;}
+  .avatar-lg{overflow:hidden;border:0;padding:0;position:relative;cursor:pointer;}
+  .avatar-lg img,.avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .avatar-edit::after{content:"";position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:50%;background:var(--panel,#111722) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232dd4bf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E") center/13px no-repeat;border:1px solid var(--border);}
+  .avatar-actions{display:flex;gap:10px;align-items:center;margin-top:8px;}
+  .avatar-actions .btn-outline{padding:7px 14px;font-size:12.5px;font-weight:600;border-radius:9px;cursor:pointer;background:rgba(20,184,166,.14);color:var(--teal,#2dd4bf);border:1px solid rgba(20,184,166,.45);}
+  .avatar-rm{border:0;background:transparent;color:var(--red,#ef4444);font-weight:600;font-size:12.5px;cursor:pointer;padding:4px;}
   .avatar-lg-name{font-size:15px;font-weight:700;}
   .avatar-lg-email{font-size:12.5px;color:var(--muted);}
   .avatar-note{font-size:11.5px;color:var(--muted);margin-top:6px;}
@@ -235,11 +241,16 @@
     <!-- Account tab -->
     <div class="tab-pane active" id="pane-account">
       <div class="avatar-row">
-        <div class="avatar-lg" id="avatarLg">?</div>
+        <button class="avatar-lg avatar-edit" id="avatarLg" type="button" aria-label="Change profile photo">?</button>
         <div>
           <div class="avatar-lg-name" id="avatarLgName">Loading…</div>
           <div class="avatar-lg-email" id="avatarLgEmail"></div>
-          <div class="avatar-note">Profile photos aren't supported yet — your initial is shown instead.</div>
+          <div class="avatar-actions">
+            <input type="file" id="avatarFileInput" accept="image/*" hidden>
+            <button class="btn-outline" id="avatarPickBtn" type="button">Upload photo</button>
+            <button class="avatar-rm" id="avatarRemoveBtn" type="button" style="display:none">Remove</button>
+          </div>
+          <div class="avatar-note" id="avatarUploadStatus">JPG or PNG. It is cropped to a circle.</div>
         </div>
       </div>
 
@@ -628,7 +639,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="settings.js?v=2"></script>
+<script src="settings.js?v=2b"></script>
 <script src="./pwa-register.js"></script>
 </body>
 </html>
