@@ -147,3 +147,6 @@ html[data-theme="light"] .m-on { border-color: #fff; }
 .m-av { overflow: visible !important; }
 .m-av img { border-radius: 50%; }
 .m-on { right: -1px; bottom: -1px; z-index: 2; }
+
+.m-embed { flex: 1; width: 100%; border: 0; min-height: 0; background: transparent; }
+.m-embed[hidden], .m-msgs[hidden] { display: none; }

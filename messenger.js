@@ -58,6 +58,7 @@
       </aside>
       <section class="m-chat">
         <header class="m-head" id="mHead" hidden><button class="m-back" id="mBack" type="button" aria-label="Back">←</button><span id="mHeadAv"></span><div><b id="mTitle"></b><small id="mSub"></small></div></header>
+        <iframe class="m-embed" id="mCommunity" title="GeoNEXA Community" hidden></iframe>
         <div class="m-msgs" id="mMsgs"><div class="m-blank"><span class="big">💬</span>Select a chat to start messaging.</div></div>
         <form class="m-form" id="mForm" hidden><textarea id="mInput" rows="1" placeholder="Type your message…" aria-label="Message"></textarea><button class="m-send" id="mSend" type="submit" aria-label="Send">➤</button></form>
       </section>
@@ -83,6 +84,7 @@
     const el = $("mConvs");
     const rows = convs.filter((c) => !q || String(c.full_name || "").toLowerCase().includes(q));
     let html = "";
+    if (!q || "geonexa community".includes(q)) html += `<div class="m-sec">Everyone</div><button class="m-conv ${active === "community" ? "active" : ""}" data-k="community" type="button"><span class="m-av group" style="font-size:20px">👥</span><div class="m-meta"><div class="m-name">GeoNEXA Community</div><div class="m-prev">Open chat for everyone</div></div></button>`;
     if (mode === "engineer" && (!q || "engineers group".includes(q))) {
       html += `<div class="m-sec">Group</div>
         <button class="m-conv ${active === GROUP ? "active" : ""}" data-k="${GROUP}" type="button">${avatar("G", null, "group").replace(">G<", ">👷<")}<div class="m-meta"><div class="m-name">Engineers Group</div><div class="m-prev">Everyone on the engineer team</div></div></button>`;
@@ -107,6 +109,15 @@
   async function openChat(key, extra) {
     active = key; msgs = []; seen.clear();
     $("mApp").classList.add("chat-open");
+    const emb = $("mCommunity");
+    if (key === "community") {
+      if (!emb.src) emb.src = "community.html?embed=1";
+      emb.hidden = false; $("mMsgs").hidden = true; $("mForm").hidden = true;
+      $("mHead").hidden = false; $("mTitle").textContent = "GeoNEXA Community"; $("mSub").textContent = "Open chat for everyone"; $("mSub").classList.remove("m-online");
+      $("mHeadAv").innerHTML = '<span class="m-av group" style="font-size:20px">👥</span>';
+      renderList(); return;
+    }
+    emb.hidden = true; $("mMsgs").hidden = false;
     let title, sub, av;
     if (key === GROUP) { title = "Engineers Group"; sub = "All verified engineers"; av = avatar("G", null, "group").replace(">G<", ">👷<"); }
     else {
@@ -331,7 +342,8 @@
     await loadConversations();
     addFs();
     const to = new URLSearchParams(location.search).get("to");
-    if (to && to !== uid) { const list = await loadEngineers(); const person = list.find((x) => x.id === to); openChat(to, person || { full_name: "Engineer", role_group: "engineer" }); }
+    if (location.hash === "#community") openChat("community");
+    else if (to && to !== uid) { const list = await loadEngineers(); const person = list.find((x) => x.id === to); openChat(to, person || { full_name: "Engineer", role_group: "engineer" }); }
     else if (mode === "engineer") openChat(GROUP);
   }
   window.addEventListener("DOMContentLoaded", () => {}); init().catch((e) => { console.error(e); $("mConvs").innerHTML = `<div class="m-empty-list">Couldn't start messaging.</div>`; });
