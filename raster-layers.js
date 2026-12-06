@@ -248,7 +248,9 @@
       if (r.status === 404) return "File not found at this link (404). Check the file name and link in Admin → Raster layers.";
       if (!r.ok) return "The file link answered with error " + r.status + ".";
       var b = new Uint8Array(await r.arrayBuffer()), t = String.fromCharCode(b[0], b[1]);
-      if (!((t === "II" || t === "MM") && (b[2] === 42 || b[3] === 42 || b[2] === 43 || b[3] === 43))) return "This link is not a GeoTIFF (.tif). Upload a GeoTIFF/COG.";
+      if (!((t === "II" || t === "MM") && (b[2] === 42 || b[3] === 42 || b[2] === 43 || b[3] === 43))) var ct = r.headers.get("content-type") || "unknown type", shown = r.url || url;
+      if (!/^https?:\/\//i.test(url)) return "The saved link is not a full web address (" + url.slice(0, 60) + "). It must start with https:// and point to your R2 public link.";
+      return "That link answered with " + ct + ", not a GeoTIFF. Link used: " + shown.slice(0, 90) + (shown.length > 90 ? "…" : "") + ". Open it in your browser: it should download the .tif.";
       if (r.status === 200) return "R2 sent the whole file instead of a small piece. Add \"Range\" support: in the bucket CORS, allow header * and expose Content-Range, Accept-Ranges and Content-Length.";
       return "The file opens but can't be read. It is probably not a Cloud Optimized GeoTIFF or uses an unsupported compression. Re-export it with: gdal_translate in.tif out.tif -of COG -co COMPRESS=DEFLATE";
     } catch (e) {
