@@ -21,6 +21,21 @@
     $("sc").textContent = ""; $("warn").style.display = "none"; $("result").style.display = "block"; render(); $("result").scrollIntoView({ behavior: "smooth" });
   };
 
+
+  /* ---------- items sent from the QS Estimator ---------- */
+  (function () {
+    let raw = null; try { raw = JSON.parse(localStorage.getItem("gx_boq_import") || "null"); } catch (_) {}
+    if (!raw || !raw.items || !raw.items.length || Date.now() - raw.at > 6 * 3600 * 1000) return;
+    const U = { m2: "m2", "m²": "m2", m3: "m3", "m³": "m3", m: "m", nr: "nr", no: "nr", kg: "kg", item: "item" };
+    window.addEventListener("load", () => {
+      items = raw.items.map((r) => ({ section: "From estimate", description: r.d, unit: U[String(r.u).toLowerCase()] || r.u || "item", quantity: r.q, rate: r.r, basis: "Imported from QS Estimator" }));
+      if (raw.name && !$("pname").value) $("pname").value = raw.name; if (raw.cur) $("cur").value = raw.cur;
+      setMode("manual"); boqId = null; $("sum").textContent = "Imported " + items.length + " lines from your estimate. Check units and rates, then save.";
+      $("sc").textContent = ""; $("warn").style.display = "none"; $("result").style.display = "block"; render();
+      try { localStorage.removeItem("gx_boq_import"); } catch (_) {}
+    });
+  })();
+
   /* ---------- file picking ---------- */
   $("drop").onclick = () => $("file").click();
   $("file").onchange = async (e) => {

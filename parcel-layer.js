@@ -87,6 +87,7 @@
     } else { tok++; clear(); legend.classList.remove("show"); hint.classList.remove("show"); }
   }
 
+  window.GX_PARCELS = { layer: function () { return layer; }, color: colorOf };
   function init() {
     map = explorerMap; var area = GX_TOOLS.area;
     legend = document.createElement("div"); legend.className = "gx-plegend"; legend.innerHTML = legendHtml(); area.appendChild(legend);
