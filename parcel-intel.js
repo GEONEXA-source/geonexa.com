@@ -3,7 +3,7 @@
 (function () {
   var css = document.createElement("style");
   css.textContent =
-    ".gx-parcel{filter:drop-shadow(0 0 6px rgba(255,209,102,.9))}" +
+    ".gx-parcel{filter:drop-shadow(0 0 5px rgba(255,140,0,.8))}" +
     ".gx-parcel-tip{background:rgba(14,20,28,.92)!important;color:#ffd166!important;border:1px solid rgba(255,209,102,.5)!important;border-radius:8px!important;font:700 12px Inter,system-ui,sans-serif!important;box-shadow:0 6px 18px rgba(0,0,0,.4)!important;padding:3px 8px!important}" +
     ".gx-parcel-tip:before{display:none!important}" +
     ".pi-card{margin:10px 0 4px;padding:12px;border-radius:14px;background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.32);font-size:13px;line-height:1.45}" +
@@ -20,11 +20,11 @@
   function area(a) { a = +a; if (!a) return "–"; return a >= 10000 ? (a / 10000).toFixed(2) + " ha" : Math.round(a).toLocaleString("en") + " m²"; }
   function fmt(n) { return window.GX_RASTER ? GX_RASTER.fmt(n) : String(Math.round(n)); }
 
-  function drawBoundary(geo, label) {
+  function drawBoundary(geo, label, areaTxt) {
     try {
       if (explorerBoundaryLayer) explorerMap.removeLayer(explorerBoundaryLayer);
-      explorerBoundaryLayer = L.geoJSON(geo, { style: { color: "#ffd166", weight: 3, fillColor: "#14b8a6", fillOpacity: 0.2, className: "gx-parcel" } }).addTo(explorerMap);
-      explorerBoundaryLayer.bindTooltip(label, { permanent: true, direction: "center", className: "gx-parcel-tip" });
+      explorerBoundaryLayer = L.geoJSON(geo, { style: { color: "#ff8c00", weight: 3, fillColor: "#ff8c00", fillOpacity: 0.45, className: "gx-parcel" } }).addTo(explorerMap);
+      explorerBoundaryLayer.bindTooltip(label + (areaTxt ? " · " + areaTxt : ""), { permanent: true, direction: "center", className: "gx-parcel-tip" });
       explorerMap.fitBounds(explorerBoundaryLayer.getBounds(), { padding: [60, 60], maxZoom: 19 });
     } catch (e) { console.warn("parcel outline failed", e); }
   }
@@ -49,7 +49,7 @@
     try { var r = await supabaseClient.rpc("get_parcel_geojson", { p_gid: p.gid == null ? null : p.gid, p_upi: p.upi || null }); if (!r.error) info = r.data; } catch (_) {}
     if (my !== token) return;
     var geo = info && info.geojson;
-    if (geo) drawBoundary(geo, label);
+    if (geo) drawBoundary(geo, label, info && info.area_sqm ? area(info.area_sqm) : (p.area_sqm ? area(p.area_sqm) : ""));
     var merged = Object.assign({}, p, info ? { area_sqm: info.area_sqm, land_use: info.land_use || p.land_use, district: info.district || p.district, sector: info.sector || p.sector, cell: info.cell || p.cell } : {});
     if (sel) sel.parcel = Object.assign(sel.parcel || {}, merged);
     var where = [merged.district, merged.sector, merged.cell].filter(Boolean).map(esc).join(" › ");

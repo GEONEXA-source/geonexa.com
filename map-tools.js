@@ -69,6 +69,7 @@
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = L.tileLayer(b.url, { attribution: b.att, maxZoom: b.max, subdomains: "abc", keepBuffer: 8, updateWhenZooming: false, updateWhenIdle: true, zIndex: 0 }).addTo(map);
     try { localStorage.setItem("gx_basemap", baseKey); } catch (_) {}
+    window.dispatchEvent(new CustomEvent("gx-basemap", { detail: baseKey }));
     var bs = document.querySelectorAll(".gx-base");
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].dataset.k === baseKey);
   }
@@ -159,7 +160,7 @@
     map.on("mousemove", function (e) { co.textContent = e.latlng.lat.toFixed(5) + ", " + e.latlng.lng.toFixed(5) + "  ·  z" + map.getZoom(); });
 
     map.on("click", function () { closePops(); });
-    window.GX_TOOLS = { add: add, svg: svg, popup: popup, closePops: closePops, bar: bar, area: area };
+    window.GX_TOOLS = { add: add, svg: svg, popup: popup, closePops: closePops, bar: bar, area: area, setBase: setBase, baseKey: function () { return baseKey; } };
     window.dispatchEvent(new CustomEvent("gx-tools-ready"));
   }
 
