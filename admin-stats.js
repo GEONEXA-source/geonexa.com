@@ -32,7 +32,7 @@
     var vals = rows.map(function (r) { return r[1] && !r[1].err ? Number(r[1].v) || 0 : 0; }), mx = Math.max.apply(null, vals.concat([1]));
     var h = "<div class='bc'>" + rows.map(function (r, i) {
       var o = r[1];
-      if (!o || o.err) return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Unavailable" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><b>–</b></div>";
+      if (!o || o.err) return "<div class='br bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><b>–</b></div>";
       return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
     }).join("") + "<div class='ax'><span>0</span><span>" + fmt(Math.round(mx / 2)) + "</span><span>" + fmt(mx) + "</span></div></div>";
     if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='t", "style='margin-top:10px' class='t");
@@ -45,7 +45,7 @@
     });
     try {
       var s = stats.signups;
-      if (!s || s.err) $("signups").innerHTML = "<div class='empty' style='width:100%'>Unavailable" + (s && s.err ? ": " + esc(s.err) : "") + "</div>";
+      if (!s || s.err) $("signups").innerHTML = "<div style='width:100%;align-self:center;background:#dc2626;color:#fff;font-weight:700;font-size:12px;padding:8px 12px;border-radius:8px'>Does not exist" + (s && s.err ? " — " + esc(s.err) : "") + "</div>";
       else { var mx = Math.max.apply(null, s.map(function (x) { return x.n; }).concat([1])); $("signups").innerHTML = s.map(function (x) { return "<div><u>" + x.n + "</u><i style='height:" + Math.max(2, x.n / mx * 80) + "px'></i><em>" + esc(x.d) + "</em></div>"; }).join(""); }
     } catch (_) {}
     try {

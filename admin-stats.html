@@ -22,7 +22,7 @@ h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2
 .banner{padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:600;margin-bottom:16px}.banner.ok{background:rgba(34,197,94,.12);color:#4ade80}.banner.bad{background:rgba(248,113,113,.12);color:#f87171}.banner.warn{background:rgba(234,179,8,.12);color:#eab308}
 .bc{display:flex;flex-direction:column;gap:9px}.br{display:grid;grid-template-columns:minmax(110px,170px) 1fr 64px;gap:10px;align-items:center;font-size:12.5px}
 .br span{color:#c3cfdb}.br b{text-align:right;font-variant-numeric:tabular-nums}.bt{height:20px;background:#0b121a;border-radius:0 6px 6px 0;border-left:2px solid #3a4a5c;background-image:linear-gradient(90deg,transparent calc(50% - 1px),#1d2a38 50%,transparent calc(50% + 1px));position:relative}
-.bt i{display:block;height:100%;border-radius:0 6px 6px 0;transition:width .6s}.bt .x{position:absolute;left:8px;top:2px;font-style:normal;font-size:11px;color:#f87171;white-space:nowrap;overflow:hidden;max-width:96%}
+.bt i{display:block;height:100%;border-radius:0 6px 6px 0;transition:width .6s}.bt .x{position:absolute;inset:0;padding:3px 8px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#dc2626;border-radius:0 6px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br.bad b{color:#f87171}
 .ax{display:grid;grid-template-columns:minmax(110px,170px) 1fr 64px;gap:10px;font-size:10.5px;color:#6b7c8d}.ax span{grid-column:2;display:none}.ax{grid-template-columns:minmax(110px,170px) 1fr 64px}
 .ax::before{content:"";}.ax span:nth-child(1){display:block;grid-column:2;justify-self:start}.ax span:nth-child(2){display:block;grid-column:2;justify-self:center;margin-top:-13px}.ax span:nth-child(3){display:block;grid-column:2;justify-self:end;margin-top:-13px}
 .bars{border-bottom:2px solid #3a4a5c;border-left:2px solid #3a4a5c;padding:0 4px;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#152030 27px 28px)}
@@ -51,5 +51,5 @@ h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="admin-stats.js?v=2"></script>
+<script src="admin-stats.js?v=3"></script>
 </body></html>
