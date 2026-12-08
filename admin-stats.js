@@ -159,11 +159,20 @@
       $("clearEv").style.display = "none"; return 0;
     }
   }
+  async function loadRequests() {
+    try {
+      var r = await timeout(sb.rpc("admin_service_requests", { p_limit: 20 }), 9000, "Service requests");
+      if (r.error) throw r.error;
+      var d = r.data || [], n = d.filter(function (x) { return x.status === "new"; }).length;
+      $("reqs").innerHTML = (d.length ? "<div class='sub' style='margin:0 0 8px'>" + n + " new · " + d.length + " shown</div>" : "<div class='empty'>No requests yet.</div>") +
+        d.map(function (x) { return "<div class='ev " + (x.status === "new" ? "warn" : "") + "'><span class='k'>" + esc(x.status) + "</span><span><b>" + esc(x.service) + "</b> — " + esc(x.who) + "<br>" + esc(x.message) + "<br><small>" + esc(x.contact) + "</small></span><small>" + esc(new Date(x.created_at).toLocaleString()) + "</small></div>"; }).join("");
+    } catch (e) { $("reqs").innerHTML = "<div style='background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:8px'>Does not exist — " + esc(e.message || e) + (/function|exist/i.test(e.message || "") ? " (run supabase/service-requests.sql)" : "") + "</div>"; }
+  }
   var busy = false;
   async function run() {
     if (busy) return; busy = true; $("refresh").disabled = true;
     try {
-      var res = await Promise.allSettled([loadStats(), checks(), loadEvents()]);
+      var res = await Promise.allSettled([loadStats(), checks(), loadEvents(), loadRequests()]);
       if (res[0].status === "fulfilled") { paint(res[0].value.data); $("foot").textContent = res[0].value.data.__note || ""; }
       else { paint({}); $("foot").textContent = "Statistics could not load: " + (res[0].reason && res[0].reason.message); }
       if (res[1].status === "fulfilled") paintHealth(res[1].value);
