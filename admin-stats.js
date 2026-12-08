@@ -26,15 +26,27 @@
     if (o.err) return "<div class='t bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>" + esc(o.err) + "</small></div>";
     return "<div class='t'><span>" + esc(label) + "</span><b>" + fmt(o.v) + "</b></div>";
   }
+  var COLORS = { gPeople: "#14b8a6", gAct: "#3b82f6", gLand: "#f59e0b", gPlat: "#a855f7" };
+  function barRows(g, stats) {
+    var rows = TILES[g].filter(function (t) { return t[0] !== "db_mb"; }).map(function (t) { return [t[1], stats[t[0]]]; });
+    var vals = rows.map(function (r) { return r[1] && !r[1].err ? Number(r[1].v) || 0 : 0; }), mx = Math.max.apply(null, vals.concat([1]));
+    var h = "<div class='bc'>" + rows.map(function (r, i) {
+      var o = r[1];
+      if (!o || o.err) return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Unavailable" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><b>–</b></div>";
+      return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
+    }).join("") + "<div class='ax'><span>0</span><span>" + fmt(Math.round(mx / 2)) + "</span><span>" + fmt(mx) + "</span></div></div>";
+    if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='t", "style='margin-top:10px' class='t");
+    return h;
+  }
   function paint(stats) {
     Object.keys(TILES).forEach(function (g) {
-      try { $(g).innerHTML = TILES[g].map(function (t) { return tile(t[1], stats[t[0]]); }).join(""); }
-      catch (e) { $(g).innerHTML = "<div class='t bad'><b>Couldn't draw this block</b></div>"; }
+      try { $(g).innerHTML = barRows(g, stats); }
+      catch (e) { $(g).innerHTML = "<div class='t bad'><b>Couldn't draw this chart</b></div>"; }
     });
     try {
       var s = stats.signups;
       if (!s || s.err) $("signups").innerHTML = "<div class='empty' style='width:100%'>Unavailable" + (s && s.err ? ": " + esc(s.err) : "") + "</div>";
-      else { var mx = Math.max.apply(null, s.map(function (x) { return x.n; }).concat([1])); $("signups").innerHTML = s.map(function (x) { return "<div><u>" + x.n + "</u><i style='height:" + Math.max(2, x.n / mx * 80) + "px'></i><em>" + esc(x.d.slice(3)) + "</em></div>"; }).join(""); }
+      else { var mx = Math.max.apply(null, s.map(function (x) { return x.n; }).concat([1])); $("signups").innerHTML = s.map(function (x) { return "<div><u>" + x.n + "</u><i style='height:" + Math.max(2, x.n / mx * 80) + "px'></i><em>" + esc(x.d) + "</em></div>"; }).join(""); }
     } catch (_) {}
     try {
       var r = stats.roles;
