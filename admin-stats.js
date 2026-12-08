@@ -32,7 +32,7 @@
     var vals = rows.map(function (r) { return r[1] && !r[1].err ? Number(r[1].v) || 0 : 0; }), mx = Math.max.apply(null, vals.concat([1]));
     var h = "<div class='bc'>" + rows.map(function (r, i) {
       var o = r[1];
-      if (!o || o.err) return "<div class='br bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><b>–</b></div>";
+      if (!o || o.err) return "<div class='br bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : " — run admin-stats.sql") + "</em></div><b>–</b></div>";
       return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
     }).join("") + "<div class='ax'><span></span><div style='display:flex;justify-content:space-between'><span style='display:inline'>0</span><span style='display:inline'>" + fmt(Math.round(mx / 2)) + "</span><span style='display:inline'>" + fmt(mx) + "</span></div></div></div>";
     if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='t", "style='margin-top:10px' class='t");
