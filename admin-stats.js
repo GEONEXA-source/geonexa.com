@@ -145,15 +145,30 @@
     else { b.className = "banner ok"; b.textContent = "Everything is working."; }
   }
 
+  async function loadEvents() {
+    try {
+      var r = await timeout(sb.rpc("admin_recent_events", { p_limit: 60 }), 9000, "Problem list");
+      if (r.error) throw r.error;
+      var ev = r.data || [], bad = ev.filter(function (e) { return e.level !== "info"; }), last = ev.filter(function (e) { return e.kind === "email"; })[0];
+      var h = last ? "<div class='sub' style='margin:0 0 8px'>Last email run: " + esc(new Date(last.at).toLocaleString()) + " — " + esc(last.message) + "</div>" : "<div class='sub' style='margin:0 0 8px'>No email run recorded yet (redeploy the weather-email function).</div>";
+      h += bad.length ? bad.map(function (e) { return "<div class='ev " + esc(e.level) + "'><span class='k'>" + esc(e.kind) + "</span><span>" + esc(e.message) + "</span><small>" + esc(new Date(e.at).toLocaleString()) + "</small></div>"; }).join("") : "<div class='banner ok' style='margin:0'>No problems recorded.</div>";
+      $("events").innerHTML = h; $("clearEv").style.display = ev.length ? "" : "none";
+      return bad.filter(function (e) { return Date.now() - new Date(e.at) < 864e5 && e.level === "error"; }).length;
+    } catch (e) {
+      $("events").innerHTML = "<div style='background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:8px'>Does not exist — " + esc(e.message || e) + (/function|exist/i.test(e.message || "") ? " (run supabase/system-log.sql)" : "") + "</div>";
+      $("clearEv").style.display = "none"; return 0;
+    }
+  }
   var busy = false;
   async function run() {
     if (busy) return; busy = true; $("refresh").disabled = true;
     try {
-      var res = await Promise.allSettled([loadStats(), checks()]);
+      var res = await Promise.allSettled([loadStats(), checks(), loadEvents()]);
       if (res[0].status === "fulfilled") { paint(res[0].value.data); $("foot").textContent = res[0].value.data.__note || ""; }
       else { paint({}); $("foot").textContent = "Statistics could not load: " + (res[0].reason && res[0].reason.message); }
       if (res[1].status === "fulfilled") paintHealth(res[1].value);
       else { $("banner").className = "banner bad"; $("banner").textContent = "The health check itself failed: " + (res[1].reason && res[1].reason.message); }
+ if (res[2].status === "fulfilled" && res[2].value > 0 && $("banner").className.indexOf("bad") < 0) { $("banner").className = "banner warn"; $("banner").textContent = res[2].value + " error" + (res[2].value > 1 ? "s" : "") + " in the last 24 hours — see Problems below."; }
       $("stamp").textContent = "Updated " + new Date().toLocaleTimeString();
     } catch (e) { $("banner").className = "banner bad"; $("banner").textContent = "Something failed: " + (e.message || e); }
     busy = false; $("refresh").disabled = false;
@@ -168,6 +183,7 @@
     if (a.error || !a.data) { $("blocked").style.display = "block"; $("blocked").textContent = a.error ? "Couldn't confirm admin access: " + a.error.message : "Admins only."; return; }
     $("main").style.display = "block";
     $("refresh").onclick = run;
+    $("clearEv").onclick = async function () { if (confirm("Clear the problem list?")) { await sb.rpc("admin_clear_events"); run(); } };
     var tm = null; $("auto").onchange = function () { clearInterval(tm); if (this.checked) tm = setInterval(run, 60000); };
     run();
   });

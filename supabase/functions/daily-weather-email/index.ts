@@ -152,7 +152,10 @@ Deno.serve(async (req) => {
   );
 
   const { data: recipients, error } = await supabase.rpc("get_weather_email_recipients");
-  if (error) return new Response("recipients error: " + error.message, { status: 500 });
+  if (error) {
+    try { await supabase.from("system_events").insert({ kind: "email", level: "error", message: ("Could not read the email list: " + error.message).slice(0, 300) }); } catch (_) { /* ignore */ }
+    return new Response("recipients error: " + error.message, { status: 500 });
+  }
 
   let list: { email: string; full_name: string | null; place: string }[] = recipients || [];
   if (onlyEmail) list = list.filter((r) => r.email.toLowerCase() === onlyEmail);
@@ -209,6 +212,15 @@ Deno.serve(async (req) => {
     }
   }
   try { await client.close(); } catch (_) { /* ignore */ }
+
+  // Tell the admin what happened (shows in Admin → Site Statistics → Problems).
+  try {
+    const rows: any[] = [];
+    if (failed > 0) rows.push({ kind: "email", level: "error", message: `${failed} email(s) NOT sent. ${errors.join(" | ")}`.slice(0, 300) });
+    if (skipped > 0) rows.push({ kind: "email", level: "warn", message: `${skipped} email(s) skipped: weather for the place could not be loaded.` });
+    rows.push({ kind: "email", level: failed > 0 ? "warn" : "info", message: `Email run finished: ${sent} sent, ${failed} failed, ${skipped} skipped.` });
+    await supabase.from("system_events").insert(rows);
+  } catch (_) { /* logging must never break sending */ }
 
   // Count today's emails so the admin statistics page can show how many are left (best effort).
   try {
