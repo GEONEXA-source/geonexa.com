@@ -1,3 +1,4 @@
+var SAFE = (function(u){u=String(u||"");return /^https:\/\//i.test(u)?u.replace(/"/g,"%22").replace(/</g,"%3C").replace(/>/g,"%3E"):"";});
 // GeoNEXA AI — Dashboard logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
@@ -155,7 +156,7 @@ function applyProfileDisplay(email, profile) {
   if (roleEl) roleEl.textContent = (profile && (profile.role || profile.user_type)) || "User";
   if (avatarEl) {
     if (profile && profile.avatar_url) {
-      avatarEl.innerHTML = `<img src="${profile.avatar_url}" alt="Profile photo">`;
+      avatarEl.innerHTML = `<img src="${SAFE(profile.avatar_url)}" alt="Profile photo">`;
     } else {
       avatarEl.textContent = nameToShow.charAt(0).toUpperCase();
     }

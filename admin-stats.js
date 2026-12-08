@@ -1,0 +1,143 @@
+// GeoNEXA AI — admin statistics + health check.
+// Built so that nothing can take the whole page down: every number and every check is loaded on its own,
+// a failure only marks that one tile red, and a missing database function falls back to direct counts.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; };
+  var sb = window.supabaseClient;
+  var TILES = {
+    gPeople: [["users_total", "All users"], ["users_7d", "New, 7 days"], ["users_30d", "New, 30 days"], ["subscribed", "Active subscriptions"], ["engineers", "Engineers / surveyors"], ["notaires", "Notaires"], ["admins", "Admins"], ["verifications_pending", "Verifications waiting"]],
+    gAct: [["online_15m", "Online now (15 min)"], ["active_24h", "Active, 24 hours"], ["active_7d", "Active, 7 days"], ["dm_24h", "Private messages, 24 h"], ["community_24h", "Community posts, 24 h"], ["ai_today", "AI requests today"]],
+    gLand: [["parcels", "Parcels in database"], ["saved_properties", "Saved properties"], ["listings", "Marketplace listings"], ["boqs", "Saved BOQs"], ["qs_projects", "QS projects"]],
+    gPlat: [["direct_messages", "Private messages (all)"], ["community_msgs", "Community posts (all)"], ["engineer_msgs", "Engineer chat (all)"], ["rasters_active", "Active map layers"], ["db_mb", "Database size (MB)"]]
+  };
+  // direct-count fallback if admin_site_stats() is not installed or fails
+  var FALLBACK = { users_total: ["profiles"], saved_properties: ["saved_properties"], listings: ["land_listings"], boqs: ["qs_boqs"], qs_projects: ["qs_projects"], notaires: ["notaires"], direct_messages: ["direct_messages"], community_msgs: ["community_messages"] };
+
+  function timeout(p, ms, what) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error(what + " took longer than " + ms / 1000 + " s")); }, ms);
+      Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
+  function fmt(n) { return Number(n).toLocaleString("en"); }
+  function tile(label, o) {
+    if (!o) return "<div class='t bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>no answer</small></div>";
+    if (o.err) return "<div class='t bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>" + esc(o.err) + "</small></div>";
+    return "<div class='t'><span>" + esc(label) + "</span><b>" + fmt(o.v) + "</b></div>";
+  }
+  function paint(stats) {
+    Object.keys(TILES).forEach(function (g) {
+      try { $(g).innerHTML = TILES[g].map(function (t) { return tile(t[1], stats[t[0]]); }).join(""); }
+      catch (e) { $(g).innerHTML = "<div class='t bad'><b>Couldn't draw this block</b></div>"; }
+    });
+    try {
+      var s = stats.signups;
+      if (!s || s.err) $("signups").innerHTML = "<div class='empty' style='width:100%'>Unavailable" + (s && s.err ? ": " + esc(s.err) : "") + "</div>";
+      else { var mx = Math.max.apply(null, s.map(function (x) { return x.n; }).concat([1])); $("signups").innerHTML = s.map(function (x) { return "<div><u>" + x.n + "</u><i style='height:" + Math.max(2, x.n / mx * 80) + "px'></i><em>" + esc(x.d.slice(3)) + "</em></div>"; }).join(""); }
+    } catch (_) {}
+    try {
+      var r = stats.roles;
+      $("roles").innerHTML = !r ? "" : r.err ? "<span>Roles unavailable</span>" : r.map(function (x) { return "<span>" + esc(x.r) + " · <b>" + fmt(x.n) + "</b></span>"; }).join("");
+    } catch (_) {}
+  }
+
+  async function loadStats() {
+    try {
+      var r = await timeout(sb.rpc("admin_site_stats"), 15000, "Statistics");
+      if (r.error) throw r.error;
+      return { data: r.data || {}, via: "rpc" };
+    } catch (e) {
+      // fallback: count what we can, table by table
+      var out = {}, ks = Object.keys(FALLBACK);
+      await Promise.all(ks.map(async function (k) {
+        try {
+          var q = await timeout(sb.from(FALLBACK[k][0]).select("*", { count: "exact", head: true }), 8000, FALLBACK[k][0]);
+          out[k] = q.error ? { err: q.error.message } : { v: q.count || 0 };
+        } catch (x) { out[k] = { err: x.message }; }
+      }));
+      out.__note = "Full statistics are off (" + (e.message || e) + "). Run supabase/admin-stats.sql to turn them on. Showing basic counts only.";
+      return { data: out, via: "fallback" };
+    }
+  }
+
+  /* ---------- health checks: each one is separate and timed ---------- */
+  function check(name, fn) {
+    var t0 = performance.now();
+    return timeout(fn(), 9000, name).then(function (d) {
+      return { name: name, st: d && d.warn ? "warn" : "ok", ms: Math.round(performance.now() - t0), note: (d && d.note) || "" };
+    }, function (e) { return { name: name, st: "bad", ms: Math.round(performance.now() - t0), note: e && e.message ? e.message : String(e) }; });
+  }
+  function checks() {
+    var list = [
+      check("Database", async function () { var r = await sb.from("profiles").select("id", { head: true, count: "exact" }); if (r.error) throw r.error; return { note: fmt(r.count || 0) + " profiles reachable" }; }),
+      check("Sign-in service", async function () { var r = await sb.auth.getSession(); if (r.error || !r.data.session) throw new Error(r.error ? r.error.message : "no session"); return { note: "session valid" }; }),
+      check("Admin check on the server", async function () { var r = await sb.rpc("gx_is_admin"); if (r.error) throw r.error; if (!r.data) throw new Error("server does not see you as admin"); return { note: "confirmed" }; }),
+      check("File storage", async function () { var r = await sb.storage.from("avatars").list("", { limit: 1 }); if (r.error) throw r.error; return { note: "avatars bucket reachable" }; }),
+      check("Live updates (chat, online status)", function () {
+        return new Promise(function (res, rej) {
+          var ch = sb.channel("gx-health-" + Date.now()), done = false;
+          var to = setTimeout(function () { if (!done) { done = true; try { sb.removeChannel(ch); } catch (_) {} rej(new Error("did not connect")); } }, 7000);
+          ch.subscribe(function (s) {
+            if (done) return;
+            if (s === "SUBSCRIBED") { done = true; clearTimeout(to); try { sb.removeChannel(ch); } catch (_) {} res({ note: "connected" }); }
+            else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") { done = true; clearTimeout(to); try { sb.removeChannel(ch); } catch (_) {} rej(new Error(s)); }
+          });
+        });
+      }),
+      check("Parcel search (map)", async function () { var r = await sb.rpc("get_parcels_in_bounds", { p_west: 29.78, p_south: -2.24, p_east: 29.79, p_north: -2.23, p_limit: 1 }); if (r.error) throw r.error; return { note: "ok" }; }),
+      check("AI daily counter", async function () { var r = await sb.from("feature_flags").select("key,enabled").eq("key", "ai").maybeSingle(); if (r.error) throw r.error; return { warn: r.data && !r.data.enabled, note: r.data && !r.data.enabled ? "AI is switched OFF in feature switches" : "AI switch is on" }; })
+    ];
+    // map layer files (Cloudflare R2)
+    list.push((async function () {
+      var t0 = performance.now();
+      try {
+        var r = await sb.from("raster_layers").select("name,url").eq("is_active", true);
+        if (r.error) throw r.error;
+        if (!r.data.length) return { name: "Map layer files (R2)", st: "warn", ms: 0, note: "no active layers" };
+        var bad = [];
+        await Promise.all(r.data.map(async function (l) {
+          try { var f = await timeout(fetch(l.url, { headers: { Range: "bytes=0-1" } }), 8000, l.name); if (!(f.ok || f.status === 206)) bad.push(l.name + " (" + f.status + ")"); }
+          catch (e) { bad.push(l.name + " (unreachable)"); }
+        }));
+        return { name: "Map layer files (R2)", st: bad.length ? "bad" : "ok", ms: Math.round(performance.now() - t0), note: bad.length ? "Failing: " + bad.join(", ") : r.data.length + " layer files reachable" };
+      } catch (e) { return { name: "Map layer files (R2)", st: "bad", ms: Math.round(performance.now() - t0), note: e.message || String(e) }; }
+    })());
+    return Promise.all(list);
+  }
+  function paintHealth(h) {
+    $("health").innerHTML = h.map(function (x) { return "<div class='h'><div><span class='dot " + x.st + "'></span><b>" + esc(x.name) + "</b><small>" + esc(x.note) + "</small></div><span class='ms'>" + (x.ms ? x.ms + " ms" : "") + "</span></div>"; }).join("");
+    var bad = h.filter(function (x) { return x.st === "bad"; }), warn = h.filter(function (x) { return x.st === "warn"; });
+    var b = $("banner");
+    if (bad.length) { b.className = "banner bad"; b.textContent = bad.length + " part" + (bad.length > 1 ? "s" : "") + " not working: " + bad.map(function (x) { return x.name; }).join(", ") + "."; }
+    else if (warn.length) { b.className = "banner warn"; b.textContent = "Everything runs. Check: " + warn.map(function (x) { return x.name; }).join(", ") + "."; }
+    else { b.className = "banner ok"; b.textContent = "Everything is working."; }
+  }
+
+  var busy = false;
+  async function run() {
+    if (busy) return; busy = true; $("refresh").disabled = true;
+    try {
+      var res = await Promise.allSettled([loadStats(), checks()]);
+      if (res[0].status === "fulfilled") { paint(res[0].value.data); $("foot").textContent = res[0].value.data.__note || ""; }
+      else { paint({}); $("foot").textContent = "Statistics could not load: " + (res[0].reason && res[0].reason.message); }
+      if (res[1].status === "fulfilled") paintHealth(res[1].value);
+      else { $("banner").className = "banner bad"; $("banner").textContent = "The health check itself failed: " + (res[1].reason && res[1].reason.message); }
+      $("stamp").textContent = "Updated " + new Date().toLocaleTimeString();
+    } catch (e) { $("banner").className = "banner bad"; $("banner").textContent = "Something failed: " + (e.message || e); }
+    busy = false; $("refresh").disabled = false;
+  }
+
+  window.addEventListener("load", async function () {
+    var t = 0; while (!window.supabaseClient && t++ < 50) await new Promise(function (r) { setTimeout(r, 100); });
+    sb = window.supabaseClient;
+    var s = await sb.auth.getSession();
+    if (!s.data.session) { location.href = "login.html"; return; }
+    var a = await sb.rpc("gx_is_admin");
+    if (a.error || !a.data) { $("blocked").style.display = "block"; $("blocked").textContent = a.error ? "Couldn't confirm admin access: " + a.error.message : "Admins only."; return; }
+    $("main").style.display = "block";
+    $("refresh").onclick = run;
+    var tm = null; $("auto").onchange = function () { clearInterval(tm); if (this.checked) tm = setInterval(run, 60000); };
+    run();
+  });
+})();

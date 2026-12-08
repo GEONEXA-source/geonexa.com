@@ -1,3 +1,4 @@
+var SAFE = (function(u){u=String(u||"");return /^https:\/\//i.test(u)?u.replace(/"/g,"%22").replace(/</g,"%3C").replace(/>/g,"%3E"):"";});
 // GeoNEXA AI — Settings page logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
@@ -108,7 +109,7 @@ function setAvatarDisplay(name, avatarUrl) {
   targets.forEach((el) => {
     if (!el) return;
     if (avatarUrl) {
-      el.innerHTML = `<img src="${avatarUrl}" alt="Profile photo">`;
+      el.innerHTML = `<img src="${SAFE(avatarUrl)}" alt="Profile photo">`;
     } else {
       el.textContent = initial;
     }
