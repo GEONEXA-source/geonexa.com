@@ -39,19 +39,21 @@
     return h;
   }
   var AI_CAP = 1400, MAIL_CAP = 500;
-  function meter(title, o, cap, unit, note) {
+  async function setLimit(key, val) { var r = await sb.rpc('admin_set_limit', { p_key: key, p_value: val }); if (r.error) { alert('Could not save: ' + r.error.message + (/function/i.test(r.error.message) ? ' — run supabase/limits.sql first.' : '')); return; } run(); }
+  function meter(title, o, cap, unit, note, key) {
     if (!o || o.err) return "<div class='lm'><div class='row'><span>" + esc(title) + "</span><b style='color:#f87171'>–</b></div><div class='m'><em>Does not exist" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><small>" + esc(note) + "</small></div>";
     var u = Number(o.v) || 0, left = Math.max(0, cap - u), pct = Math.min(100, u / cap * 100), col = pct >= 90 ? "#dc2626" : pct >= 70 ? "#eab308" : "#14b8a6";
-    return "<div class='lm'><div class='row'><span>" + esc(title) + "</span><b>" + fmt(u) + " used · <span style='color:" + col + "'>" + fmt(left) + " left</span> of " + fmt(cap) + " " + unit + "</b></div><div class='m'><i style='width:" + Math.max(u ? 1 : 0, pct) + "%;background:" + col + "'></i></div><small>" + esc(note) + "</small></div>";
+    return "<div class='lm'><div class='row'><span>" + esc(title) + "</span><b>" + fmt(u) + " used · <span style='color:" + col + "'>" + fmt(left) + " left</span> of " + fmt(cap) + " " + unit + "</b></div><div class='m'><i style='width:" + Math.max(u ? 1 : 0, pct) + "%;background:" + col + "'></i></div><small>" + esc(note) + "</small>" + (key ? "<div style='margin-top:8px;display:flex;gap:6px;align-items:center'><input type='number' min='1' value='" + cap + "' data-lim='" + key + "' style='width:110px;background:#0b121a;color:#e8edf2;border:1px solid #1d2a38;border-radius:8px;padding:6px 8px'><button class='btn' data-save='" + key + "' type='button'>Change limit</button></div>" : "") + "</div>";
   }
   function paintLimits(stats) {
     try {
       var d = new Date(), pac = new Date(d.toLocaleString("en-US", { timeZone: "America/Los_Angeles" })), mid = new Date(pac); mid.setHours(24, 0, 0, 0);
       var hrs = Math.max(0, Math.round((mid - pac) / 36e5 * 10) / 10);
-      var em = stats.emails_today, fl = stats.emails_failed_today;
+      var em = stats.emails_today, fl = stats.emails_failed_today; var aiCap = stats.limit_ai && !stats.limit_ai.err ? stats.limit_ai.v : AI_CAP, mailCap = stats.limit_email && !stats.limit_email.err ? stats.limit_email.v : MAIL_CAP;
       $("limits").innerHTML =
-        meter("AI phrases (answers) today", stats.ai_today, AI_CAP, "answers", "Gemini's daily allowance. When it is used up the GeoNEXA Engine answers instead. Resets in about " + hrs + " hours.") +
-        meter("Emails sent today", em, MAIL_CAP, "emails", "Gmail sends about 500 a day." + (fl && !fl.err && fl.v ? " " + fl.v + " failed today." : "") + " Resets on a rolling 24 hours; counted from the weather-email function.");
+        meter("AI phrases (answers) today", stats.ai_today, aiCap, "answers", "When this is used up the GeoNEXA Engine answers instead. Raise it after you upgrade Gemini. Resets in about " + hrs + " hours.", "ai_daily") +
+        meter("Emails sent today", em, mailCap, "emails", "Raise it after you move to a bigger email service." + (fl && !fl.err && fl.v ? " " + fl.v + " failed today." : "") + " Counted from the weather-email function.", "email_daily");
+      $("limits").querySelectorAll("[data-save]").forEach(function (b) { b.onclick = function () { var v = parseInt($("limits").querySelector("[data-lim='" + b.dataset.save + "']").value, 10); if (!(v >= 1)) { alert("Enter a number from 1 up."); return; } setLimit(b.dataset.save, v); }; });
     } catch (e) { $("limits").innerHTML = "<div class='t bad'><b>Couldn't draw the limits</b></div>"; }
   }
   function paint(stats) {

@@ -37,6 +37,8 @@ begin
     ('ai_today',         'select coalesce(max(used),0) from public.ai_daily_usage where day = (now() at time zone ''America/Los_Angeles'')::date'),
     ('emails_today',    'select coalesce(sum(sent),0) from public.email_daily_usage where day = (now() at time zone ''utc'')::date'),
     ('emails_failed_today', 'select coalesce(sum(failed),0) from public.email_daily_usage where day = (now() at time zone ''utc'')::date'),
+    ('limit_ai',        'select public.gx_limit(''ai_daily'',1400)'),
+    ('limit_email',     'select public.gx_limit(''email_daily'',500)'),
     ('verifications_pending', 'select count(*) from public.professional_verifications where lower(coalesce(status,''pending'')) = ''pending''')
   ) t(k, q) loop
     begin

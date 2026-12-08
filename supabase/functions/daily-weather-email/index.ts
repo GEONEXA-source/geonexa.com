@@ -156,7 +156,16 @@ Deno.serve(async (req) => {
 
   let list: { email: string; full_name: string | null; place: string }[] = recipients || [];
   if (onlyEmail) list = list.filter((r) => r.email.toLowerCase() === onlyEmail);
-  list = list.slice(0, MAX_PER_RUN);
+  // Daily email cap is set in Admin → Site Statistics (table gx_limits); fall back to the old default.
+  let cap = MAX_PER_RUN, doneToday = 0;
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const { data: lim } = await supabase.from("gx_limits").select("value").eq("key", "email_daily").maybeSingle();
+    if (lim?.value) cap = lim.value;
+    const { data: used } = await supabase.from("email_daily_usage").select("sent").eq("day", day).maybeSingle();
+    doneToday = used?.sent || 0;
+  } catch (_) { /* use the default */ }
+  list = list.slice(0, Math.max(0, cap - doneToday));
 
   // One geocode + one forecast per distinct place, not per user.
   const weatherByPlace = new Map<string, { name: string; data: any } | null>();
