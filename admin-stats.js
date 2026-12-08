@@ -34,7 +34,7 @@
       var o = r[1];
       if (!o || o.err) return "<div class='br bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><b>–</b></div>";
       return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
-    }).join("") + "<div class='ax'><span>0</span><span>" + fmt(Math.round(mx / 2)) + "</span><span>" + fmt(mx) + "</span></div></div>";
+    }).join("") + "<div class='ax'><span></span><div style='display:flex;justify-content:space-between'><span style='display:inline'>0</span><span style='display:inline'>" + fmt(Math.round(mx / 2)) + "</span><span style='display:inline'>" + fmt(mx) + "</span></div></div></div>";
     if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='t", "style='margin-top:10px' class='t");
     return h;
   }

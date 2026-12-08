@@ -5,8 +5,8 @@
 <title>Site Statistics — GeoNEXA AI</title>
 <link rel="icon" type="image/png" href="logo.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080d13;color:#e8edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:22px 16px 90px}
-.wrap{max-width:980px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+*{box-sizing:border-box}body{margin:0;background:#080d13;color:#e8edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:22px clamp(16px,3vw,48px) 90px}
+.wrap{max-width:none;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
 .top a{color:#9fb0c2;text-decoration:none;font-size:14px}h1{margin:0;font-size:22px}.sub{color:#6b7c8d;font-size:13px;margin:4px 0 0}
 h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2a38;border-radius:16px;padding:16px;margin-bottom:16px}
 .btn{border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer;background:#152030;color:#e8edf2}.btn.pri{background:#14b8a6;color:#04231d}
@@ -23,9 +23,10 @@ h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2
 .bc{display:flex;flex-direction:column;gap:9px}.br{display:grid;grid-template-columns:minmax(110px,170px) 1fr 64px;gap:10px;align-items:center;font-size:12.5px}
 .br span{color:#c3cfdb}.br b{text-align:right;font-variant-numeric:tabular-nums}.bt{height:20px;background:#0b121a;border-radius:0 6px 6px 0;border-left:2px solid #3a4a5c;background-image:linear-gradient(90deg,transparent calc(50% - 1px),#1d2a38 50%,transparent calc(50% + 1px));position:relative}
 .bt i{display:block;height:100%;border-radius:0 6px 6px 0;transition:width .6s}.bt .x{position:absolute;inset:0;padding:3px 8px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#dc2626;border-radius:0 6px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br.bad b{color:#f87171}
-.ax{display:grid;grid-template-columns:minmax(110px,170px) 1fr 64px;gap:10px;font-size:10.5px;color:#6b7c8d}.ax span{grid-column:2;display:none}.ax{grid-template-columns:minmax(110px,170px) 1fr 64px}
-.ax::before{content:"";}.ax span:nth-child(1){display:block;grid-column:2;justify-self:start}.ax span:nth-child(2){display:block;grid-column:2;justify-self:center;margin-top:-13px}.ax span:nth-child(3){display:block;grid-column:2;justify-self:end;margin-top:-13px}
+.ax{display:grid;grid-template-columns:minmax(110px,170px) 1fr 64px;gap:10px;font-size:10.5px;color:#6b7c8d}.ax span{display:none}.ax::after{content:none}
 .bars{border-bottom:2px solid #3a4a5c;border-left:2px solid #3a4a5c;padding:0 4px;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#152030 27px 28px)}
+@media(min-width:1000px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.cols .card{margin-bottom:0}#signups{height:150px}.bars{height:150px}}
+@media(min-width:1600px){.cols{grid-template-columns:1fr 1fr 1fr}}
 @media(max-width:560px){.br{grid-template-columns:1fr 54px;grid-template-areas:"a c" "b b"}.br span{grid-area:a}.br b{grid-area:c}.bt{grid-area:b}.ax{display:none}}
 .empty{color:#6b7c8d;text-align:center;padding:24px 0}
 </style>
@@ -41,15 +42,15 @@ h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2
   <div id="main" style="display:none">
     <div id="banner" class="banner warn">Checking the platform…</div>
     <div class="card"><h2>Health check — is every part working?</h2><div id="health"></div></div>
-    <div class="card"><h2>People</h2><div id="gPeople"></div><div style="height:12px"></div><div class="roles" id="roles"></div></div>
+    <div class="cols"><div class="card"><h2>People</h2><div id="gPeople"></div><div style="height:12px"></div><div class="roles" id="roles"></div></div>
     <div class="card"><h2>New sign-ups, last 14 days</h2><div id="signups" class="bars"></div></div>
     <div class="card"><h2>Activity</h2><div id="gAct"></div></div>
     <div class="card"><h2>Land and projects</h2><div id="gLand"></div></div>
     <div class="card"><h2>Platform</h2><div id="gPlat"></div></div>
-    <p class="sub" id="foot"></p>
+    </div><p class="sub" id="foot"></p>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="admin-stats.js?v=3"></script>
+<script src="admin-stats.js?v=4"></script>
 </body></html>
