@@ -179,8 +179,13 @@ button, .btn { font-family: var(--font-body); }
 
 @media (max-width: 760px) {
     .nav-links { display: none; }
-    .nav-cta a.login-link { display: none; }
+    /* phone: keep a clear Log in button next to Get started */
+    .nav-cta { gap: 8px; }
+    .nav-cta a.login-link { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 11px; border: 1.5px solid var(--teal-bright); color: var(--teal-bright); font-size: 14px; font-weight: 700; }
+    .nav-cta .btn-primary { padding: 10px 14px; font-size: 14px; }
+    .brand span { font-size: 15px; }
 }
+@media (max-width: 380px) { .nav-cta .btn-primary { display: none; } .nav-cta a.login-link { background: var(--teal-bright); color: #04211e; } }
 
 /* =========================================
    HERO
