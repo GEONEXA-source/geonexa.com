@@ -38,7 +38,24 @@
     if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='t", "style='margin-top:10px' class='t");
     return h;
   }
+  var AI_CAP = 1400, MAIL_CAP = 500;
+  function meter(title, o, cap, unit, note) {
+    if (!o || o.err) return "<div class='lm'><div class='row'><span>" + esc(title) + "</span><b style='color:#f87171'>–</b></div><div class='m'><em>Does not exist" + (o && o.err ? " — " + esc(o.err) : "") + "</em></div><small>" + esc(note) + "</small></div>";
+    var u = Number(o.v) || 0, left = Math.max(0, cap - u), pct = Math.min(100, u / cap * 100), col = pct >= 90 ? "#dc2626" : pct >= 70 ? "#eab308" : "#14b8a6";
+    return "<div class='lm'><div class='row'><span>" + esc(title) + "</span><b>" + fmt(u) + " used · <span style='color:" + col + "'>" + fmt(left) + " left</span> of " + fmt(cap) + " " + unit + "</b></div><div class='m'><i style='width:" + Math.max(u ? 1 : 0, pct) + "%;background:" + col + "'></i></div><small>" + esc(note) + "</small></div>";
+  }
+  function paintLimits(stats) {
+    try {
+      var d = new Date(), pac = new Date(d.toLocaleString("en-US", { timeZone: "America/Los_Angeles" })), mid = new Date(pac); mid.setHours(24, 0, 0, 0);
+      var hrs = Math.max(0, Math.round((mid - pac) / 36e5 * 10) / 10);
+      var em = stats.emails_today, fl = stats.emails_failed_today;
+      $("limits").innerHTML =
+        meter("AI phrases (answers) today", stats.ai_today, AI_CAP, "answers", "Gemini's daily allowance. When it is used up the GeoNEXA Engine answers instead. Resets in about " + hrs + " hours.") +
+        meter("Emails sent today", em, MAIL_CAP, "emails", "Gmail sends about 500 a day." + (fl && !fl.err && fl.v ? " " + fl.v + " failed today." : "") + " Resets on a rolling 24 hours; counted from the weather-email function.");
+    } catch (e) { $("limits").innerHTML = "<div class='t bad'><b>Couldn't draw the limits</b></div>"; }
+  }
   function paint(stats) {
+    paintLimits(stats);
     Object.keys(TILES).forEach(function (g) {
       try { $(g).innerHTML = barRows(g, stats); }
       catch (e) { $(g).innerHTML = "<div class='t bad'><b>Couldn't draw this chart</b></div>"; }

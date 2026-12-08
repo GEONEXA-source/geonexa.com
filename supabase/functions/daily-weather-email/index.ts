@@ -201,6 +201,13 @@ Deno.serve(async (req) => {
   }
   try { await client.close(); } catch (_) { /* ignore */ }
 
+  // Count today's emails so the admin statistics page can show how many are left (best effort).
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const { data: row } = await supabase.from("email_daily_usage").select("sent,failed").eq("day", day).maybeSingle();
+    await supabase.from("email_daily_usage").upsert({ day, sent: (row?.sent || 0) + sent, failed: (row?.failed || 0) + failed });
+  } catch (_) { /* statistics must never break sending */ }
+
   return new Response(JSON.stringify({ total: list.length, sent, failed, skipped, errors }), {
     headers: { "Content-Type": "application/json" },
   });

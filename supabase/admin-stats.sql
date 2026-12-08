@@ -1,6 +1,11 @@
 -- GeoNEXA AI — admin statistics. Run once in Supabase SQL Editor.
 -- Every number is measured on its own: if one table is missing or broken, only that number shows
 -- "unavailable" and everything else still loads.
+-- counts emails sent per day (the weather-email function writes here); Gmail allows about 500 a day
+create table if not exists public.email_daily_usage (
+  day date primary key, sent integer not null default 0, failed integer not null default 0);
+alter table public.email_daily_usage enable row level security;   -- no policies: only the server and admin_site_stats() touch it
+
 create or replace function public.admin_site_stats()
 returns jsonb language plpgsql stable security definer set search_path = public, cadastral, extensions as $$
 declare out jsonb := '{}'::jsonb; v numeric;
@@ -30,6 +35,8 @@ begin
     ('qs_projects',      'select count(*) from public.qs_projects'),
     ('rasters_active',   'select count(*) from public.raster_layers where is_active'),
     ('ai_today',         'select coalesce(max(used),0) from public.ai_daily_usage where day = (now() at time zone ''America/Los_Angeles'')::date'),
+    ('emails_today',    'select coalesce(sum(sent),0) from public.email_daily_usage where day = (now() at time zone ''utc'')::date'),
+    ('emails_failed_today', 'select coalesce(sum(failed),0) from public.email_daily_usage where day = (now() at time zone ''utc'')::date'),
     ('verifications_pending', 'select count(*) from public.professional_verifications where lower(coalesce(status,''pending'')) = ''pending''')
   ) t(k, q) loop
     begin
