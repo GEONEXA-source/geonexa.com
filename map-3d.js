@@ -104,7 +104,6 @@
     var note = document.createElement("div"); note.className = "gx3d-note"; note.textContent = "3D view. Drag to rotate, pinch to zoom, two fingers up/down to tilt. Data layers (rasters) show in 2D.";
     box.appendChild(note); setTimeout(function () { note.style.display = "none"; }, 7000);
     gl.on("load", function () {
-      gl.addSource("dem", { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 14, encoding: "terrarium" });
       addOverlays(); setTerrain();
       if (typeof currentSelection !== "undefined" && currentSelection) marker = new maplibregl.Marker({ color: "#ff8c00" }).setLngLat([currentSelection.lng, currentSelection.lat]).addTo(gl);
       wire();
