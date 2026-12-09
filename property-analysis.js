@@ -64,7 +64,9 @@ async function loadParcels() {
   } catch (err) {
     console.error("Parcel load failed:", err);
     subtitleEl.textContent = "Unable to load parcels";
-    listEl.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Couldn't load parcels. Make sure list_parcels_with_centroid is deployed and the cadastral schema is exposed.</p></div>`;
+    const why = String((err && err.message) || "");
+    const hint = /could not find|does not exist|schema cache|function/i.test(why) ? "The parcel search is not installed yet — run list-parcels.sql in Supabase." : /timeout|canceling/i.test(why) ? "The search took too long. Type a district name (for example Ruhango) and try again." : /sign in|jwt|permission|denied/i.test(why) ? "Please sign in again." : "Something went wrong. Try again in a moment.";
+    listEl.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Couldn't load parcels. ${hint}</p><p style="font-size:11px;opacity:.6;margin-top:6px">${escapeHTML(why).slice(0, 160)}</p></div>`;
   } finally {
     if (window.hideLoader) hideLoader();
   }
