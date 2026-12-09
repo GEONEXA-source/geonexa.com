@@ -9,6 +9,9 @@
   function toast(t) { var e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = "none"; }, 3500); }
   function setBtn(btn, on, iconOn, iconOff, redWhenOff) { btn.innerHTML = ic(on ? iconOn : iconOff); btn.classList.toggle("off", !on && redWhenOff); }
   function initial(n) { return (String(n || "?").trim()[0] || "?"); }
+  function amHost() { return !!info && info.role === "host"; }
+  function visible(p) { return amHost() || p === room.localParticipant || isHost(p); } // learners never see other learners
+  function hostIds() { return everyone().filter(isHost).map(function (p) { return p.identity; }); }
   function isHost(p) { try { return JSON.parse(p.metadata || "{}").role === "host"; } catch (_) { return false; } }
 
   // ---------------- lobby ----------------
@@ -56,6 +59,7 @@
   }
   function pubOf(p, src) { try { return p.getTrackPublication(src); } catch (_) { return null; } }
   function refresh(p) {
+    if (!visible(p)) return;
     var me = p === room.localParticipant, T = LK.Track.Source;
     var t = tileFor(p.identity, p.name || "Member", { me: me, host: isHost(p) });
     var cam = pubOf(p, T.Camera), has = cam && cam.track && !cam.isMuted;
@@ -68,14 +72,22 @@
     else dropTile(key);
     peoplePane();
   }
+  function subscribeHost(p) { if (p !== room.localParticipant && isHost(p)) { try { p.trackPublications.forEach(function (pub) { pub.setSubscribed(true); }); } catch (_) {} } }
   function everyone() { return [room.localParticipant].concat(Array.from(room.remoteParticipants.values())); }
   function peoplePane() {
-    var all = everyone(); $("pplBd").textContent = all.length;
+    var all = everyone().filter(visible); $("pplBd").textContent = all.length; $("pplBd").style.display = amHost() ? "flex" : "none";
     $("people").innerHTML = all.map(function (p) { return "<div class='pr'><i>" + esc(initial(p.name)) + "</i><span>" + esc(p.name || "Member") + (p === room.localParticipant ? " (You)" : "") + "</span><em>" + (isHost(p) ? "Teacher" : hands[p.identity] ? "✋" : "") + "</em></div>"; }).join("");
   }
 
   // ---------------- chat / data ----------------
-  function send(obj) { try { room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true }); } catch (_) {} }
+  // learners' chat and raised hands go to the teacher only; the teacher's messages go to everyone
+  function send(obj) {
+    try {
+      var o = { reliable: true };
+      if (!amHost()) { var h = hostIds(); if (!h.length) { toast("The teacher is not in the room yet."); return false; } o.destinationIdentities = h; }
+      room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), o); return true;
+    } catch (_) { return false; }
+  }
   function addMsg(name, text, mine) {
     var d = document.createElement("div"); d.className = "m"; var b = document.createElement("b"); b.textContent = mine ? "You" : name;
     var s = document.createElement("small"); s.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -84,6 +96,7 @@
   }
   function onData(payload, p) {
     var m; try { m = JSON.parse(new TextDecoder().decode(payload)); } catch (_) { return; } if (!m || typeof m.t !== "string") return;
+    if (!amHost() && !(p && isHost(p))) return;
     var name = p ? (p.name || "Member") : "Someone";
     if (m.t === "chat" && typeof m.m === "string") addMsg(name, m.m.slice(0, 500), false);
     else if (m.t === "hand" && p) { hands[p.identity] = !!m.on; refresh(p); if (m.on) toast(name + " raised a hand"); }
@@ -112,7 +125,7 @@
     r.classList.toggle("side", on); if (!on) return;
     $("tabC").classList.toggle("on", sidePane === "chat"); $("tabP").classList.toggle("on", sidePane === "people");
     $("msgs").style.display = sidePane === "chat" ? "flex" : "none"; $("chatForm").style.display = sidePane === "chat" ? "flex" : "none"; $("people").style.display = sidePane === "people" ? "block" : "none";
-    $("sTitle").textContent = sidePane === "chat" ? "In-call messages" : "People";
+    $("sTitle").textContent = sidePane === "chat" ? (amHost() ? "In-call messages" : "Message the teacher") : "People";
     if (sidePane === "chat") { unread = 0; $("chatBd").style.display = "none"; setTimeout(function () { $("chatIn").focus(); }, 50); } else peoplePane();
     setTimeout(layout, 220);
   }
@@ -129,7 +142,7 @@
       LK = window.LivekitClient;
       room = new LK.Room({ adaptiveStream: true, dynacast: true, videoCaptureDefaults: { resolution: LK.VideoPresets.h360 } });
       var E = LK.RoomEvent;
-      room.on(E.ParticipantConnected, function (p) { refresh(p); toast((p.name || "Someone") + " joined"); });
+      room.on(E.ParticipantConnected, function (p) { subscribeHost(p); refresh(p); if (amHost()) toast((p.name || "Someone") + " joined"); });
       room.on(E.ParticipantDisconnected, function (p) { dropTile(p.identity); dropTile(p.identity + ":s"); delete hands[p.identity]; peoplePane(); });
       room.on(E.TrackSubscribed, function (track, pub, p) { if (track.kind === "audio") { var a = track.attach(); a.style.display = "none"; $("aud").parentNode.appendChild(a); } refresh(p); });
       room.on(E.TrackUnsubscribed, function (track, pub, p) { track.detach().forEach(function (e) { if (e.tagName === "AUDIO") e.remove(); }); refresh(p); });
@@ -138,16 +151,18 @@
       room.on(E.LocalTrackUnpublished, function () { paintBar(); refresh(room.localParticipant); });
       room.on(E.ActiveSpeakersChanged, function (sp) { var ids = sp.map(function (s) { return s.identity; }); Object.keys(tiles).forEach(function (k) { tiles[k].el.classList.toggle("sp", ids.indexOf(k) >= 0); }); });
       room.on(E.DataReceived, onData);
+      room.on(E.TrackPublished, function (pub, p) { if (isHost(p)) pub.setSubscribed(true); });
       room.on(E.Reconnecting, function () { toast("Connection lost — trying to reconnect…"); });
       room.on(E.Reconnected, function () { toast("Back online"); });
       room.on(E.Disconnected, function () { if (window.GX_IN_CALL) { window.GX_IN_CALL = false; toast("You left the class"); setTimeout(function () { location.replace("online-classes.html"); }, 1200); } });
-      await room.connect(info.url, info.token);
+      await room.connect(info.url, info.token, { autoSubscribe: info.role === "host" });
       window.GX_IN_CALL = true;
       $("pre").style.display = "none"; $("room").style.display = "block";
       $("rTitle").textContent = info.title; $("bMute").hidden = info.role !== "host";
       if (info.role === "host") $("bShare").classList.remove("hide-m");
       if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) $("bShare").style.display = "none";
-      refresh(room.localParticipant); room.remoteParticipants.forEach(refresh);
+      refresh(room.localParticipant); room.remoteParticipants.forEach(function (p) { subscribeHost(p); refresh(p); });
+      if (!amHost()) { $("sTitle").textContent = "Message the teacher"; $("chatIn").placeholder = "Message the teacher"; $("bMute").hidden = true; }
       try { await room.localParticipant.setMicrophoneEnabled(micOn); } catch (_) {}
       try { await room.localParticipant.setCameraEnabled(camOn); } catch (_) {}
       paintBar(); refresh(room.localParticipant); peoplePane();
@@ -179,7 +194,7 @@
     $("pMic").onclick = function () { micOn = !micOn; paintPre(); }; $("pCam").onclick = function () { camOn = !camOn; paintPre(); };
     $("joinBtn").onclick = join;
     $("bMic").onclick = function () { toggle("mic"); }; $("bCam").onclick = function () { toggle("cam"); }; $("bShare").onclick = function () { toggle("share"); };
-    $("bHand").onclick = function () { handUp = !handUp; hands[room.localParticipant.identity] = handUp; send({ t: "hand", on: handUp }); paintBar(); refresh(room.localParticipant); };
+    $("bHand").onclick = function () { handUp = !handUp; hands[room.localParticipant.identity] = handUp; if (!amHost() && !send({ t: "hand", on: handUp })) { handUp = false; hands[room.localParticipant.identity] = false; } else if (amHost()) send({ t: "hand", on: handUp }); paintBar(); refresh(room.localParticipant); };
     $("bChat").onclick = function () { var open = $("room").classList.contains("side") && sidePane === "chat"; side(!open, "chat"); };
     $("bPpl").onclick = function () { var open = $("room").classList.contains("side") && sidePane === "people"; side(!open, "people"); };
     $("tabC").onclick = function () { side(true, "chat"); }; $("tabP").onclick = function () { side(true, "people"); }; $("sClose").onclick = function () { side(false); };
@@ -190,7 +205,7 @@
       }
       leave();
     };
-    $("chatForm").onsubmit = function (e) { e.preventDefault(); var v = $("chatIn").value.trim(); if (!v || Date.now() - lastChat < 700) return; lastChat = Date.now(); send({ t: "chat", m: v.slice(0, 500) }); addMsg("", v, true); $("chatIn").value = ""; };
+    $("chatForm").onsubmit = function (e) { e.preventDefault(); var v = $("chatIn").value.trim(); if (!v || Date.now() - lastChat < 700) return; lastChat = Date.now(); if (send({ t: "chat", m: v.slice(0, 500) })) addMsg("", v, true); $("chatIn").value = ""; };
     window.addEventListener("resize", layout);
     window.addEventListener("beforeunload", function (e) { if (window.GX_IN_CALL) { e.preventDefault(); e.returnValue = ""; } });
   });
