@@ -11,7 +11,7 @@
     location.replace("login.html" + (reason ? "?reason=" + reason : ""));
   }
   async function signOutAndGo(reason) { try { if (sb) await sb.auth.signOut(); } catch (_) {} ls.del(); goLogin(reason); }
-  function expired() { var t = ls.get(); return t && Date.now() - t > IDLE; }
+  function expired() { if (window.GX_IN_CALL) { ls.set(Date.now()); return false; } var t = ls.get(); return t && Date.now() - t > IDLE; }
 
   async function verify() {
     if (!sb || gone) return;
@@ -36,6 +36,7 @@
 
   function tick() {
     if (gone) return;
+    if (window.GX_IN_CALL) { ls.set(Date.now()); hideWarn(); return; } // a live class counts as activity
     var t = ls.get(), idle = t ? Date.now() - t : 0;
     if (idle > IDLE) return signOutAndGo("idle");
     if (idle > IDLE - WARN) showWarn();

@@ -17,7 +17,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(self)"
+          "value": "camera=(self), microphone=(self), display-capture=(self), geolocation=(self)"
         },
         {
           "key": "Strict-Transport-Security",

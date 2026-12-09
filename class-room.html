@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex,nofollow">
+<script src="apply-theme.js?v=10"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Live class — GeoNEXA AI</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{--bg:#202124;--tile:#3c4043;--bar:#202124;--tx:#e8eaed;--mu:#9aa0a6;--ac:#8ab4f8;--red:#ea4335;--ok:#34a853;--pn:#2d2e31}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:var(--bg);color:var(--tx);overflow:hidden}
+body{font-family:"Google Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* lobby */
+#pre{height:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;padding:4vw max(4vw,20px);max-width:1200px;margin:auto}
+#pv{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+#pv video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#pv .off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:16px;background:#1a1b1e}
+#pv .tg{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:14px}
+.rb{width:52px;height:52px;border-radius:50%;background:rgba(60,64,67,.92);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.35);transition:.15s}
+.rb:hover{background:#4a4e51}.rb.off{background:var(--red);border-color:var(--red)}
+#pre h1{font-size:30px;font-weight:400;line-height:1.25;margin-bottom:8px}#pre .sub{color:var(--mu);font-size:14px;line-height:1.5;margin-bottom:22px}
+.who{background:var(--pn);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:18px;color:var(--mu)}.who b{color:var(--tx)}
+#joinBtn{background:var(--ac);color:#062e6f;font-weight:600;font-size:15px;padding:13px 30px;border-radius:999px}#joinBtn:disabled{opacity:.45;cursor:not-allowed}
+#preMsg{margin-top:14px;font-size:13.5px;color:var(--mu);line-height:1.5}#preMsg.err{color:#f28b82}
+/* room */
+#room{display:none;height:100%;position:relative}
+#top{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;z-index:5;pointer-events:none;font-size:14px}
+#top .t{font-weight:500;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top .c{color:var(--mu);white-space:nowrap}#top .sp{flex:1}
+#left{position:absolute;left:12px;right:12px;top:52px;bottom:84px;display:flex;gap:12px;transition:right .2s}
+#room.side #left{right:calc(min(360px,100vw) + 24px)}
+#grid{flex:1;display:grid;gap:10px;min-width:0;min-height:0;align-content:center;justify-content:center}
+.tile{position:relative;background:var(--tile);border-radius:12px;overflow:hidden;min-width:0;min-height:0;aspect-ratio:16/9;width:100%;justify-self:center}
+.tile video{width:100%;height:100%;object-fit:cover;background:#000}.tile.me video.cam{transform:scaleX(-1)}.tile.scr video{object-fit:contain}
+.tile .av{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.tile .av i{width:clamp(56px,28%,110px);aspect-ratio:1;border-radius:50%;background:#5f6368;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:clamp(24px,3.4vw,44px);font-weight:500;text-transform:uppercase}
+.tile .nm{position:absolute;left:10px;bottom:8px;font-size:13px;text-shadow:0 1px 3px #000;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .st{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.tile .st span{width:28px;height:28px;border-radius:50%;background:rgba(32,33,36,.8);display:none;align-items:center;justify-content:center;font-size:15px}
+.tile .st .mic.off{display:flex;background:var(--red)}.tile .st .hand.on{display:flex;background:#fbbc04;color:#000}
+.tile.sp{box-shadow:0 0 0 3px var(--ac)}
+.tile .tag{position:absolute;left:10px;top:8px;background:rgba(32,33,36,.8);padding:2px 8px;border-radius:6px;font-size:11px;display:none}.tile.host .tag{display:block}
+#grid.present{grid-template-columns:minmax(0,1fr) 190px;grid-auto-rows:min-content;align-content:start;justify-content:stretch}
+#grid.present .tile.big{grid-column:1;grid-row:1/span 8;aspect-ratio:auto;height:100%}
+#grid.present .tile:not(.big){grid-column:2;aspect-ratio:16/10}
+/* panel */
+#side{position:absolute;right:12px;top:60px;bottom:92px;width:min(360px,calc(100vw - 24px));background:#fff;color:#202124;border-radius:16px;display:none;flex-direction:column;overflow:hidden;z-index:8;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+#room.side #side{display:flex}
+#side .hd{display:flex;align-items:center;padding:14px 18px;font-size:17px;border-bottom:1px solid #e8eaed}#side .hd b{font-weight:500;flex:1}#side .hd button{background:none;color:#5f6368;font-size:22px;line-height:1}
+.tabs{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid #e8eaed}.tabs button{background:#f1f3f4;color:#3c4043;padding:6px 14px;border-radius:99px;font-size:13px}.tabs button.on{background:#d3e3fd;color:#041e49}
+#msgs{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}.m b{font-size:13px;margin-right:8px;font-weight:600}.m small{color:#5f6368;font-size:11px}.m p{font-size:14px;margin-top:2px;word-break:break-word;white-space:pre-wrap}
+#chatForm{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e8eaed}#chatIn{flex:1;background:#f1f3f4;border-radius:99px;border:0;padding:11px 16px;font:inherit;font-size:14px;color:#202124;min-width:0}
+#chatForm button{background:none;color:#1a73e8;padding:0 8px}
+#people{flex:1;overflow:auto;padding:8px 6px;display:none}.pr{display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:14px;border-radius:8px}.pr i{width:34px;height:34px;border-radius:50%;background:#5f6368;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;text-transform:uppercase}.pr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr em{font-style:normal;font-size:12px;color:#5f6368}
+/* bar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px calc(env(safe-area-inset-bottom));z-index:6}
+.cb{width:54px;height:54px;border-radius:50%;background:#3c4043;display:flex;align-items:center;justify-content:center;position:relative;transition:.15s}
+.cb:hover{background:#4a4e51}.cb.off{background:var(--red)}.cb.on{background:#d3e3fd;color:#041e49}.cb.leave{background:var(--red);width:68px;border-radius:99px}
+.cb .bd{position:absolute;right:-2px;top:-2px;background:var(--red);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.cb[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3c4043;padding:10px 18px;border-radius:8px;font-size:14px;display:none;z-index:20;max-width:90vw}
+@media(max-width:760px){
+ #pre{grid-template-columns:1fr;gap:18px;padding:16px;overflow:auto;align-content:start}#pre h1{font-size:23px}
+ #room.side #left{right:12px}#side{top:52px;bottom:84px;right:8px;left:8px;width:auto}
+ #grid.present{grid-template-columns:1fr}#grid.present .tile.big{grid-row:auto}#grid.present .tile:not(.big){grid-column:1;display:none}
+ .cb{width:46px;height:46px}.cb.leave{width:58px}#bar{gap:6px}.hide-m,#rClock{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-micoff" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2M15 9V6a3 3 0 0 0-6 0M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+<symbol id="i-camoff" viewBox="0 0 24 24"><path d="M3 3l18 18M7 6h7a2 2 0 0 1 2 2v4M16 10l5-3v10l-3-1.8M4 8v8a2 2 0 0 0 2 2h8"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 12V8m-2.5 2.5L12 8l2.5 2.5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5m0-6a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 14"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-ppl" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 20a5 5 0 0 0-2.5-4.3"/></symbol>
+<symbol id="i-end" viewBox="0 0 24 24"><path d="M3 14c5-5 13-5 18 0l-2.5 2.5-3-1.5v-2.5c-2-.7-4-.7-6 0V15l-3 1.5z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol>
+</defs></svg>
+
+<div id="pre">
+  <div id="pv"><video id="pvVid" autoplay muted playsinline></video><div class="off" id="pvOff">Camera is off</div>
+    <div class="tg"><button class="rb" id="pMic" type="button" aria-label="Microphone"><svg class="ico"><use href="#i-mic"/></svg></button><button class="rb" id="pCam" type="button" aria-label="Camera"><svg class="ico"><use href="#i-cam"/></svg></button></div></div>
+  <div><h1 id="pTitle">Live class</h1><div class="sub" id="pSub">Checking your seat…</div>
+    <div class="who">Joining as <b id="pName">…</b></div>
+    <button id="joinBtn" type="button" disabled>Join now</button>
+    <div id="preMsg"></div>
+    <p style="margin-top:22px;font-size:12.5px"><a href="online-classes.html" style="color:var(--ac)">← Back to classes</a></p></div>
+</div>
+
+<div id="room">
+  <div id="top"><span class="t" id="rTitle"></span><span class="c" id="rClock"></span><span class="sp"></span><span class="c" id="rLeft"></span></div>
+  <div id="left"><div id="grid"></div></div>
+  <aside id="side" aria-label="Class panel"><div class="hd"><b id="sTitle">In-call messages</b><button id="sClose" type="button" aria-label="Close">×</button></div>
+    <div class="tabs"><button id="tabC" class="on" type="button">Chat</button><button id="tabP" type="button">People</button></div>
+    <div id="msgs"></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="500" placeholder="Send a message to everyone"><button type="submit" aria-label="Send"><svg class="ico"><path d="M3 20l18-8L3 4v6l11 2-11 2z" fill="currentColor" stroke="none"/></svg></button></form>
+    <div id="people"></div></aside>
+  <div id="bar">
+    <button class="cb" id="bMic" type="button" aria-label="Microphone"><svg class="ico"><use href="#i-mic"/></svg></button>
+    <button class="cb" id="bCam" type="button" aria-label="Camera"><svg class="ico"><use href="#i-cam"/></svg></button>
+    <button class="cb hide-m" id="bShare" type="button" aria-label="Present"><svg class="ico"><use href="#i-share"/></svg></button>
+    <button class="cb" id="bHand" type="button" aria-label="Raise hand"><svg class="ico"><use href="#i-hand"/></svg></button>
+    <button class="cb" id="bChat" type="button" aria-label="Chat"><svg class="ico"><use href="#i-chat"/></svg><span class="bd" id="chatBd"></span></button>
+    <button class="cb" id="bPpl" type="button" aria-label="People"><svg class="ico"><use href="#i-ppl"/></svg><span class="bd" id="pplBd" style="background:#5f6368;display:flex">1</span></button>
+    <button class="cb" id="bMute" type="button" hidden aria-label="Mute everyone" title="Mute everyone"><svg class="ico"><use href="#i-micoff"/></svg></button>
+    <button class="cb leave" id="bLeave" type="button" aria-label="Leave"><svg class="ico"><use href="#i-end"/></svg></button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<audio id="aud" hidden></audio>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.js"></script>
+<script defer src="config.js"></script>
+<script defer src="session-guard.js?v=2"></script>
+<script defer src="input-guard.js?v=1"></script>
+<script defer src="class-room.js?v=1"></script>
+</body></html>
