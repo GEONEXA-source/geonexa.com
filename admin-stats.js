@@ -47,6 +47,7 @@
   }
   function paintLimits(stats) {
     try {
+      if (document.activeElement && $("limits").contains(document.activeElement)) return;
       var d = new Date(), pac = new Date(d.toLocaleString("en-US", { timeZone: "America/Los_Angeles" })), mid = new Date(pac); mid.setHours(24, 0, 0, 0);
       var hrs = Math.max(0, Math.round((mid - pac) / 36e5 * 10) / 10);
       var em = stats.emails_today, fl = stats.emails_failed_today; var aiCap = stats.limit_ai && !stats.limit_ai.err ? stats.limit_ai.v : AI_CAP, mailCap = stats.limit_email && !stats.limit_email.err ? stats.limit_email.v : MAIL_CAP;
@@ -56,7 +57,34 @@
       $("limits").querySelectorAll("[data-save]").forEach(function (b) { b.onclick = function () { var v = parseInt($("limits").querySelector("[data-lim='" + b.dataset.save + "']").value, 10); if (!(v >= 1)) { alert("Enter a number from 1 up."); return; } setLimit(b.dataset.save, v); }; });
     } catch (e) { $("limits").innerHTML = "<div class='st bad'><b>Couldn't draw the limits</b></div>"; }
   }
+  var PREV = {};
+  var SEL = ".bt i, .lm .m i, .sbars i";
+  function snap() {
+    var m = {};
+    document.querySelectorAll(".sx").forEach(function (card) {
+      var id = card.dataset.id; card.querySelectorAll(SEL).forEach(function (el, i) {
+        var h = !!el.closest(".sbars"); m[id + ":" + i] = { p: h ? "height" : "width", v: el.style[h ? "height" : "width"], t: (el.parentNode.parentNode.querySelector("b") || {}).textContent };
+      });
+    });
+    return m;
+  }
+  function animate(prev) {
+    document.querySelectorAll(".sx").forEach(function (card) {
+      var id = card.dataset.id; card.querySelectorAll(SEL).forEach(function (el, i) {
+        var h = !!el.closest(".sbars"), p = h ? "height" : "width", fin = el.style[p], old = prev[id + ":" + i];
+        el.classList.add("live");
+        el.style.transition = "none"; el.style[p] = old ? old.v : "0%";
+        void el.offsetWidth;
+        el.style.transition = ""; el.style[p] = fin;
+        var b = !h && el.parentNode.parentNode.querySelector("b");
+        if (b && old && old.t !== b.textContent) { b.classList.remove("tk"); void b.offsetWidth; b.classList.add("tk"); }
+      });
+    });
+  }
   function paint(stats) {
+    var before = snap(); paintInner(stats); animate(before);
+  }
+  function paintInner(stats) {
     paintLimits(stats);
     Object.keys(TILES).forEach(function (g) {
       try { $(g).innerHTML = barRows(g, stats); }
@@ -168,7 +196,7 @@
         d.map(function (x) { return "<div class='sev " + (x.status === "new" ? "warn" : "") + "'><span class='sk'>" + esc(x.status) + "</span><span><b>" + esc(x.service) + "</b> — " + esc(x.who) + "<br>" + esc(x.message) + "<br><small>" + esc(x.contact) + "</small></span><small>" + esc(new Date(x.created_at).toLocaleString()) + "</small></div>"; }).join("");
     } catch (e) { $("reqs").innerHTML = "<div style='background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:8px'>Does not exist — " + esc(e.message || e) + (/function|exist/i.test(e.message || "") ? " (run supabase/service-requests.sql)" : "") + "</div>"; }
   }
-  var busy = false;
+  var busy = false; var lastTickRef = null; function lastTickSet() { if (window.__setTick) window.__setTick(); }
   async function run() {
     if (busy) return; busy = true; $("refresh").disabled = true;
     try {
@@ -178,7 +206,7 @@
       if (res[1].status === "fulfilled") paintHealth(res[1].value);
       else { $("banner").className = "banner bad"; $("banner").textContent = "The health check itself failed: " + (res[1].reason && res[1].reason.message); }
  if (res[2].status === "fulfilled" && res[2].value > 0 && $("banner").className.indexOf("bad") < 0) { $("banner").className = "banner warn"; $("banner").textContent = res[2].value + " error" + (res[2].value > 1 ? "s" : "") + " in the last 24 hours — see Problems below."; }
-      $("stamp").textContent = "Updated " + new Date().toLocaleTimeString();
+      lastTickSet();
     } catch (e) { $("banner").className = "banner bad"; $("banner").textContent = "Something failed: " + (e.message || e); }
     busy = false; $("refresh").disabled = false;
   }
@@ -194,6 +222,12 @@
     $("refresh").onclick = run;
     $("clearEv").onclick = async function () { if (confirm("Clear the problem list?")) { await sb.rpc("admin_clear_events"); run(); } };
     if (window.GX_STATS_AUTO) setInterval(run, window.GX_STATS_AUTO);
+    var fb = false; setInterval(async function () {
+      if (fb || document.hidden) return; fb = true;
+      try { var r = await loadStats(); paint(r.data); lastTick = Date.now(); } catch (_) {}
+      fb = false;
+    }, window.GX_STATS_FAST || 4000);
+    var lastTick = Date.now(); window.__setTick = function () { lastTick = Date.now(); }; setInterval(function () { var n = $("stamp"); if (n) n.textContent = "● LIVE · numbers refresh every " + Math.round((window.GX_STATS_FAST || 4000) / 1000) + "s · updated " + Math.max(0, Math.round((Date.now() - lastTick) / 1000)) + "s ago"; }, 1000);
     var tm = null; $("auto").onchange = function () { clearInterval(tm); if (this.checked) tm = setInterval(run, 60000); };
     run();
   });

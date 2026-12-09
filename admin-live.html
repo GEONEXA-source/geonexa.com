@@ -53,6 +53,15 @@ canvas{display:block;width:100%}
 @media(max-width:800px){.w{grid-column:span 12!important}#bpm .n{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.wall header .hide-wall{display:none}
+
+/* moving bars */
+.sx .bt i,.sx .lm .m i,.sx .sbars i{transition:width .9s cubic-bezier(.34,1.56,.64,1),height .9s cubic-bezier(.34,1.56,.64,1),background .4s;position:relative;overflow:hidden}
+.sx .bt i.live::after,.sx .lm .m i.live::after,.sx .sbars i.live::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sweep 2.6s linear infinite}
+.sx .sbars i.live::after{background:linear-gradient(0deg,transparent,rgba(255,255,255,.35),transparent);transform:translateY(100%);animation:sweepy 2.6s linear infinite}
+.sx .bt i.live,.sx .lm .m i.live{box-shadow:0 0 10px -2px currentColor;animation:breathe 2.2s ease-in-out infinite}
+@keyframes sweep{to{transform:translateX(100%)}}@keyframes sweepy{to{transform:translateY(-100%)}}
+@keyframes breathe{50%{filter:brightness(1.25)}}
+.sx b.tk{animation:tk .7s}@keyframes tk{30%{transform:scale(1.25);color:#19f58b}}
 /* statistics widgets (moved here from the Statistics page) */
 .sx .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sx .st{background:#0b121a;border:1px solid #1d2a38;border-radius:12px;padding:12px}
@@ -117,6 +126,7 @@ body.wall header .hide-wall{display:none}
   <h1>🫀 Live monitor</h1>
   <span class="pill" id="conn"><i class="dot" id="cdot"></i><span id="ctxt">Connecting…</span></span>
   <span class="pill" id="lvl">Checking…</span>
+  <span class="pill hide-wall" id="stamp" style="color:var(--mu)">stats …</span>
   <span class="sp"></span>
   <button class="btn" id="snd" type="button" title="Beep on every event">🔇 Sound off</button>
   <button class="btn" id="fs" type="button">⛶ Full screen</button>
@@ -157,12 +167,12 @@ body.wall header .hide-wall{display:none}
     <div class="wb"><div id="gLand"></div></div></section>
   <section class="w sx" data-id="s_plat" data-w="6"><div class="wh"><span class="g">⋮⋮</span><b>Platform</b><button class="sz" title="Change size">⇔</button></div>
     <div class="wb"><div id="gPlat"></div><p class="sub" id="foot" style="margin-top:10px"></p></div></section>
-<div id="main" style="display:none"></div><div id="blocked" style="display:none"></div><span id="stamp" style="display:none"></span><button id="refresh" type="button" style="display:none"></button><input type="checkbox" id="auto" style="display:none">
+<div id="main" style="display:none"></div><div id="blocked" style="display:none"></div><button id="refresh" type="button" style="display:none"></button><input type="checkbox" id="auto" style="display:none">
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="config.js"></script>
 <script>window.GX_STATS_AUTO=30000</script>
-<script src="admin-stats.js?v=10"></script>
+<script src="admin-stats.js?v=11"></script>
 <script src="admin-live.js?v=2"></script>
 </body></html>
