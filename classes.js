@@ -75,7 +75,7 @@
     if (r.error && !d.tx_ref) {
       var t = "";
       try { var b = await r.error.context.json(); t = b.error; } catch (_) {}
-      msg($("pMsg"), t || "Payments are not available right now. Try again later.", "err"); $("pGo").disabled = false; return;
+      msg($("pMsg"), t || "Class payments are not switched on yet. Nothing was charged. Please try again later.", "err"); $("pGo").disabled = false; return;
     }
     msg($("pMsg"), "Approve the payment on your phone (dial the prompt that just appeared)…"); verifyLoop(d.tx_ref, 0);
   }

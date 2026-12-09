@@ -26,8 +26,12 @@
   async function getAccess() {
     var r = await sb.functions.invoke("class-token", { body: { class_id: classId } });
     if (r.error || !r.data || !r.data.token) {
-      var m = "You can't join this class right now.";
-      try { var b = await r.error.context.json(); m = b.error || m; if (b.opens_at) m += " Opens " + new Date(b.opens_at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + "."; } catch (_) {}
+      var m = "You can't join this class right now.", e = r.error || {}, st = e.context && e.context.status;
+      try { var b = await e.context.json(); m = b.error || m; if (b.opens_at) m += " Opens " + new Date(b.opens_at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + "."; }
+      catch (_) {
+        if (st === 404 || e.name === "FunctionsFetchError" || e.name === "FunctionsRelayError")
+          m = "The live class service is not switched on yet. The GeoNEXA team must deploy the class-token function and add the LiveKit keys. Nothing is wrong with your seat or payment.";
+      }
       return { error: m };
     }
     return r.data;
