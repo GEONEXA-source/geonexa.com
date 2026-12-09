@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex,nofollow">
+<script src="admin-gate.js?v=1"></script>
+<script src="apply-theme.js?v=10"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Monitor — GeoNEXA AI</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{--bg:#04070a;--pn:#0a1117;--ln:#14202b;--tx:#d7e3ec;--mu:#6f8394;--ok:#19f58b;--cy:#35d0ff;--wa:#ffb020;--rd:#ff4d5e}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px clamp(10px,2vw,28px) 60px;min-height:100vh}
+.num,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:18px;margin:0;letter-spacing:.2px}.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);font-size:12px;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu)}.dot.live{background:var(--ok);animation:pulse 1.2s infinite}.dot.poll{background:var(--wa)}.dot.off{background:var(--rd)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,245,139,.6)}100%{box-shadow:0 0 0 9px rgba(25,245,139,0)}}
+.btn{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:9px;padding:6px 11px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}.btn.on{border-color:var(--ok);color:var(--ok)}
+a.btn{text-decoration:none}
+#lvl{transition:all .3s}#lvl.normal{color:var(--ok)}#lvl.elevated{color:var(--wa);border-color:var(--wa)}#lvl.critical{color:#fff;background:var(--rd);border-color:var(--rd);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.w{background:var(--pn);border:1px solid var(--ln);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;grid-column:span var(--c,6)}
+.w[data-w="4"]{--c:4}.w[data-w="6"]{--c:6}.w[data-w="8"]{--c:8}.w[data-w="12"]{--c:12}
+.wh{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--ln);cursor:grab;user-select:none;touch-action:none;font-size:12px;font-weight:700;color:var(--mu);letter-spacing:.3px}
+.wh:active{cursor:grabbing}.wh b{color:var(--tx);font-weight:700}.wh .g{opacity:.6;letter-spacing:-2px}.wh button{margin-left:auto;background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;padding:0 4px}
+.wb{padding:12px;flex:1;min-height:0}.sortable-ghost{opacity:.25}.sortable-chosen{box-shadow:0 0 0 1px var(--cy)}
+canvas{display:block;width:100%}
+/* heartbeat */
+#ecgWrap{position:relative}#ecg{height:210px;background:
+ linear-gradient(var(--ln) 1px,transparent 1px) 0 0/100% 35px,linear-gradient(90deg,var(--ln) 1px,transparent 1px) 0 0/35px 100%;border-radius:8px}
+#bpm{position:absolute;right:12px;top:8px;text-align:right;pointer-events:none}#bpm .n{font-size:44px;font-weight:800;line-height:1;color:var(--ok);transition:color .3s}#bpm small{display:block;color:var(--mu);font-size:11px}
+#ecgMsg{position:absolute;left:12px;top:8px;font-size:12px;font-weight:700;color:var(--mu);pointer-events:none}
+/* vitals */
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.v{background:#070d12;border:1px solid var(--ln);border-radius:12px;padding:11px}.v span{display:block;font-size:11px;color:var(--mu)}
+.v b{display:block;font-size:30px;margin-top:2px;font-weight:800}.v.bump b{animation:bump .5s}@keyframes bump{30%{transform:scale(1.18);color:var(--ok)}}
+.v.warn b{color:var(--wa)}.v.bad b{color:var(--rd)}
+/* feed */
+#feed{max-height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.ev{display:grid;grid-template-columns:62px 20px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#070d12;border-left:3px solid var(--c,#555)}
+.ev.new{animation:slide .45s ease-out}@keyframes slide{from{transform:translateX(-14px);opacity:0;background:#0f2a22}}
+.ev .t{color:var(--mu);font-size:11px}.ev .k{color:var(--c)}.ev .r{color:var(--mu);font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* threats */
+#thr .lv{display:flex;align-items:center;gap:12px;margin-bottom:10px}#thr .big{width:46px;height:46px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(25,245,139,.5);animation:pulse 2s infinite}
+#thr .big.elevated{background:var(--wa);animation:none}#thr .big.critical{background:var(--rd);animation:alarm .7s infinite}@keyframes alarm{0%{box-shadow:0 0 0 0 rgba(255,77,94,.8)}100%{box-shadow:0 0 0 18px rgba(255,77,94,0)}}
+.th{border:1px solid var(--ln);border-left:4px solid var(--wa);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#070d12;font-size:12.5px}.th.high{border-left-color:var(--rd)}.th b{display:block;margin-bottom:2px}.th small{color:var(--mu);display:block;margin-top:4px}
+.mut{color:var(--mu);font-size:12px;line-height:1.55}
+/* charts */
+#min{height:150px}#dbc{height:130px}.dbn{display:flex;gap:18px;align-items:baseline;margin-bottom:6px}.dbn b{font-size:30px}
+.bars{display:flex;flex-direction:column;gap:7px}.br{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:12px}.br i{display:block;height:12px;border-radius:0 6px 6px 0;background:var(--c);transition:width .5s}.br b{text-align:right}
+@media(max-width:800px){.w{grid-column:span 12!important}#bpm .n{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.wall header .hide-wall{display:none}
+</style>
+</head><body>
+<header>
+  <h1>🫀 Live monitor</h1>
+  <span class="pill" id="conn"><i class="dot" id="cdot"></i><span id="ctxt">Connecting…</span></span>
+  <span class="pill" id="lvl">Checking…</span>
+  <span class="sp"></span>
+  <button class="btn" id="snd" type="button" title="Beep on every event">🔇 Sound off</button>
+  <button class="btn" id="fs" type="button">⛶ Full screen</button>
+  <button class="btn hide-wall" id="rst" type="button">Reset layout</button>
+  <a class="btn hide-wall" href="admin-stats.html">Statistics</a>
+  <a class="btn hide-wall" href="admin-panel.html">← Admin</a>
+</header>
+<div id="msg" class="mut" style="margin:-4px 0 12px"></div>
+<div id="grid">
+  <section class="w" data-id="ecg" data-w="12"><div class="wh"><span class="g">⋮⋮</span><b>Heartbeat</b><span>every action on the site, as it happens</span><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb"><div id="ecgWrap"><canvas id="ecg"></canvas><div id="ecgMsg"></div><div id="bpm"><div class="n num" id="bpmN">0</div><small>events / minute</small></div></div></div></section>
+  <section class="w" data-id="vit" data-w="8"><div class="wh"><span class="g">⋮⋮</span><b>Vital signs</b><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb"><div class="vit" id="vit"></div></div></section>
+  <section class="w" data-id="thr" data-w="4"><div class="wh"><span class="g">⋮⋮</span><b>Attack watch</b><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb" id="thr"></div></section>
+  <section class="w" data-id="feed" data-w="6"><div class="wh"><span class="g">⋮⋮</span><b>Live feed</b><span id="fcount"></span><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb"><div id="feed"></div></div></section>
+  <section class="w" data-id="db" data-w="6"><div class="wh"><span class="g">⋮⋮</span><b>Database pulse</b><span>how fast Supabase answers</span><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb"><div class="dbn"><b class="num" id="dbms">–</b><span class="mut" id="dbtxt">waiting…</span></div><canvas id="dbc"></canvas></div></section>
+  <section class="w" data-id="min" data-w="6"><div class="wh"><span class="g">⋮⋮</span><b>Last 30 minutes</b><span>actions per minute</span><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb"><canvas id="min"></canvas></div></section>
+  <section class="w" data-id="mix" data-w="6"><div class="wh"><span class="g">⋮⋮</span><b>What people are doing</b><span>last hour</span><button class="sz" title="Change size">⇔</button></div>
+    <div class="wb"><div class="bars" id="mix"></div></div></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="config.js"></script>
+<script src="admin-live.js?v=1"></script>
+</body></html>

@@ -11,7 +11,7 @@
   css.textContent =
     ".gx-nav{width:300px;max-height:68vh;overflow-y:auto}.gx-nav h4{margin:0 0 8px;font-size:14px}.gx-nav label{display:block;font-size:11px;opacity:.7;margin:8px 0 3px}" +
     ".gx-nav .row{display:flex;gap:6px;align-items:center}.gx-nav .pt{flex:1;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:12.5px;min-height:34px;word-break:break-word}" +
-    ".gx-nav button{border:0;border-radius:9px;padding:8px 10px;font:700 12px inherit;cursor:pointer;background:rgba(255,255,255,.1);color:inherit}.gx-nav button.go{background:#14b8a6;color:#04201b}.gx-nav button.on{background:#14b8a6;color:#04201b}" +
+    ".gx-nav button{border:0;border-radius:9px;padding:8px 10px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;background:rgba(255,255,255,.1);color:inherit}.gx-nav button.go{background:#14b8a6;color:#04201b}.gx-nav button.on{background:#14b8a6;color:#04201b}" +
     ".gx-nav .modes{display:flex;gap:6px;margin:10px 0}.gx-nav .modes button{flex:1}" +
     ".gx-nav .sum{margin:10px 0;padding:10px;border-radius:10px;background:rgba(20,184,166,.15);font-size:13px}.gx-nav .sum b{font-size:18px;display:block}" +
     ".gx-nav ol{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px}.gx-nav li{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1)}.gx-nav li.cur{background:rgba(20,184,166,.18);border-radius:8px;padding:7px 6px}" +
@@ -89,6 +89,7 @@
     if (!end && typeof currentSelection !== "undefined" && currentSelection) end = { lat: currentSelection.lat, lng: currentSelection.lng, label: currentSelection.label };
     if (!end) { err.textContent = "Choose a destination first: tap a plot or place on the map, or use \"Pick on map\"."; return; }
     if (!start) { try { start = await locate(); } catch (e) { err.textContent = e.message; return; } }
+    if (window.GX_REPORT) GX_REPORT("navigation");
     var g = pop.querySelector("button.go"); g.disabled = true; g.textContent = "Finding the way…";
     try {
       route = await fetchRoute(start, end, mode);

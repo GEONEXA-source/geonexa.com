@@ -89,7 +89,7 @@
   }
 
   async function enter() {
-    btn.classList.add("on"); btn.disabled = true;
+    btn.classList.add("on"); btn.disabled = true; if (window.GX_REPORT) GX_REPORT("map_3d");
     try {
       if (!document.querySelector("link[data-gl3d]")) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = LIB_CSS; l.setAttribute("data-gl3d", ""); document.head.appendChild(l); }
       await loadScript(LIB_JS, function () { return window.maplibregl; });

@@ -94,7 +94,7 @@ async function sendMessage(e){e.preventDefault();const input=document.getElement
    if(!limit.allowed){append("assistant",`You've hit the question limit for now. Try again in ${formatWait(limit.retry_after_seconds)}.`);btn.disabled=false;return;}
    await supabaseClient.rpc("record_ai_attempt",{p_user_id:session.user.id});
  }catch(_){ /* fail open — never block on the limiter itself misbehaving */ }
- append("user",msg);input.value="";
+ append("user",msg);input.value="";if(window.GX_REPORT)GX_REPORT("ai_request");
  let engineResult=null;
  if(window.GX_ENGINE){
    const app=GX_ENGINE.answerApp(msg);

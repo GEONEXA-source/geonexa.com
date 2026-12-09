@@ -38,7 +38,10 @@ async function init() {
 }
 
 function capitalize(s) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  // values come from the database, so always return them HTML-safe
+  if (!s) return s;
+  var t = String(s); t = t.charAt(0).toUpperCase() + t.slice(1);
+  var d = document.createElement("div"); d.textContent = t; return d.innerHTML;
 }
 
 async function loadVerificationStatus() {

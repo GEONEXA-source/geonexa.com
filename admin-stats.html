@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<meta name="robots" content="noindex,nofollow">
 <script src="apply-theme.js?v=10"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Site Statistics — GeoNEXA AI</title>
@@ -37,10 +38,12 @@ h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2
 <script defer src="i18n-dict.js?v=2"></script>
 <script defer src="i18n.js?v=2"></script>
 <script defer src="session-guard.js?v=1"></script>
+<script defer src="input-guard.js?v=1"></script>
+<script defer src="activity.js?v=1"></script>
 </head><body>
 <div class="wrap">
   <div class="top"><div><h1>📊 Site statistics</h1><p class="sub" id="stamp">Admins only — the whole platform at a glance</p></div>
-    <div style="display:flex;gap:8px;align-items:center"><label style="font-size:12.5px;color:#9fb0c2"><input type="checkbox" id="auto"> Auto-refresh</label><button class="btn pri" id="refresh" type="button">Refresh</button><a href="admin-panel.html">← Admin Panel</a></div></div>
+    <div style="display:flex;gap:8px;align-items:center"><label style="font-size:12.5px;color:#9fb0c2"><input type="checkbox" id="auto"> Auto-refresh</label><button class="btn pri" id="refresh" type="button">Refresh</button><a href="admin-live.html">💓 Live Monitor</a><a href="admin-panel.html">← Admin Panel</a></div></div>
   <div id="blocked" class="card empty" style="display:none">Admins only.</div>
   <div id="main" style="display:none">
     <div id="banner" class="banner warn">Checking the platform…</div>
@@ -56,7 +59,7 @@ h2{font-size:14px;margin:0 0 10px}.card{background:#0f1620;border:1px solid #1d2
     </div><p class="sub" id="foot"></p>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="config.js"></script>
 <script src="admin-stats.js?v=9"></script>
 </body></html>

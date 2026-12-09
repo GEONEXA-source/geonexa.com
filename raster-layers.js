@@ -7,13 +7,13 @@
     georaster: [
       "https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js",
       "https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js",
-      "https://cdn.jsdelivr.net/npm/georaster/dist/georaster.browser.bundle.min.js",
+      "https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js",
       "https://cdnjs.cloudflare.com/ajax/libs/georaster/1.5.6/georaster.browser.bundle.min.js"
     ],
     layer: [
       "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
       "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
-      "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
+      "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/webpack/bundle/georaster-layer-for-leaflet.min.js",
       "https://cdn.jsdelivr.net/npm/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js",
       "https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/v3/georaster-layer-for-leaflet.min.js"
     ],
