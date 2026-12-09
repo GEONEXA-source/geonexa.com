@@ -27,7 +27,7 @@
   function initLayout() {
     loadLayout();
     document.querySelectorAll(".sz").forEach(function (b) { b.onclick = function () { var w = b.closest(".w"), i = SIZES.indexOf(w.dataset.w); w.dataset.w = SIZES[(i + 1) % SIZES.length]; saveLayout(); resizeAll(); }; });
-    if (window.Sortable) Sortable.create($("grid"), { handle: ".wh", animation: 180, ghostClass: "sortable-ghost", chosenClass: "sortable-chosen", delay: 80, delayOnTouchOnly: true, onEnd: function () { saveLayout(); resizeAll(); } });
+    if (window.Sortable) Sortable.create($("grid"), { handle: ".wh", filter: "button,a", preventOnFilter: false, animation: 180, ghostClass: "sortable-ghost", chosenClass: "sortable-chosen", delay: 80, delayOnTouchOnly: true, onEnd: function () { saveLayout(); resizeAll(); } });
     else $("msg").textContent = "Drag and drop is unavailable (couldn't load it). Everything else works.";
     $("rst").onclick = function () { try { localStorage.removeItem(LK); } catch (_) {} location.reload(); };
   }

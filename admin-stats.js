@@ -22,9 +22,9 @@
   }
   function fmt(n) { return Number(n).toLocaleString("en"); }
   function tile(label, o) {
-    if (!o) return "<div class='t bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>no answer</small></div>";
-    if (o.err) return "<div class='t bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>" + esc(o.err) + "</small></div>";
-    return "<div class='t'><span>" + esc(label) + "</span><b>" + fmt(o.v) + "</b></div>";
+    if (!o) return "<div class='st bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>no answer</small></div>";
+    if (o.err) return "<div class='st bad'><span>" + esc(label) + "</span><b>Unavailable</b><small>" + esc(o.err) + "</small></div>";
+    return "<div class='st'><span>" + esc(label) + "</span><b>" + fmt(o.v) + "</b></div>";
   }
   var COLORS = { gPeople: "#14b8a6", gAct: "#3b82f6", gLand: "#f59e0b", gPlat: "#a855f7" };
   function barRows(g, stats) {
@@ -32,10 +32,10 @@
     var vals = rows.map(function (r) { return r[1] && !r[1].err ? Number(r[1].v) || 0 : 0; }), mx = Math.max.apply(null, vals.concat([1]));
     var h = "<div class='bc'>" + rows.map(function (r, i) {
       var o = r[1];
-      if (!o || o.err) return "<div class='br bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : " — run admin-stats.sql") + "</em></div><b>–</b></div>";
-      return "<div class='br'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
+      if (!o || o.err) return "<div class='sbr bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : " — run admin-stats.sql") + "</em></div><b>–</b></div>";
+      return "<div class='sbr'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
     }).join("") + "<div class='ax'><span></span><div style='display:flex;justify-content:space-between'><span style='display:inline'>0</span><span style='display:inline'>" + fmt(Math.round(mx / 2)) + "</span><span style='display:inline'>" + fmt(mx) + "</span></div></div></div>";
-    if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='t", "style='margin-top:10px' class='t");
+    if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='st", "style='margin-top:10px' class='st");
     return h;
   }
   var AI_CAP = 1400, MAIL_CAP = 500;
@@ -54,13 +54,13 @@
         meter("AI phrases (answers) today", stats.ai_today, aiCap, "answers", "When this is used up the GeoNEXA Engine answers instead. Raise it after you upgrade Gemini. Resets in about " + hrs + " hours.", "ai_daily") +
         meter("Emails sent today", em, mailCap, "emails", "Raise it after you move to a bigger email service." + (fl && !fl.err && fl.v ? " " + fl.v + " failed today." : "") + " Counted from the weather-email function.", "email_daily");
       $("limits").querySelectorAll("[data-save]").forEach(function (b) { b.onclick = function () { var v = parseInt($("limits").querySelector("[data-lim='" + b.dataset.save + "']").value, 10); if (!(v >= 1)) { alert("Enter a number from 1 up."); return; } setLimit(b.dataset.save, v); }; });
-    } catch (e) { $("limits").innerHTML = "<div class='t bad'><b>Couldn't draw the limits</b></div>"; }
+    } catch (e) { $("limits").innerHTML = "<div class='st bad'><b>Couldn't draw the limits</b></div>"; }
   }
   function paint(stats) {
     paintLimits(stats);
     Object.keys(TILES).forEach(function (g) {
       try { $(g).innerHTML = barRows(g, stats); }
-      catch (e) { $(g).innerHTML = "<div class='t bad'><b>Couldn't draw this chart</b></div>"; }
+      catch (e) { $(g).innerHTML = "<div class='st bad'><b>Couldn't draw this chart</b></div>"; }
     });
     try {
       var s = stats.signups;
@@ -137,7 +137,7 @@
     return Promise.all(list);
   }
   function paintHealth(h) {
-    $("health").innerHTML = h.map(function (x) { return "<div class='h'><div><span class='dot " + x.st + "'></span><b>" + esc(x.name) + "</b><small>" + esc(x.note) + "</small></div><span class='ms'>" + (x.ms ? x.ms + " ms" : "") + "</span></div>"; }).join("");
+    $("health").innerHTML = h.map(function (x) { return "<div class='h'><div><span class='sdot " + x.st + "'></span><b>" + esc(x.name) + "</b><small>" + esc(x.note) + "</small></div><span class='ms'>" + (x.ms ? x.ms + " ms" : "") + "</span></div>"; }).join("");
     var bad = h.filter(function (x) { return x.st === "bad"; }), warn = h.filter(function (x) { return x.st === "warn"; });
     var b = $("banner");
     if (bad.length) { b.className = "banner bad"; b.textContent = bad.length + " part" + (bad.length > 1 ? "s" : "") + " not working: " + bad.map(function (x) { return x.name; }).join(", ") + "."; }
@@ -151,7 +151,7 @@
       if (r.error) throw r.error;
       var ev = r.data || [], bad = ev.filter(function (e) { return e.level !== "info"; }), last = ev.filter(function (e) { return e.kind === "email"; })[0];
       var h = last ? "<div class='sub' style='margin:0 0 8px'>Last email run: " + esc(new Date(last.at).toLocaleString()) + " — " + esc(last.message) + "</div>" : "<div class='sub' style='margin:0 0 8px'>No email run recorded yet (redeploy the weather-email function).</div>";
-      h += bad.length ? bad.map(function (e) { return "<div class='ev " + esc(e.level) + "'><span class='k'>" + esc(e.kind) + "</span><span>" + esc(e.message) + "</span><small>" + esc(new Date(e.at).toLocaleString()) + "</small></div>"; }).join("") : "<div class='banner ok' style='margin:0'>No problems recorded.</div>";
+      h += bad.length ? bad.map(function (e) { return "<div class='sev " + esc(e.level) + "'><span class='sk'>" + esc(e.kind) + "</span><span>" + esc(e.message) + "</span><small>" + esc(new Date(e.at).toLocaleString()) + "</small></div>"; }).join("") : "<div class='banner ok' style='margin:0'>No problems recorded.</div>";
       $("events").innerHTML = h; $("clearEv").style.display = ev.length ? "" : "none";
       return bad.filter(function (e) { return Date.now() - new Date(e.at) < 864e5 && e.level === "error"; }).length;
     } catch (e) {
@@ -165,7 +165,7 @@
       if (r.error) throw r.error;
       var d = r.data || [], n = d.filter(function (x) { return x.status === "new"; }).length;
       $("reqs").innerHTML = (d.length ? "<div class='sub' style='margin:0 0 8px'>" + n + " new · " + d.length + " shown</div>" : "<div class='empty'>No requests yet.</div>") +
-        d.map(function (x) { return "<div class='ev " + (x.status === "new" ? "warn" : "") + "'><span class='k'>" + esc(x.status) + "</span><span><b>" + esc(x.service) + "</b> — " + esc(x.who) + "<br>" + esc(x.message) + "<br><small>" + esc(x.contact) + "</small></span><small>" + esc(new Date(x.created_at).toLocaleString()) + "</small></div>"; }).join("");
+        d.map(function (x) { return "<div class='sev " + (x.status === "new" ? "warn" : "") + "'><span class='sk'>" + esc(x.status) + "</span><span><b>" + esc(x.service) + "</b> — " + esc(x.who) + "<br>" + esc(x.message) + "<br><small>" + esc(x.contact) + "</small></span><small>" + esc(new Date(x.created_at).toLocaleString()) + "</small></div>"; }).join("");
     } catch (e) { $("reqs").innerHTML = "<div style='background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:8px'>Does not exist — " + esc(e.message || e) + (/function|exist/i.test(e.message || "") ? " (run supabase/service-requests.sql)" : "") + "</div>"; }
   }
   var busy = false;
@@ -193,6 +193,7 @@
     $("main").style.display = "block";
     $("refresh").onclick = run;
     $("clearEv").onclick = async function () { if (confirm("Clear the problem list?")) { await sb.rpc("admin_clear_events"); run(); } };
+    if (window.GX_STATS_AUTO) setInterval(run, window.GX_STATS_AUTO);
     var tm = null; $("auto").onchange = function () { clearInterval(tm); if (this.checked) tm = setInterval(run, 60000); };
     run();
   });
