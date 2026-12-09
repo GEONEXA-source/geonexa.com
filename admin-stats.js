@@ -57,6 +57,57 @@
       $("limits").querySelectorAll("[data-save]").forEach(function (b) { b.onclick = function () { var v = parseInt($("limits").querySelector("[data-lim='" + b.dataset.save + "']").value, 10); if (!(v >= 1)) { alert("Enter a number from 1 up."); return; } setLimit(b.dataset.save, v); }; });
     } catch (e) { $("limits").innerHTML = "<div class='st bad'><b>Couldn't draw the limits</b></div>"; }
   }
+
+  /* ---- heartbeat strip on every statistics card ---- */
+  var ECG = [];
+  function wave(p) { // one PQRST beat, p in 0..1
+    function g(c, w, a) { var d = (p - c) / w; return a * Math.exp(-d * d); }
+    return g(.12, .035, .12) + g(.205, .008, -.14) + g(.225, .010, 1) + g(.248, .010, -.28) + g(.42, .05, .22);
+  }
+  function setupEcg() {
+    document.querySelectorAll(".sx").forEach(function (card) {
+      var wb = card.querySelector(".wb"); if (!wb || wb.querySelector(".ecgS")) return;
+      var c = document.createElement("canvas"); c.className = "ecgS"; c.height = 54;
+      wb.insertBefore(c, wb.firstChild);
+      ECG.push({ card: card, c: c, amp: {}, col: "#19f58b", state: "ok" });
+    });
+    if (!ECG.length) return;
+    var t0 = performance.now();
+    function frame(now) {
+      var T = (now - t0) / 1000;
+      ECG.forEach(function (e) {
+        var c = e.c, dpr = window.devicePixelRatio || 1, w = c.clientWidth; if (!w || !c.offsetParent) return;
+        if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(54 * dpr); }
+        var x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, 54);
+        var st = e.card.dataset.ecg || "ok", col = st === "bad" ? "#ff4d5e" : st === "warn" ? "#ffb020" : "#19f58b";
+        var period = st === "warn" ? .62 : .86, speed = 110, base = 36, scale = 30;
+        x.lineWidth = 1.8; x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 6; x.beginPath();
+        for (var px = 0; px <= w; px += 2) {
+          var tm = T - (w - px) / speed, y = 0;
+          if (st !== "bad") {
+            var k = Math.floor(tm / period), ph = (tm - k * period) / period, a = e.amp[k] || 1;
+            y = wave(ph) * a + (st === "warn" ? Math.sin(tm * 40) * .03 : 0);
+          }
+          var yy = base - y * scale; if (px === 0) x.moveTo(px, yy); else x.lineTo(px, yy);
+        }
+        x.stroke();
+        x.shadowBlur = 0; x.fillStyle = col; var hy = base - (st === "bad" ? 0 : wave(((T % period) / period)) * (e.amp[Math.floor(T / period)] || 1)) * scale;
+        x.beginPath(); x.arc(w - 2, hy, 3, 0, 6.3); x.fill();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    window.__ecgBeat = function (card) { ECG.forEach(function (e) { if (e.card === card) { var k = Math.floor(((performance.now() - t0) / 1000) / (e.card.dataset.ecg === "warn" ? .62 : .86)); e.amp[k] = 1.7; e.amp[k + 1] = 1.4; } }); };
+  }
+  function ecgState() {
+    document.querySelectorAll(".sx").forEach(function (card) {
+      var bad = card.querySelectorAll(".sbr.bad, .st.bad, .lm .m em, .sev.error, #health .sdot.bad, .h .sdot.bad").length;
+      var rows = card.querySelectorAll(".sbr, .st, .lm, .h").length || 1;
+      var st = bad === 0 ? "ok" : bad >= rows ? "bad" : "warn";
+      if (card.querySelector(".banner.bad")) st = "bad";
+      card.dataset.ecg = st;
+    });
+  }
   var PREV = {};
   var SEL = ".bt i, .lm .m i, .sbars i";
   function snap() {
@@ -77,12 +128,12 @@
         void el.offsetWidth;
         el.style.transition = ""; el.style[p] = fin;
         var b = !h && el.parentNode.parentNode.querySelector("b");
-        if (b && old && old.t !== b.textContent) { b.classList.remove("tk"); void b.offsetWidth; b.classList.add("tk"); }
+        if (b && old && old.t !== b.textContent) { if (window.__ecgBeat) window.__ecgBeat(card); b.classList.remove("tk"); void b.offsetWidth; b.classList.add("tk"); }
       });
     });
   }
   function paint(stats) {
-    var before = snap(); paintInner(stats); animate(before);
+    var before = snap(); paintInner(stats); animate(before); ecgState();
   }
   function paintInner(stats) {
     paintLimits(stats);
@@ -218,7 +269,7 @@
     if (!s.data.session) { location.href = "login.html"; return; }
     var a = await sb.rpc("gx_is_admin");
     if (a.error || !a.data) { $("blocked").style.display = "block"; $("blocked").textContent = a.error ? "Couldn't confirm admin access: " + a.error.message : "Admins only."; return; }
-    $("main").style.display = "block";
+    $("main").style.display = "block"; setupEcg();
     $("refresh").onclick = run;
     $("clearEv").onclick = async function () { if (confirm("Clear the problem list?")) { await sb.rpc("admin_clear_events"); run(); } };
     if (window.GX_STATS_AUTO) setInterval(run, window.GX_STATS_AUTO);
