@@ -24,9 +24,8 @@
   }
   function install() {
     wrap("signInWithPassword", function (args, res) {
-      hash(args && args.email).then(function (h) { report(res && res.error ? "login_failed" : "login_ok", h); });
+      if (res && res.error) hash(args && args.email).then(function (h) { report("login_failed", h); }); // successful sign-ins and sign-ups are recorded by the database itself (live-triggers.sql)
     });
-    wrap("signUp", function (args, res) { if (res && !res.error) hash(args && args.email).then(function (h) { report("signup", h); }); });
     wrap("signInWithOtp", function (args, res) { hash(args && args.email).then(function (h) { report("otp_requested", h); }); });
     wrap("resetPasswordForEmail", function (email) { hash(email).then(function (h) { report("password_reset", h); }); });
     wrap("signOut", function () { report("logout"); });

@@ -9,9 +9,14 @@
     login_ok: ["signed in", "#19f58b", "→", .6], logout: ["signed out", "#6f8394", "←", .4], signup: ["new sign-up", "#19f58b", "+", .85],
     map_3d: ["opened 3D map", "#35d0ff", "◈", .4], navigation: ["asked for directions", "#35d0ff", "➤", .4],
     otp_requested: ["asked for a code", "#ffb020", "✉", .6], password_reset: ["password reset", "#ffb020", "✉", .6],
+    message: ["sent a private message", "#a78bfa", "✉", .5], community_post: ["posted in the community", "#a78bfa", "✎", .5], engineer_chat: ["wrote in engineer chat", "#a78bfa", "✎", .5],
+    saved_property: ["saved a property", "#35d0ff", "★", .45], listing: ["listed land for sale", "#19f58b", "⌂", .7], verification: ["sent a verification", "#ffb020", "✓", .6],
+    service_request: ["requested a service", "#ffb020", "☰", .7], boq_saved: ["saved a BOQ", "#35d0ff", "▤", .45], class_seat: ["took a class seat", "#19f58b", "▶", .8],
+    payment_started: ["started a payment", "#ffb020", "$", .6], payment_ok: ["PAID", "#19f58b", "$", 1], payment_failed: ["payment FAILED", "#ff4d5e", "$", .9],
+    ai_answer: ["AI answered", "#a78bfa", "✦", .4], email_sent: ["email sent", "#19f58b", "✉", .35], email_failed: ["email FAILED", "#ff4d5e", "✉", 1],
     login_failed: ["FAILED sign-in", "#ff4d5e", "!", 1], xss_blocked: ["attack code in a form", "#ff4d5e", "☠", 1], rate_limited: ["blocked by rate limit", "#ffb020", "⛔", .8], error: ["error", "#ff4d5e", "!", 1]
   };
-  var THREAT = { login_failed: 1, xss_blocked: 1, rate_limited: 1, error: 1 };
+  var THREAT = { login_failed: 1, xss_blocked: 1, rate_limited: 1, error: 1, email_failed: 1, payment_failed: 1 };
   function safe(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { console.warn("monitor", e); } }; }
 
   /* ---------- layout: drag to move, ⇔ to resize, saved on this device ---------- */
