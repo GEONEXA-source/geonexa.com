@@ -88,25 +88,46 @@
     gl.setBearing(gl.getBearing() + 0.18); requestAnimationFrame(spin);
   }
 
+  function say(t, ms) {
+    var n = document.getElementById("gx3dMsg");
+    if (!n) { n = document.createElement("div"); n.id = "gx3dMsg"; n.style.cssText = "position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:1200;max-width:88%;padding:10px 16px;border-radius:12px;background:rgba(14,20,28,.94);color:#e8eef2;border:1px solid rgba(255,255,255,.18);font:600 13px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)"; area.appendChild(n); }
+    n.textContent = t; n.style.display = "block"; clearTimeout(say.t); if (ms) say.t = setTimeout(function () { n.style.display = "none"; }, ms);
+  }
+  function hush() { var n = document.getElementById("gx3dMsg"); if (n) n.style.display = "none"; }
+  function webglOk() { try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } }
+  var libP = null;
+  function library() { // load the 3D tools once; started early (see preload) so the button answers at once
+    if (libP) return libP;
+    if (!document.querySelector("link[data-gl3d]")) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = LIB_CSS; l.setAttribute("data-gl3d", ""); document.head.appendChild(l); }
+    libP = Promise.race([loadScript(LIB_JS, function () { return window.maplibregl; }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("The 3D tools are taking too long to load. Check your internet and try again.")); }, 30000); })]);
+    libP.catch(function () { libP = null; });
+    return libP;
+  }
+  function preload() { try { var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return; } catch (_) {} setTimeout(function () { library().catch(function () {}); }, 2500); }
+
   async function enter() {
+    if (!webglOk()) { say("This device or browser can't show 3D (WebGL is switched off). Try Chrome, or turn on hardware acceleration.", 7000); return; }
     btn.classList.add("on"); btn.disabled = true; if (window.GX_REPORT) GX_REPORT("map_3d");
-    try {
-      if (!document.querySelector("link[data-gl3d]")) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = LIB_CSS; l.setAttribute("data-gl3d", ""); document.head.appendChild(l); }
-      await loadScript(LIB_JS, function () { return window.maplibregl; });
-    } catch (e) { btn.classList.remove("on"); btn.disabled = false; alert(e.message); return; }
+    say("Loading the 3D map…");   // answers the tap at once, even on a slow network
+    try { await library(); }
+    catch (e) { btn.classList.remove("on"); btn.disabled = false; say(e.message, 7000); return; }
     btn.disabled = false; on = true;
     area.classList.add("gx-3d");
     box = document.createElement("div"); box.className = "gx3d"; area.appendChild(box);
-    var c = lmap.getCenter();
-    gl = new maplibregl.Map({ container: box, style: style(), center: [c.lng, c.lat], zoom: Math.max(1, lmap.getZoom() - 1), pitch: 62, bearing: -18, maxPitch: 80, maxZoom: 20, attributionControl: { compact: true } });
+    try {
+      var c = lmap.getCenter();
+      gl = new maplibregl.Map({ container: box, style: style(), center: [c.lng, c.lat], zoom: Math.max(1, lmap.getZoom() - 1), pitch: 62, bearing: -18, maxPitch: 80, maxZoom: 20, attributionControl: { compact: true } });
+    } catch (e) { console.warn("3D", e); leave(); say("The 3D map could not start on this device.", 6000); return; }
     gl.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     ui = document.createElement("div"); ui.className = "gx3d-ui"; box.appendChild(ui);
-    var note = document.createElement("div"); note.className = "gx3d-note"; note.textContent = "3D view. Drag to rotate, pinch to zoom, two fingers up/down to tilt. Data layers (rasters) show in 2D.";
-    box.appendChild(note); setTimeout(function () { note.style.display = "none"; }, 7000);
+    var note = document.createElement("div"); note.className = "gx3d-note"; note.textContent = "Loading the 3D map and terrain…";
+    box.appendChild(note);
+    var first = true;
+    gl.on("idle", function () { if (first) { first = false; note.textContent = "3D view. Drag to rotate, pinch to zoom, two fingers up/down to tilt. Data layers (rasters) show in 2D."; hush(); setTimeout(function () { note.style.display = "none"; }, 7000); } });
     gl.on("load", function () {
       addOverlays(); setTerrain();
       if (typeof currentSelection !== "undefined" && currentSelection) marker = new maplibregl.Marker({ color: "#ff8c00" }).setLngLat([currentSelection.lng, currentSelection.lat]).addTo(gl);
-      wire();
+      wire(); hush();
     });
     gl.on("error", function (e) { console.warn("3D", e && e.error && e.error.message); });
   }
@@ -124,6 +145,6 @@
     btn.insertAdjacentHTML("beforeend", "<span style='position:absolute;font:800 8px Inter,sans-serif;bottom:3px;right:5px'>3D</span>"); btn.style.position = "relative";
   }
   // the admin can switch this function off (hidden for users, still visible to admins and chosen testers)
-  function start() { if (window.GX_FEATURES) GX_FEATURES.ready(function (f) { if (f.on("map_3d")) init(); }); else init(); }
+  function start() { if (window.GX_FEATURES) GX_FEATURES.ready(function (f) { if (f.on("map_3d")) { init(); preload(); } }); else { init(); preload(); } }
   if (window.GX_TOOLS) start(); else window.addEventListener("gx-tools-ready", start, { once: true });
 })();

@@ -4,7 +4,7 @@
 // Cache-first for genuinely static assets (images, manifest) for speed.
 // Supabase API/Edge Function calls always go straight to the network.
 
-const CACHE_NAME = 'geonexa-cache-v126';
+const CACHE_NAME = 'geonexa-cache-v127';
 
 const CORE_ASSETS = [
   './manifest.json',
@@ -60,18 +60,29 @@ self.addEventListener('fetch', (event) => {
 
   const isCodeOrMarkup = url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname === '/' || req.mode === 'navigate';
 
+  // Versioned scripts (file.js?v=N) change URL whenever they change, so the cache is always right: instant.
+  if (url.search.indexOf('v=') !== -1 && /\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((response) => {
+        if (response && response.ok) { const clone = response.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, clone)); }
+        return response;
+      }))
+    );
+    return;
+  }
+
   if (isCodeOrMarkup) {
     // Network-first: always get the latest code. Only fall back to
     // whatever's cached if the network genuinely fails (offline).
     event.respondWith(
       (event.preloadResponse ? Promise.resolve(event.preloadResponse) : Promise.resolve(undefined))
-        .then((pre) => pre || fetch(req))
+        .then((pre) => pre || Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))]))
         .then((response) => {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           return response;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req).then((c) => c || fetch(req)))
     );
     return;
   }

@@ -31,56 +31,62 @@ window.GX_REGISTRY = [
     on: function (k) { return state ? state.on(k) : true; }
   };
   function featureGate() {
-    var tries = 0;
+    var tries = 0, settled = false;
     (function wait() {
       if (window.supabaseClient && window.supabaseClient.from) return run();
       if (++tries < 60) setTimeout(wait, 100); else settle({ on: function () { return true; } });
     })();
+    function rd(k) { try { return JSON.parse((k === "ls" ? localStorage : sessionStorage).getItem("gx_flags") || "null"); } catch (_) { return null; } }
+    function wr(f) { try { var j = JSON.stringify(f); sessionStorage.setItem("gx_flags", j); localStorage.setItem("gx_flags", j); } catch (_) {} }
+    function apply(flags) {
+      var isAdmin = !!flags.admin, off = {};
+      flags.list.forEach(function (f) { if (!f.enabled) off[f.key] = f.label; });
+      var api = { admin: isAdmin, on: function (k) { return !off[k] || isAdmin || flags.tester.indexOf(k) >= 0; }, hidden: function (k) { return !!off[k]; } };
+      if (!settled) { settled = true; settle(api); }
+      // menu links: hide the ones that are OFF for this person (and show them again if they were switched ON)
+      Object.keys(PAGE_KEY).forEach(function (pg) {
+        var show = api.on(PAGE_KEY[pg]);
+        document.querySelectorAll('a[href^="' + pg + '"]').forEach(function (a) { a.style.display = show ? "" : "none"; });
+      });
+      var key = PAGE_KEY[(location.pathname.split("/").pop() || "").toLowerCase()];
+      ["gx-feat-bar", "gx-feat-block"].forEach(function (id) { var o = document.getElementById(id); if (o) o.remove(); });
+      if (key && off[key]) {
+        if (api.on(key)) {
+          // admin or chosen tester: allowed in, with a small reminder that nobody else can see it yet
+          var bar = document.createElement("div"); bar.id = "gx-feat-bar";
+          bar.style.cssText = "position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99998;background:#3b2a00;color:#ffd166;border:1px solid #eab308;border-radius:999px;padding:6px 14px;font:700 12px -apple-system,Segoe UI,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center;pointer-events:none";
+          bar.textContent = "🧪 Testing mode — \u201c" + off[key] + "\u201d is OFF for everyone else";
+          document.body.appendChild(bar);
+        } else {
+          var box = document.createElement("div"); box.id = "gx-feat-block";
+          box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
+          box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0"></h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is under preparation. It will be back soon.</p><a href="dashboard.html" style="margin-top:8px;color:#14b8a6;font-weight:700">← Back to dashboard</a>';
+          box.querySelector("h2").textContent = off[key];
+          document.body.appendChild(box);
+        }
+      }
+    }
     async function run() {
       try {
-        var sbc = window.supabaseClient, flags = null, cached = null;
-        try { cached = JSON.parse(sessionStorage.getItem("gx_flags") || "null"); } catch (_) {}
-        if (cached && Date.now() - cached.t < 30000 && cached.v === 2) flags = cached;
-        if (!flags) {
-          var r = await sbc.from("feature_flags").select("key,label,enabled");
-          if (r.error || !r.data) { settle({ on: function () { return true; } }); return; }
-          var s = await sbc.auth.getSession(), role = "", mine = [], adm = false;
-          if (s.data && s.data.session) {
-            var p = await sbc.from("profiles").select("role,user_type,preferences").eq("id", s.data.session.user.id).single();
-            role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase();
-            try { if (p.data && p.data.preferences) localStorage.setItem("gx_prefs", JSON.stringify(p.data.preferences)); } catch (_) {}
-            try { var g = await sbc.rpc("gx_is_admin"); adm = !!(g && g.data); } catch (_) {}
-            try { var t = await sbc.from("feature_testers").select("feature_key"); mine = (t.data || []).map(function (x) { return x.feature_key; }); } catch (_) {}
-          }
-          flags = { v: 2, t: Date.now(), role: role, admin: adm || role === "admin", tester: mine, list: r.data };
-          try { sessionStorage.setItem("gx_flags", JSON.stringify(flags)); } catch (_) {}
+        var sbc = window.supabaseClient, s = await sbc.auth.getSession(), uid = s.data && s.data.session ? s.data.session.user.id : null;
+        // 1) answer at once from what this device remembers (same person), so nothing waits for the network
+        var old = rd("ls") || rd("ss");
+        if (old && old.v === 2 && old.uid === uid) apply(old);
+        if (old && old.v === 2 && old.uid === uid && Date.now() - old.t < 30000) return;
+        // 2) refresh from the database, all questions at the same time
+        var q = [sbc.from("feature_flags").select("key,label,enabled")];
+        if (uid) q.push(sbc.from("profiles").select("role,user_type,preferences").eq("id", uid).single(), sbc.rpc("gx_is_admin"), sbc.from("feature_testers").select("feature_key"));
+        var res = await Promise.all(q.map(function (p) { return Promise.resolve(p).then(function (x) { return x; }, function () { return { error: true }; }); }));
+        var r = res[0]; if (r.error || !r.data) { if (!settled) { settled = true; settle({ on: function () { return true; } }); } return; }
+        var role = "", mine = [], adm = false;
+        if (uid) {
+          var p = res[1]; role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase();
+          try { if (p.data && p.data.preferences) localStorage.setItem("gx_prefs", JSON.stringify(p.data.preferences)); } catch (_) {}
+          adm = !!(res[2] && res[2].data); mine = ((res[3] && res[3].data) || []).map(function (x) { return x.feature_key; });
         }
-        var isAdmin = !!flags.admin, off = {}, label = {};
-        flags.list.forEach(function (f) { label[f.key] = f.label; if (!f.enabled) off[f.key] = f.label; });
-        var api = { admin: isAdmin, on: function (k) { return !off[k] || isAdmin || flags.tester.indexOf(k) >= 0; }, hidden: function (k) { return !!off[k]; } };
-        settle(api);
-        // hide the menu links of every function that is OFF for this person
-        Object.keys(PAGE_KEY).forEach(function (pg) {
-          var k = PAGE_KEY[pg]; if (api.on(k)) return;
-          document.querySelectorAll('a[href^="' + pg + '"]').forEach(function (a) { a.style.display = "none"; });
-        });
-        var key = PAGE_KEY[(location.pathname.split("/").pop() || "").toLowerCase()];
-        if (key && off[key]) {
-          if (api.on(key)) {
-            // admin or chosen tester: allowed in, with a small reminder that nobody else can see it yet
-            var bar = document.createElement("div");
-            bar.style.cssText = "position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99998;background:#3b2a00;color:#ffd166;border:1px solid #eab308;border-radius:999px;padding:6px 14px;font:700 12px -apple-system,Segoe UI,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center";
-            bar.textContent = "🧪 Testing mode — \u201c" + off[key] + "\u201d is OFF for everyone else";
-            document.body.appendChild(bar);
-          } else {
-            var box = document.createElement("div");
-            box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0"></h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is under preparation. It will be back soon.</p><a href="dashboard.html" style="margin-top:8px;color:#14b8a6;font-weight:700">← Back to dashboard</a>';
-            box.querySelector("h2").textContent = off[key];
-            document.body.appendChild(box);
-          }
-        }
-      } catch (e) { settle({ on: function () { return true; } }); /* never block the page because of the switch check */ }
+        var flags = { v: 2, t: Date.now(), uid: uid, role: role, admin: adm || role === "admin", tester: mine, list: r.data };
+        wr(flags); apply(flags);
+      } catch (e) { if (!settled) { settled = true; settle({ on: function () { return true; } }); } /* never block the page because of the switch check */ }
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", featureGate); else featureGate();
