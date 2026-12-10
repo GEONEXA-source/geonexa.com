@@ -29,6 +29,35 @@
     } catch (e) { console.warn("parcel outline failed", e); }
   }
 
+
+  // district and sector outlines around the parcel, so you see where it sits (dashed)
+  var ctxLayer = null, ctxCache = {};
+  async function outline(q) {
+    if (ctxCache[q]) return ctxCache[q];
+    try {
+      var res = await fetch("https://nominatim.openstreetmap.org/search?format=json&countrycodes=rw&polygon_geojson=1&limit=1&q=" + encodeURIComponent(q), { headers: { "Accept-Language": "en" } });
+      var a = res.ok ? await res.json() : [];
+      var g = a[0] && a[0].geojson && /Polygon/.test(a[0].geojson.type) ? a[0].geojson : null;
+      return (ctxCache[q] = g);
+    } catch (_) { return null; }
+  }
+  function clearCtx() { try { if (ctxLayer && explorerMap) explorerMap.removeLayer(ctxLayer); } catch (_) {} ctxLayer = null; }
+  async function drawContext(m, my) {
+    clearCtx(); if (!m || !m.district || typeof explorerMap === "undefined") return;
+    var grp = L.layerGroup(), items = [];
+    if (m.sector) items.push([m.sector + " sector, " + m.district + " district, Rwanda", m.sector + " sector", "#35d0ff"]);
+    items.push([m.district + " district, Rwanda", m.district + " district", "#ffffff"]);
+    for (var i = 0; i < items.length; i++) {
+      var g = await outline(items[i][0]); if (my !== token) return;
+      if (g) {
+        var lyr = L.geoJSON(g, { style: { color: items[i][2], weight: 2, dashArray: "7 6", fill: false, opacity: .85 }, interactive: false });
+        lyr.bindTooltip(items[i][1], { sticky: true, className: "gx-parcel-tip" }); grp.addLayer(lyr);
+      }
+    }
+    if (my !== token) return; ctxLayer = grp.addTo(explorerMap);
+    if (typeof explorerBoundaryLayer !== "undefined" && explorerBoundaryLayer) explorerBoundaryLayer.bringToFront();
+  }
+
   function layerHtml(r) {
     if (!r.covered) return "";
     if (r.categorical) {
@@ -46,12 +75,14 @@
     var label = p.upi || ("Parcel " + p.gid);
     box.innerHTML = "<div class='pi-card'><div class='pi-head'><b>" + esc(label) + "</b><span>Finding the boundary and reading the map layers…</span></div></div>";
     var info = null;
-    try { var r = await supabaseClient.rpc("get_parcel_geojson", { p_gid: p.gid == null ? null : p.gid, p_upi: p.upi || null }); if (!r.error) info = r.data; } catch (_) {}
+    if (p.boundary) info = { geojson: p.boundary, area_sqm: p.area_sqm, land_use: p.land_use, district: p.district, sector: p.sector, cell: p.cell };
+    else try { var r = await supabaseClient.rpc("get_parcel_geojson", { p_gid: p.gid == null ? null : p.gid, p_upi: p.upi || null }); if (!r.error) info = r.data; } catch (_) {}
     if (my !== token) return;
     var geo = info && info.geojson;
     if (geo) drawBoundary(geo, label, info && info.area_sqm ? area(info.area_sqm) : (p.area_sqm ? area(p.area_sqm) : ""));
     var merged = Object.assign({}, p, info ? { area_sqm: info.area_sqm, land_use: info.land_use || p.land_use, district: info.district || p.district, sector: info.sector || p.sector, cell: info.cell || p.cell } : {});
     if (sel) sel.parcel = Object.assign(sel.parcel || {}, merged);
+    drawContext(merged, my);
     var where = [merged.district, merged.sector, merged.cell].filter(Boolean).map(esc).join(" › ");
     var head = "<div class='pi-head'><b>" + esc(label) + "</b><span>" + (where || "Cadastral parcel") + "</span></div>" +
       "<div class='pi-facts'><div><small>Area</small><b>" + area(merged.area_sqm) + "</b></div><div><small>Land use</small><b>" + esc(merged.land_use || "Not recorded") + "</b></div></div>";
@@ -72,5 +103,5 @@
       "<button class='pi-btn' type='button' id='piFull'>Full report with GeoNEXA AI</button></div>";
     var b = document.getElementById("piFull"); if (b) b.onclick = function () { if (window.handleAnalyze) handleAnalyze(); };
   }
-  window.GX_PARCEL = { show: show, clear: function () { token++; var b = document.getElementById("parcelIntel"); if (b) b.innerHTML = ""; } };
+  window.GX_PARCEL = { show: show, clear: function () { token++; clearCtx(); var b = document.getElementById("parcelIntel"); if (b) b.innerHTML = ""; } };
 })();

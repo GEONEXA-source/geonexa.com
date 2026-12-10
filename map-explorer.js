@@ -269,6 +269,7 @@ async function runSearch(query, resultsEl) {
           sector: p.sector, cell: p.cell, land_use: p.land_use,
           area_sqm: p.area_sqm, source: p.source, data_date: p.data_date
         };
+        // the search result already carries the outline; the map draws it at once
         document.getElementById("searchInput").value = label;
         if (window.GX_PARCEL) GX_PARCEL.show(p, currentSelection);
       } else {
