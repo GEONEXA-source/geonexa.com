@@ -1,59 +1,86 @@
-// GeoNEXA AI — feature switches (admin can turn one function off). Needs config.js (supabaseClient).
+// GeoNEXA AI — feature switches. Needs config.js (supabaseClient).
+// Every function of the site is listed ONCE below. The admin panel shows this list, so a function added here appears there at once
+// (new ones start OFF: only admins and chosen test accounts can see them, until the admin turns them ON for everyone).
+window.GX_REGISTRY = [
+  { key: "map", label: "Map Explorer", group: "Map", pages: ["map-explorer.html"], on: true },
+  { key: "map_3d", label: "Map: 3D view", group: "Map", pages: [], on: true },
+  { key: "map_nav", label: "Map: Directions & navigation", group: "Map", pages: [], on: true },
+  { key: "property_analysis", label: "Property Analysis", group: "Land", pages: ["property-analysis.html"], on: true },
+  { key: "saved", label: "Saved Properties", group: "Land", pages: ["saved-properties.html"], on: true },
+  { key: "marketplace", label: "Marketplace", group: "Land", pages: ["marketplace.html"], on: true },
+  { key: "ai", label: "AI Assistant", group: "AI", pages: ["ai-assistant.html", "ai-report.html"], on: true },
+  { key: "reports", label: "Reports", group: "AI", pages: ["reports.html"], on: true },
+  { key: "alerts", label: "Alerts", group: "AI", pages: ["alerts.html"], on: true },
+  { key: "notaires", label: "Notaires directory", group: "People", pages: ["notaires.html"], on: true },
+  { key: "engineers", label: "Find an Engineer", group: "People", pages: ["engineers.html"], on: true },
+  { key: "engineer_panel", label: "Engineer Panel", group: "People", pages: ["engineer-panel.html", "engineer-chat.html"], on: true },
+  { key: "messages", label: "Private messages", group: "Chat", pages: ["messages.html"], on: true },
+  { key: "community", label: "Community chat", group: "Chat", pages: ["community.html"], on: true },
+  { key: "services", label: "Our Services page", group: "Company", pages: ["services.html"], on: true },
+  { key: "online_classes", label: "Online Classes", group: "Learning", pages: ["online-classes.html", "class-room.html"], on: false }
+  // To add a function: add one line here (new ones start OFF). QS and BOQ ("coming soon") are handled below.
+];
 (function () {
-  // ---- Feature switches: admin can turn one function off without closing the site ----
-  var PAGE_KEY = {
-    "map-explorer.html": "map", "ai-assistant.html": "ai", "marketplace.html": "marketplace", "notaires.html": "notaires",
-    "engineers.html": "engineers", "engineer-panel.html": "engineer_panel", "reports.html": "reports", "alerts.html": "alerts",
-    "messages.html": "messages", "community.html": "community",
-    "property-analysis.html": "property_analysis", "saved-properties.html": "saved"
+  var REG = window.GX_REGISTRY, PAGE_KEY = {};
+  REG.forEach(function (f) { f.pages.forEach(function (p) { PAGE_KEY[p] = f.key; }); });
+  var state = null, waiters = [];
+  function settle(st) { state = st; waiters.splice(0).forEach(function (w) { try { w(st); } catch (_) {} }); }
+  // GX_FEATURES.ready(cb): cb(api) once flags are known.  api.on(key) = may THIS person use the function now?
+  window.GX_FEATURES = {
+    ready: function (cb) { if (state) cb(state); else waiters.push(cb); },
+    on: function (k) { return state ? state.on(k) : true; }
   };
   function featureGate() {
     var tries = 0;
     (function wait() {
       if (window.supabaseClient && window.supabaseClient.from) return run();
-      if (++tries < 60) setTimeout(wait, 100);
+      if (++tries < 60) setTimeout(wait, 100); else settle({ on: function () { return true; } });
     })();
     async function run() {
       try {
-        var flags = null, cached = null;
+        var sbc = window.supabaseClient, flags = null, cached = null;
         try { cached = JSON.parse(sessionStorage.getItem("gx_flags") || "null"); } catch (_) {}
-        if (cached && Date.now() - cached.t < 30000) flags = cached;
+        if (cached && Date.now() - cached.t < 30000 && cached.v === 2) flags = cached;
         if (!flags) {
-          var r = await window.supabaseClient.from("feature_flags").select("key,label,enabled");
-          if (r.error || !r.data) return;
-          var s = await window.supabaseClient.auth.getSession(), role = "";
+          var r = await sbc.from("feature_flags").select("key,label,enabled");
+          if (r.error || !r.data) { settle({ on: function () { return true; } }); return; }
+          var s = await sbc.auth.getSession(), role = "", mine = [], adm = false;
           if (s.data && s.data.session) {
-            var p = await window.supabaseClient.from("profiles").select("role,user_type,preferences").eq("id", s.data.session.user.id).single();
+            var p = await sbc.from("profiles").select("role,user_type,preferences").eq("id", s.data.session.user.id).single();
             role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase();
             try { if (p.data && p.data.preferences) localStorage.setItem("gx_prefs", JSON.stringify(p.data.preferences)); } catch (_) {}
-            try { var mh = p.data && p.data.preferences && p.data.preferences.menu_hidden;  } catch (_) {}
+            try { var g = await sbc.rpc("gx_is_admin"); adm = !!(g && g.data); } catch (_) {}
+            try { var t = await sbc.from("feature_testers").select("feature_key"); mine = (t.data || []).map(function (x) { return x.feature_key; }); } catch (_) {}
           }
-          flags = { t: Date.now(), role: role, list: r.data };
+          flags = { v: 2, t: Date.now(), role: role, admin: adm || role === "admin", tester: mine, list: r.data };
           try { sessionStorage.setItem("gx_flags", JSON.stringify(flags)); } catch (_) {}
         }
-        var isAdmin = flags.role === "admin", off = {};
-        flags.list.forEach(function (f) { if (!f.enabled) off[f.key] = f.label; });
-        if (!isAdmin) {
-          Object.keys(PAGE_KEY).forEach(function (pg) {
-            if (!off[PAGE_KEY[pg]]) return;
-            document.querySelectorAll('a[href^="' + pg + '"]').forEach(function (a) { a.style.display = "none"; });
-          });
-        }
+        var isAdmin = !!flags.admin, off = {}, label = {};
+        flags.list.forEach(function (f) { label[f.key] = f.label; if (!f.enabled) off[f.key] = f.label; });
+        var api = { admin: isAdmin, on: function (k) { return !off[k] || isAdmin || flags.tester.indexOf(k) >= 0; }, hidden: function (k) { return !!off[k]; } };
+        settle(api);
+        // hide the menu links of every function that is OFF for this person
+        Object.keys(PAGE_KEY).forEach(function (pg) {
+          var k = PAGE_KEY[pg]; if (api.on(k)) return;
+          document.querySelectorAll('a[href^="' + pg + '"]').forEach(function (a) { a.style.display = "none"; });
+        });
         var key = PAGE_KEY[(location.pathname.split("/").pop() || "").toLowerCase()];
         if (key && off[key]) {
-          var box = document.createElement("div");
-          if (isAdmin) {
-            box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-            box.innerHTML = '<div style="background:#0f1620;color:#e8edf2;border:1px solid #1d2a38;border-radius:18px;padding:28px 24px;max-width:360px;width:100%;text-align:center"><div style="font-size:44px">🔧</div><h3 style="margin:10px 0 6px">' + off[key] + '</h3><p style="margin:0 0 6px;color:#9fb0c2;line-height:1.6">This function is under preparation and correction. It will be uploaded soon.</p><p style="margin:0 0 18px;color:#eab308;font-size:12.5px;font-weight:700">Admin view: users cannot open this page right now.</p><button type="button" style="background:#14b8a6;color:#04231d;border:0;border-radius:10px;padding:11px 24px;font-weight:700;cursor:pointer">Continue as admin</button></div>';
-            box.addEventListener("click", function (ev) { if (ev.target === box || ev.target.tagName === "BUTTON") { box.remove(); try { sessionStorage.setItem("gx_adm_seen_" + key, "1"); } catch (_) {} } });
+          if (api.on(key)) {
+            // admin or chosen tester: allowed in, with a small reminder that nobody else can see it yet
+            var bar = document.createElement("div");
+            bar.style.cssText = "position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99998;background:#3b2a00;color:#ffd166;border:1px solid #eab308;border-radius:999px;padding:6px 14px;font:700 12px -apple-system,Segoe UI,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center";
+            bar.textContent = "🧪 Testing mode — \u201c" + off[key] + "\u201d is OFF for everyone else";
+            document.body.appendChild(bar);
           } else {
+            var box = document.createElement("div");
             box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
-            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0">' + off[key] + '</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is under preparation and correction. It will be uploaded soon.</p><a href="dashboard.html" style="margin-top:8px;background:#14b8a6;color:#04231d;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none">Back to dashboard</a>';
+            box.innerHTML = '<div style="font-size:48px">🔧</div><h2 style="margin:0"></h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is under preparation. It will be back soon.</p><a href="dashboard.html" style="margin-top:8px;color:#14b8a6;font-weight:700">← Back to dashboard</a>';
+            box.querySelector("h2").textContent = off[key];
+            document.body.appendChild(box);
           }
-          var seen = false; try { seen = isAdmin && sessionStorage.getItem("gx_adm_seen_" + key) === "1"; } catch (_) {}
-          if (!seen) document.body.appendChild(box);
         }
-      } catch (e) { /* never block the page because of the switch check */ }
+      } catch (e) { settle({ on: function () { return true; } }); /* never block the page because of the switch check */ }
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", featureGate); else featureGate();

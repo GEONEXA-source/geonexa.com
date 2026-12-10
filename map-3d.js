@@ -123,5 +123,7 @@
     btn = GX_TOOLS.add(ic, "3D view", function () { on ? leave() : enter(); });
     btn.insertAdjacentHTML("beforeend", "<span style='position:absolute;font:800 8px Inter,sans-serif;bottom:3px;right:5px'>3D</span>"); btn.style.position = "relative";
   }
-  if (window.GX_TOOLS) init(); else window.addEventListener("gx-tools-ready", init, { once: true });
+  // the admin can switch this function off (hidden for users, still visible to admins and chosen testers)
+  function start() { if (window.GX_FEATURES) GX_FEATURES.ready(function (f) { if (f.on("map_3d")) init(); }); else init(); }
+  if (window.GX_TOOLS) start(); else window.addEventListener("gx-tools-ready", start, { once: true });
 })();

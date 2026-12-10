@@ -196,5 +196,6 @@
       }
     });
   }
-  if (window.GX_TOOLS && window.explorerMap) init(); else window.addEventListener("gx-tools-ready", init, { once: true });
+  function start() { if (window.GX_FEATURES) GX_FEATURES.ready(function (f) { if (f.on("map_nav")) init(); }); else init(); }
+  if (window.GX_TOOLS && window.explorerMap) start(); else window.addEventListener("gx-tools-ready", start, { once: true });
 })();

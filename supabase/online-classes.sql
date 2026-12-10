@@ -66,6 +66,7 @@ create or replace function public.class_catalog()
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if not public.gx_feature_ok('online_classes') then return '[]'::jsonb; end if;
   return coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', c.id, 'title', c.title, 'description', c.description, 'host_name', c.host_name,
@@ -86,6 +87,7 @@ returns text language plpgsql stable security definer set search_path = public a
 begin
   if auth.uid() is null then return 'none'; end if;
   if public.gx_is_admin() then return 'host'; end if;
+  if not public.gx_feature_ok('online_classes') then return 'none'; end if;
   if exists (select 1 from class_enrollments where class_id = p_class and user_id = auth.uid()) then return 'student'; end if;
   return 'none';
 end $$;
@@ -96,6 +98,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare c training_classes;
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if not public.gx_feature_ok('online_classes') then raise exception 'This function is not open yet'; end if;
   select * into c from training_classes where id = p_class;
   if not found or c.status in ('ended','cancelled') then raise exception 'This class is not open'; end if;
   if c.price_rwf > 0 then raise exception 'This class is paid'; end if;

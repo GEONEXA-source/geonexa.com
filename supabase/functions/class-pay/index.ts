@@ -27,6 +27,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   try {
     const me = await whoami(req); if (!me) return json({ error: "Please sign in again." }, 401);
+    // the admin can switch Online Classes off (or only open it to test accounts): then nobody else may pay
+    const ok = await fetch(`${URL_()}/rest/v1/rpc/gx_feature_ok`, { method: "POST", headers: { apikey: ANON(), Authorization: `Bearer ${me.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ k: "online_classes" }) });
+    if (ok.ok && (await ok.json()) === false) return json({ error: "Online Classes are not open yet." }, 403);
     if (!(await allowed(me.user.id, "class-pay", 12))) return json({ error: "Too many payment attempts today. Try again tomorrow." }, 429);
     const key = Deno.env.get("FLW_SECRET_KEY"); if (!key) return json({ error: "Payments are not set up yet (FLW_SECRET_KEY)." }, 500);
     const b = await req.json().catch(() => ({}));
