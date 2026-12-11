@@ -41,7 +41,7 @@
 
     .geonexa-orbit-stage {
       position: relative;
-      width: 96px; height: 96px;
+      width: 190px; height: 190px;
       display: flex; align-items: center; justify-content: center;
     }
     .geonexa-orbit-ring {
@@ -50,9 +50,10 @@
       border-radius: 50%;
     }
     .geonexa-orbit-ring.r2 {
-      inset: 14px;
+      inset: 12px;
       border-color: rgba(20,184,166,.18);
     }
+    .geonexa-logo { width: 150px; height: 150px; object-fit: contain; position: relative; animation: geonexaPulse 2.4s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(20,184,166,.35)); }
     .geonexa-globe {
       width: 46px; height: 46px; border-radius: 50%;
       background: radial-gradient(circle at 34% 30%, #2ee8c4, #0f9488 55%, #065f56 100%);
@@ -136,13 +137,9 @@
       <div class="geonexa-orbit-stage">
         <div class="geonexa-orbit-ring"></div>
         <div class="geonexa-orbit-ring r2"></div>
-        <div class="geonexa-globe"></div>
-        <div class="geonexa-orbit-spin">
-          <div class="geonexa-satellite">${SATELLITE_SVG}</div>
-        </div>
+        <img class="geonexa-logo" src="logo.png" alt="">
       </div>
       <div id="geonexaLoaderTextWrap">
-        <img src="logo.png" alt="" style="width:170px;height:170px;object-fit:contain;display:block;margin:0 auto 8px">
         <div id="geonexaLoaderBrand">GEONEXA GEO-SPATIAL &amp; FIELD SOLUTIONS LTD</div>
         <div id="geonexaLoaderText">Loading…</div>
         <div class="geonexa-progress"></div>
