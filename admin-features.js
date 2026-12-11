@@ -30,9 +30,9 @@
   }
   const regOf = (k) => REG.find((f) => f.key === k);
   function draw() {
-    const on = rows.filter((r) => r.enabled).length, off = rows.length - on;
+    const vis = rows.filter((r) => !/_hidden$/.test(r.key)), on = vis.filter((r) => r.enabled).length, off = vis.length - on;
     const m = q.trim().toLowerCase();
-    const shown = rows.filter((r) => !m || (r.label + " " + (r.group_name || (regOf(r.key) || {}).group || "")).toLowerCase().includes(m));
+    const shown = rows.filter((r) => !/_hidden$/.test(r.key)).filter((r) => !m || (r.label + " " + (r.group_name || (regOf(r.key) || {}).group || "")).toLowerCase().includes(m));
     const groups = {};
     shown.forEach((r) => { const g = r.group_name || (regOf(r.key) || {}).group || "Other"; (groups[g] = groups[g] || []).push(r); });
     let h = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px">
@@ -44,13 +44,14 @@
       h += `<div style="font-size:11.5px;font-weight:800;color:#8b99a6;margin:10px 2px 2px;letter-spacing:.3px">${esc(g)}</div>`;
       groups[g].forEach((f) => {
         const reg = regOf(f.key), page = reg && reg.pages && reg.pages[0], n = testers[f.key] || 0, soon = /coming soon/i.test(f.label);
-        const chip = f.enabled ? `<span style="color:#22c55e">ON</span>` : `<span style="color:#f59e0b">${soon ? "COMING SOON" : "HIDDEN"}${n ? " · " + n + " testing" : ""}</span>`;
+        const three = f.key === "qs" || f.key === "boq", hide = three && (rows.find((x) => x.key === f.key + "_hidden") || {}).enabled;
+        const chip = f.enabled ? `<span style="color:#22c55e">ON</span>` : `<span style="color:#f59e0b">${three ? (hide ? "HIDDEN" : "COMING SOON (locked in menu)") : "HIDDEN"}${n ? " · " + n + " testing" : ""}</span>`;
         h += `<div style="border-radius:12px;background:var(--panel2,#121a22);padding:10px 12px">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <div style="flex:1;min-width:150px"><div style="font-weight:700;font-size:13.5px">${esc(f.label)}</div><div style="font-size:11.5px;font-weight:700;margin-top:2px">${chip}</div></div>
             ${page ? `<a href="${esc(page)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:700;color:#14b8a6">Open ↗</a>` : ""}
             ${f.key === "qs" || f.key === "boq" ? "" : `<button type="button" data-t="${esc(f.key)}" style="border:1px solid #1d2a38;background:#0b121a;color:inherit;border-radius:9px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">Test accounts${n ? " (" + n + ")" : ""}</button>`}
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-k="${esc(f.key)}" ${f.enabled ? "checked" : ""} style="width:22px;height:22px;accent-color:#14b8a6"></label>
+            ${three ? `<select data-mode="${esc(f.key)}" style="border:1px solid #1d2a38;background:#0b121a;color:inherit;border-radius:9px;padding:7px 8px;font:inherit;font-size:12.5px;font-weight:700"><option value="on"${f.enabled ? " selected" : ""}>ON for everyone</option><option value="soon"${!f.enabled && !hide ? " selected" : ""}>Coming soon (locked)</option><option value="hide"${!f.enabled && hide ? " selected" : ""}>Hidden</option></select>` : `<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-k="${esc(f.key)}" ${f.enabled ? "checked" : ""} style="width:22px;height:22px;accent-color:#14b8a6"></label>`}
           </div>
           ${open === f.key ? `<div data-pane="${esc(f.key)}" style="margin-top:10px;border-top:1px solid #1d2a38;padding-top:10px">
             <div class="t2" style="margin-bottom:6px">${f.enabled ? "This function is ON for everyone. Test accounts matter only while it is hidden." : "Only these accounts (and admins) can open it while it is hidden."}</div>
@@ -95,6 +96,16 @@
     }
   });
   list.addEventListener("change", async (e) => {
+    const md = e.target.closest("[data-mode]");
+    if (md) { // QS Tracker / BOQ: ON, coming soon (locked in the menu) or hidden completely
+      const k = md.dataset.mode, v = md.value; md.disabled = true; say("Saving…");
+      const r1 = await sb().rpc("admin_set_feature", { p_key: k, p_enabled: v === "on" });
+      const r2 = await sb().rpc("admin_set_feature", { p_key: k + "_hidden", p_enabled: v === "hide" });
+      try { sessionStorage.removeItem("gx_flags"); } catch (_) {}
+      const err = r1.error || r2.error;
+      say(err ? "Failed: " + err.message : v === "on" ? "Switched ON — everyone can see it" : v === "soon" ? "Coming soon — users see it locked in the menu" : "Hidden — users do not see it at all. You still can", !!err);
+      await load(); return;
+    }
     const c = e.target.closest("[data-k]"); if (!c) return;
     c.disabled = true; say("Saving…");
     const { error } = await sb().rpc("admin_set_feature", { p_key: c.dataset.k, p_enabled: c.checked });

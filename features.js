@@ -18,7 +18,10 @@ window.GX_REGISTRY = [
   { key: "community", label: "Community chat", group: "Chat", pages: ["community.html"], on: true },
   { key: "services", label: "Our Services page", group: "Company", pages: ["services.html"], on: true },
   { key: "online_classes", label: "Online Classes", group: "Learning", pages: ["online-classes.html", "class-room.html"], on: false },
-  { key: "projects", label: "Submit a Project", group: "Learning", pages: ["projects.html"], on: false }
+  { key: "projects", label: "Submit a Project", group: "Learning", pages: ["projects.html"], on: false },
+  // internal switches: "hide completely" for QS Tracker / BOQ (the admin list shows them as a third choice, not as rows)
+  { key: "qs_hidden", label: "QS hidden", group: "System", pages: [], on: false },
+  { key: "boq_hidden", label: "BOQ hidden", group: "System", pages: [], on: false }
   // To add a function: add one line here (new ones start OFF). QS and BOQ ("coming soon") are handled below.
 ];
 (function () {
@@ -98,6 +101,7 @@ window.GX_REGISTRY = [
   var SOON = { "qs-tracker.html": "QS Tracker", "boq.html": "BOQ & Drawing AI", "quantity-surveying.html": "QS Workspace", "qs-measurement.html": "Measurement & Take-off", "qs-estimator.html": "Cost Estimator", "qs-tenders.html": "Tender Comparison", "qs-cost-control.html": "Cost Control & Valuation" };
   var KEY = { "qs-tracker.html": "qs", "boq.html": "boq", "quantity-surveying.html": "qs", "qs-measurement.html": "qs", "qs-estimator.html": "qs", "qs-tenders.html": "qs", "qs-cost-control.html": "qs" };
   var open = {}; // pages the admin has switched ON for everyone
+  var hid = {};  // pages the admin has hidden completely
   var role = null;
   try { var c = JSON.parse(sessionStorage.getItem("gx_flags") || "null"); if (c && c.role) role = c.role; } catch (_) {}
   var here = (location.pathname.split("/").pop() || "").toLowerCase();
@@ -141,7 +145,9 @@ window.GX_REGISTRY = [
   function settle() {
     if (settled) return; settled = true;
     var o = document.getElementById("gxSoonPage"); if (!o) return;
-    if (role === "admin" || open[here]) o.remove(); else o.innerHTML = MSG;
+    if (role === "admin" || open[here]) o.remove();
+    else if (hid[here]) o.innerHTML = '<div style="font-size:52px">🔒</div><h2 style="margin:0">Not available</h2><p style="margin:0;color:#9fb0c2;max-width:340px;line-height:1.6;font-size:16px">This function is not available right now.</p><a href="dashboard.html" style="color:#14b8a6;font-weight:700">Back to dashboard</a>';
+    else o.innerHTML = MSG;
   }
 
   function resolveRole() {
@@ -158,11 +164,12 @@ window.GX_REGISTRY = [
         role = String((p.data && (p.data.role || p.data.user_type)) || "").toLowerCase() || "user";
         try {
           var fl = await window.supabaseClient.from("feature_flags").select("key,enabled");
-          (fl.data || []).forEach(function (r) { Object.keys(KEY).forEach(function (pg) { if (KEY[pg] === r.key && r.enabled) open[pg] = true; }); });
+          (fl.data || []).forEach(function (r) { Object.keys(KEY).forEach(function (pg) { if (KEY[pg] === r.key && r.enabled) open[pg] = true; if (KEY[pg] + "_hidden" === r.key && r.enabled) hid[pg] = true; }); });
         } catch (_) {}
         var anyOpen = Object.keys(open).length > 0;
         settle();
         document.querySelectorAll("a[data-soon]").forEach(function (a) {
+          if (role !== "admin" && hid[a.dataset.soon] && !open[a.dataset.soon]) { a.style.display = "none"; return; }
           if (role === "admin" || open[a.dataset.soon]) a.querySelectorAll("span").forEach(function (sp) { if (sp.textContent.trim() === "🔒") sp.remove(); });
         });
       } catch (_) { settle(); }
