@@ -142,7 +142,7 @@
         </div>
       </div>
       <div id="geonexaLoaderTextWrap">
-        <img src="logo.png" alt="" style="width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 8px">
+        <img src="logo.png" alt="" style="width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 8px">
         <div id="geonexaLoaderBrand">GEONEXA GEO-SPATIAL &amp; FIELD SOLUTIONS LTD</div>
         <div id="geonexaLoaderText">Loading…</div>
         <div class="geonexa-progress"></div>
