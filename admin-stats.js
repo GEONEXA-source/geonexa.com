@@ -4,6 +4,13 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; };
+  var SETUP = { qs_boqs: "boq.sql", qs_projects: "qs-tracker.sql", admin_service_requests: "service-requests.sql", service_requests: "service-requests.sql", online: "online-classes.sql", training_classes: "online-classes.sql", system_events: "system-log.sql", feature_flags: "feature-control.sql", feature_testers: "feature-control.sql" };
+  function setupMsg(err) { // turns "relation x does not exist" into a plain instruction
+    err = String(err || ""); if (!/does not exist|schema cache|not find the function|relation/i.test(err)) return null;
+    var m = err.match(/"?(?:public\.)?([a-z_]+)"?\s+does not exist/i) || err.match(/function public\.([a-z_]+)/i) || err.match(/\.([a-z_]+)\(/);
+    var f = m && SETUP[m[1]]; var f2 = f || (/service_requests/.test(err) ? "service-requests.sql" : null);
+    return "Not set up yet" + (f2 ? " — run supabase/" + f2 + " in Supabase" : " — run its SQL file in Supabase");
+  }
   var sb = window.supabaseClient;
   var TILES = {
     gPeople: [["users_total", "All users"], ["users_7d", "New, 7 days"], ["users_30d", "New, 30 days"], ["subscribed", "Active subscriptions"], ["engineers", "Engineers / surveyors"], ["notaires", "Notaires"], ["admins", "Admins"], ["verifications_pending", "Verifications waiting"]],
@@ -32,7 +39,7 @@
     var vals = rows.map(function (r) { return r[1] && !r[1].err ? Number(r[1].v) || 0 : 0; }), mx = Math.max.apply(null, vals.concat([1]));
     var h = "<div class='bc'>" + rows.map(function (r, i) {
       var o = r[1];
-      if (!o || o.err) return "<div class='sbr bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>Does not exist" + (o && o.err ? " — " + esc(o.err) : " — run admin-stats.sql") + "</em></div><b>–</b></div>";
+      if (!o || o.err) return "<div class='sbr bad'><span>" + esc(r[0]) + "</span><div class='bt'><em class='x'>" + esc((o && o.err && setupMsg(o.err)) || ("Does not exist" + (o && o.err ? " — " + o.err : " — run admin-stats.sql"))) + "</em></div><b>–</b></div>";
       return "<div class='sbr'><span>" + esc(r[0]) + "</span><div class='bt'><i style='width:" + Math.max(vals[i] ? 1.5 : 0, vals[i] / mx * 100) + "%;background:" + COLORS[g] + "'></i></div><b>" + fmt(vals[i]) + "</b></div>";
     }).join("") + "<div class='ax'><span></span><div style='display:flex;justify-content:space-between'><span style='display:inline'>0</span><span style='display:inline'>" + fmt(Math.round(mx / 2)) + "</span><span style='display:inline'>" + fmt(mx) + "</span></div></div></div>";
     if (stats.db_mb && g === "gPlat") h += tile("Database size (MB)", stats.db_mb).replace("class='st", "style='margin-top:10px' class='st");
@@ -245,7 +252,7 @@
       var d = r.data || [], n = d.filter(function (x) { return x.status === "new"; }).length;
       $("reqs").innerHTML = (d.length ? "<div class='sub' style='margin:0 0 8px'>" + n + " new · " + d.length + " shown</div>" : "<div class='empty'>No requests yet.</div>") +
         d.map(function (x) { return "<div class='sev " + (x.status === "new" ? "warn" : "") + "'><span class='sk'>" + esc(x.status) + "</span><span><b>" + esc(x.service) + "</b> — " + esc(x.who) + "<br>" + esc(x.message) + "<br><small>" + esc(x.contact) + "</small></span><small>" + esc(new Date(x.created_at).toLocaleString()) + "</small></div>"; }).join("");
-    } catch (e) { $("reqs").innerHTML = "<div style='background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:8px'>Does not exist — " + esc(e.message || e) + (/function|exist/i.test(e.message || "") ? " (run supabase/service-requests.sql)" : "") + "</div>"; }
+    } catch (e) { $("reqs").innerHTML = "<div style='background:#dc2626;color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:8px'>" + esc(setupMsg(e.message || e) || ("Could not load — " + (e.message || e))) + "</div>"; }
   }
   var busy = false; var lastTickRef = null; function lastTickSet() { if (window.__setTick) window.__setTick(); }
   async function run() {
