@@ -76,9 +76,9 @@
     }
     .geonexa-satellite {
       position: absolute;
-      top: -3px; left: 50%;
-      width: 18px; height: 18px;
-      margin-left: -9px;
+      top: -4px; left: 50%;
+      width: 26px; height: 26px;
+      margin-left: -13px;
       animation: geonexaKeepUpright 2.6s linear infinite;
       filter: drop-shadow(0 0 5px rgba(20,184,166,.8));
     }
@@ -138,6 +138,9 @@
         <div class="geonexa-orbit-ring"></div>
         <div class="geonexa-orbit-ring r2"></div>
         <img class="geonexa-logo" src="logo.png" alt="">
+        <div class="geonexa-orbit-spin">
+          <div class="geonexa-satellite">${SATELLITE_SVG}</div>
+        </div>
       </div>
       <div id="geonexaLoaderTextWrap">
         <div id="geonexaLoaderBrand">GEONEXA GEO-SPATIAL &amp; FIELD SOLUTIONS LTD</div>
