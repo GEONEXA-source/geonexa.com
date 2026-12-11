@@ -17,7 +17,8 @@ window.GX_REGISTRY = [
   { key: "messages", label: "Private messages", group: "Chat", pages: ["messages.html"], on: true },
   { key: "community", label: "Community chat", group: "Chat", pages: ["community.html"], on: true },
   { key: "services", label: "Our Services page", group: "Company", pages: ["services.html"], on: true },
-  { key: "online_classes", label: "Online Classes", group: "Learning", pages: ["online-classes.html", "class-room.html"], on: false }
+  { key: "online_classes", label: "Online Classes", group: "Learning", pages: ["online-classes.html", "class-room.html"], on: false },
+  { key: "projects", label: "Submit a Project", group: "Learning", pages: ["projects.html"], on: false }
   // To add a function: add one line here (new ones start OFF). QS and BOQ ("coming soon") are handled below.
 ];
 (function () {
