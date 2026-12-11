@@ -1,4 +1,4 @@
-// GeoNEXA AI - PWA registration
+// GeoNEXA - PWA registration
 // Include this on every page (via <script src="./pwa-register.js"></script>)
 // right before the closing </body> tag.
 

@@ -1,4 +1,4 @@
-// GeoNEXA AI — site-wide appearance (theme, density, accent).
+// GeoNEXA — site-wide appearance (theme, density, accent).
 // Loaded synchronously in <head> on every page so the saved look is applied before first paint.
 // Source of truth: profiles.preferences.appearance (Settings → Appearance). A copy is cached in
 // localStorage so every page shows it instantly, and other open tabs update live.

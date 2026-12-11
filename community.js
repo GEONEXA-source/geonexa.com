@@ -1,4 +1,4 @@
-// GeoNEXA AI — public Community chat (needs supabase/community-and-features.sql)
+// GeoNEXA — public Community chat (needs supabase/community-and-features.sql)
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => { const d = document.createElement("div"); d.textContent = String(s ?? ""); return d.innerHTML; };

@@ -1,4 +1,4 @@
-// GeoNEXA AI — search a UPI → see that parcel's boundary on the map plus what's inside it
+// GeoNEXA — search a UPI → see that parcel's boundary on the map plus what's inside it
 // (elevation, land cover, soil…) and the GeoNEXA Engine's scores. Used by Map Explorer.
 (function () {
   var css = document.createElement("style");
@@ -100,7 +100,7 @@
     box.innerHTML = "<div class='pi-card'>" + head +
       "<h5>Inside this parcel</h5>" + (rows || "<div class='pi-note'>No map layers cover this parcel yet.</div>") + eng +
       (geo ? "" : "<div class='pi-note'>The parcel outline isn't available yet. Ask the admin to run <b>supabase/parcel-geometry.sql</b>.</div>") +
-      "<button class='pi-btn' type='button' id='piFull'>Full report with GeoNEXA AI</button></div>";
+      "<button class='pi-btn' type='button' id='piFull'>Full report with GeoNEXA</button></div>";
     var b = document.getElementById("piFull"); if (b) b.onclick = function () { if (window.handleAnalyze) handleAnalyze(); };
   }
   window.GX_PARCEL = { show: show, clear: function () { token++; clearCtx(); var b = document.getElementById("parcelIntel"); if (b) b.innerHTML = ""; } };

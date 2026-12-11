@@ -1,5 +1,5 @@
 var SAFE = (function(u){u=String(u||"");return /^https:\/\//i.test(u)?u.replace(/"/g,"%22").replace(/</g,"%3C").replace(/>/g,"%3E"):"";});
-// GeoNEXA AI — Dashboard logic
+// GeoNEXA — Dashboard logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 // ⚠️ Update this to your own Supabase project's Edge Function URL once deployed.
@@ -173,7 +173,7 @@ function applyProfileDisplay(email, profile) {
 
 function showWelcomeToast(firstName) {
   const toast = document.createElement("div");
-  toast.textContent = `👋 Welcome to GeoNEXA AI, ${firstName}!`;
+  toast.textContent = `👋 Welcome to GeoNEXA, ${firstName}!`;
   toast.style.cssText = `
     position:fixed;top:16px;left:50%;transform:translateX(-50%);
     background:#111722;border:1px solid #14b8a6;color:#e8edf2;

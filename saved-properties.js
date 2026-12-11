@@ -1,4 +1,4 @@
-// GeoNEXA AI — Saved Properties logic
+// GeoNEXA — Saved Properties logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 document.addEventListener("DOMContentLoaded", async () => {

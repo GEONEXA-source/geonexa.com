@@ -1,4 +1,4 @@
-// GeoNEXA AI — dependency-free PDF generator for GitHub Pages
+// GeoNEXA — dependency-free PDF generator for GitHub Pages
 // Creates a simple text PDF in the browser, so the Download PDF button
 // does not depend on a third-party CDN being reachable.
 (function (global) {

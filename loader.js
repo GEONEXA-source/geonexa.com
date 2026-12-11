@@ -1,4 +1,4 @@
-// GeoNEXA AI — Site-wide Loading Overlay (v5: real-work driven, shows once)
+// GeoNEXA — Site-wide Loading Overlay (v5: real-work driven, shows once)
 // Drop this one file into any page: <script src="loader.js"></script>
 //
 // Behavior — simple on purpose:
@@ -87,9 +87,9 @@
     @keyframes geonexaKeepUpright { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
     @keyframes geonexaPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 
-    #geonexaLoaderTextWrap { text-align: center; max-width: 280px; }
+    #geonexaLoaderTextWrap { text-align: center; max-width: 300px; }
     #geonexaLoaderBrand {
-      color: #4fe8ce; font-size: 11px; font-weight: 800; letter-spacing: .14em;
+      color: #4fe8ce; font-size: 11px; font-weight: 800; letter-spacing: .09em; line-height: 1.5;
       text-transform: uppercase; margin-bottom: 6px;
     }
     #geonexaLoaderText {
@@ -142,7 +142,7 @@
         </div>
       </div>
       <div id="geonexaLoaderTextWrap">
-        <div id="geonexaLoaderBrand">GeoNEXA AI</div>
+        <div id="geonexaLoaderBrand">GEONEXA GEO-SPATIAL &amp; FIELD SOLUTIONS LTD</div>
         <div id="geonexaLoaderText">Loading…</div>
         <div class="geonexa-progress"></div>
       </div>

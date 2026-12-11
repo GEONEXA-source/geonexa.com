@@ -1,4 +1,4 @@
-// GeoNEXA AI — Login logic
+// GeoNEXA — Login logic
 // Rate limiting (max attempts + lockout) is enforced in the database via
 // RPC functions — check_login_allowed / record_login_attempt. No Edge
 // Function involved, so URL/slug issues can't affect login.

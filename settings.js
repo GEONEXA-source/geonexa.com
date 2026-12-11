@@ -1,5 +1,5 @@
 var SAFE = (function(u){u=String(u||"");return /^https:\/\//i.test(u)?u.replace(/"/g,"%22").replace(/</g,"%3C").replace(/>/g,"%3E"):"";});
-// GeoNEXA AI — Settings page logic
+// GeoNEXA — Settings page logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 let currentUserId = null;

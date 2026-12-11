@@ -1,4 +1,4 @@
-// GeoNEXA AI — Messenger (shared by engineer-panel.html and messages.html)
+// GeoNEXA — Messenger (shared by engineer-panel.html and messages.html)
 // Needs config.js first (supabaseClient). Mount into <div id="messengerRoot">.
 //  • Engineers: an "Engineers Group" room (cadastral.engineer_messages) + private chats + client chats
 //  • Clients:   private chats with engineers (public.direct_messages)

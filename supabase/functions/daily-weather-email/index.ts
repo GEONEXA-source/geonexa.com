@@ -1,4 +1,4 @@
-// GeoNEXA AI — daily 6:00 AM (Rwanda time) weather email.
+// GeoNEXA — daily 6:00 AM (Rwanda time) weather email.
 // Triggered by pg_cron (see ../../daily-weather-email.sql). Sends through the
 // same Gmail account used for Supabase auth emails.
 //
@@ -108,13 +108,13 @@ function buildMessage(firstName: string, placeName: string, w: any) {
     `Good morning, ${firstName}!\n\nToday's weather in ${placeName} looks like this:\n\n` +
     rows.map(([k, v]) => `${k}: ${v}`).join("\n") +
     `\n\nTips:\n- ${tips.join("\n- ")}\n\n` +
-    `— GeoNEXA AI\nTurn this email off anytime: Settings → Notifications.`;
+    `— GeoNEXA\nTurn this email off anytime: Settings → Notifications.`;
 
   const html = `<!doctype html><html><body style="margin:0;background:#f3f6f8;font-family:Arial,Helvetica,sans-serif;color:#10202b;">
 <div style="max-width:520px;margin:0 auto;padding:20px;">
   <div style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e1e8ee;">
     <div style="background:linear-gradient(135deg,#0d9488,#22e0ab);padding:22px 24px;color:#06120e;">
-      <div style="font-size:12px;letter-spacing:.08em;font-weight:700;opacity:.8;">GEONEXA AI · DAILY WEATHER</div>
+      <div style="font-size:12px;letter-spacing:.08em;font-weight:700;opacity:.8;">GEONEXA · DAILY WEATHER</div>
       <div style="font-size:24px;font-weight:800;margin-top:6px;">Good morning, ${esc(firstName)}! ${icon}</div>
       <div style="font-size:14px;margin-top:6px;">Today's weather in <b>${esc(placeName)}</b> looks like this:</div>
     </div>
@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
     const { subject, text, html } = buildMessage(first, w.name, w.data);
     try {
       await client.send({
-        from: `GeoNEXA AI <${Deno.env.get("GMAIL_USER")}>`,
+        from: `GeoNEXA <${Deno.env.get("GMAIL_USER")}>`,
         to: r.email,
         subject,
         content: text,

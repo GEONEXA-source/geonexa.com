@@ -1,4 +1,4 @@
-// GeoNEXA AI — drawing analysis + Bill of Quantities (needs edge function boq-ai and supabase/boq.sql)
+// GeoNEXA — drawing analysis + Bill of Quantities (needs edge function boq-ai and supabase/boq.sql)
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => { const d = document.createElement("div"); d.textContent = String(s ?? ""); return d.innerHTML; };

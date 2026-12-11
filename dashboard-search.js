@@ -13,7 +13,7 @@
     ["QS Tracker", "qs-tracker.html", "quantity surveying budget progress cost"],
     ["BOQ & Drawing AI", "boq.html", "boq bill quantities drawings estimate"],
     ["Alerts", "alerts.html", "alerts notifications disputes risk"],
-    ["GeoNEXA AI", "ai-assistant.html", "ai assistant ask chat question"],
+    ["GeoNEXA", "ai-assistant.html", "ai assistant ask chat question"],
     ["Community", "community.html", "community public chat group"],
     ["Messages", "messages.html", "messages chat inbox"],
     ["Subscription", "subscription.html", "plan billing pay upgrade price weekly monthly annual"],

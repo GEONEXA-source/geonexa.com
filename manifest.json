@@ -1,7 +1,7 @@
 {
-  "name": "GEONEXA AI",
+  "name": "GEONEXA",
   "short_name": "GEONEXA",
-  "description": "GEONEXA AI Geospatial Intelligence Platform",
+  "description": "GEONEXA Geospatial Intelligence Platform",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

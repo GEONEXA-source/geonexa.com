@@ -1,4 +1,4 @@
-// GeoNEXA AI — tap a profile photo to see it full size (tap anywhere or press Esc to close).
+// GeoNEXA — tap a profile photo to see it full size (tap anywhere or press Esc to close).
 (function () {
   if (window.__gxPhoto) return; window.__gxPhoto = 1;
   var css = document.createElement("style");

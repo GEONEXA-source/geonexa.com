@@ -65,19 +65,19 @@ async function init(){
 
   if(!subscribed){
     document.getElementById("planBadge").textContent = plan === "weekly"
-      ? "Weekly plan — GeoNEXA AI needs Monthly or Annual"
+      ? "Weekly plan — GeoNEXA needs Monthly or Annual"
       : "Free plan — subscription required";
-    showLocked("GeoNEXA AI is available on Monthly, Annual, and Institution plans. Weekly and free accounts don't include AI access.");
+    showLocked("GeoNEXA is available on Monthly, Annual, and Institution plans. Weekly and free accounts don't include AI access.");
     return;
   }
 
-  document.getElementById("planBadge").textContent = isAdmin ? "✓ Admin — full AI access" : `✓ ${PLAN_CONFIG[plan].label} plan — GeoNEXA AI access`;
+  document.getElementById("planBadge").textContent = isAdmin ? "✓ Admin — full AI access" : `✓ ${PLAN_CONFIG[plan].label} plan — GeoNEXA access`;
   document.getElementById("workspace").style.display="grid";
   document.getElementById("chatForm").addEventListener("submit",sendMessage);
   document.getElementById("reportBtn").addEventListener("click",generateReport);
  }catch(err){
   if(window.hideLoader)hideLoader();
-  console.error("GeoNEXA AI init failed:",err);
+  console.error("GeoNEXA init failed:",err);
   showLocked("Something went wrong loading this page: "+(err.message||err)+". Try refreshing.");
  }
 }

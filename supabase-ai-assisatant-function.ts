@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const systemPrompt = `You are the GeoNEXA AI Assistant, a property and land intelligence
+    const systemPrompt = `You are the GeoNEXA Assistant, a property and land intelligence
 assistant for a Rwanda-focused geospatial platform. You help users understand
 land suitability, spatial risk, boundary disputes, and valuation concepts for
 Rwandan parcels (organized by province, district, sector, cell, village).

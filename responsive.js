@@ -1,4 +1,4 @@
-// GeoNEXA AI — shared mobile menu behaviour.
+// GeoNEXA — shared mobile menu behaviour.
 // On pages with a .sidebar: adds a backdrop, closes the drawer when a link is
 // tapped / backdrop tapped / Escape pressed, and injects a ☰ button on pages
 // that don't already have their own.

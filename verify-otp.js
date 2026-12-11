@@ -1,5 +1,5 @@
 
-// GeoNEXA AI — Signup OTP verification
+// GeoNEXA — Signup OTP verification
 // Requires: Supabase Dashboard → Authentication → Email Templates →
 // "Confirm signup" must include {{ .Token }} somewhere in the body
 // (e.g. "Your GeoNEXA verification code is {{ .Token }}"), otherwise

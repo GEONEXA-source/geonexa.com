@@ -1,4 +1,4 @@
-/* GeoNEXA AI — site-wide language switcher (English / Kinyarwanda / Français).
+/* GeoNEXA — site-wide language switcher (English / Kinyarwanda / Français).
    Translates by matching visible English text against GX_DICT (i18n-dict.js), so no per-page markup is needed.
    Works on text nodes, placeholders, titles and aria-labels, and keeps up with content the pages add later. */
 (function () {

@@ -1,4 +1,4 @@
-// GeoNEXA AI — session guard for every signed-in page.
+// GeoNEXA — session guard for every signed-in page.
 // Sends the person back to the login page when they sign out (in any tab), when the session ends,
 // when they press Back after logging out, or after 30 minutes without activity (also counted while the site was closed).
 (function () {

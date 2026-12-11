@@ -1,4 +1,4 @@
-/* GeoNEXA AI — glassy OTP look + animations (verify-otp.html, reset-password.html) */
+/* GeoNEXA — glassy OTP look + animations (verify-otp.html, reset-password.html) */
 body.gx-glass { position: relative; overflow: hidden; }
 body.gx-glass::before, body.gx-glass::after {
   content: ""; position: fixed; z-index: 0; border-radius: 50%; filter: blur(70px); pointer-events: none;

@@ -1,4 +1,4 @@
-// GeoNEXA AI — check a class payment with the provider, then give the seat.
+// GeoNEXA — check a class payment with the provider, then give the seat.
 // Deploy: supabase functions deploy class-pay-verify      Uses the same FLW_SECRET_KEY secret.
 const ALLOWED = ["https://geonexa-source.github.io", "https://geonexa01network.vercel.app", "https://geonexa.org", "https://www.geonexa.org"];
 let ORIGIN = ALLOWED[0];

@@ -1,4 +1,4 @@
-// GeoNEXA AI — Reports page logic
+// GeoNEXA — Reports page logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 const FREE_PREVIEW_RATIO = 0.4; // non-subscribers see this fraction of each report list

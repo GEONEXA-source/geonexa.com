@@ -1,4 +1,4 @@
-// GeoNEXA AI — tells the admin Live Monitor what is happening (sign-ins, sign-ups, page views, suspicious input).
+// GeoNEXA — tells the admin Live Monitor what is happening (sign-ins, sign-ups, page views, suspicious input).
 // It never sends passwords, emails or message text: accounts are shown as a short one-way code.
 (function () {
   var sb = null, sent = {};

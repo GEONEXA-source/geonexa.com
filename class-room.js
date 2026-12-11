@@ -1,4 +1,4 @@
-// GeoNEXA AI — live class room (video, screen share, chat, raised hands). Video runs on LiveKit.
+// GeoNEXA — live class room (video, screen share, chat, raised hands). Video runs on LiveKit.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };

@@ -228,14 +228,14 @@
 
   /* ---------- app help: answers about GeoNEXA itself, no AI call needed ---------- */
   var KB = [
-    { k: /plan|subscri|price|pay|upgrade|monthly|annual|weekly|institution/, a: "Open Subscription from the menu to compare plans. Monthly, Annual and Institution plans include GeoNEXA AI and full PDF reports. Weekly and Free do not include GeoNEXA AI.", link: ["subscription.html", "View plans"] },
+    { k: /plan|subscri|price|pay|upgrade|monthly|annual|weekly|institution/, a: "Open Subscription from the menu to compare plans. Monthly, Annual and Institution plans include GeoNEXA and full PDF reports. Weekly and Free do not include GeoNEXA.", link: ["subscription.html", "View plans"] },
     { k: /profile (photo|picture|pic)|avatar|my photo|upload (a )?photo|change (my )?photo/, a: "Go to Settings → Account and tap Upload photo (or tap your picture). Your photo is cropped to a circle. Use Remove to go back to your initial.", link: ["settings.html", "Open Settings"] },
     { k: /language|kinyarwanda|french|fran[cç]ais|translate/, a: "Settings → Appearance → Language. Choose English, Kinyarwanda or Français, then press Save preferences. The whole site changes after you save.", link: ["settings.html", "Open Settings"] },
     { k: /glass|theme|dark mode|light mode|appearance|colou?r|density/, a: "Settings → Appearance lets you pick the theme, density and Glass mode. Press Save appearance to apply it across the whole site.", link: ["settings.html", "Open Settings"] },
     { k: /raster|layer|ecomapper|legend|slope map|flood map/, a: "In Map Explorer tap the Layers button (top right of the map). Switch a layer on, pick colours or 5 classes, and tap the map to read its value in plain words. Admins add layers in the Admin panel → Raster layers.", link: ["map-explorer.html", "Open Map Explorer"] },
     { k: /measure|distance|area of|satellite|basemap|map style/, a: "In Map Explorer use the right-hand toolbar: Map style (Street, Satellite, Terrain, Dark), My location, Measure (tap points for distance and area) and Back to Rwanda.", link: ["map-explorer.html", "Open Map Explorer"] },
-    { k: /map|search (a )?(place|upi)|find (a )?(plot|parcel|upi)|upi/, a: "Open Map Explorer, search a UPI, sector or place, or tap the map. Then choose Analyze with GeoNEXA AI to get the plot score, risks and design brief.", link: ["map-explorer.html", "Open Map Explorer"] },
-    { k: /report|pdf|download/, a: "After GeoNEXA AI analyses a plot, press Generate PDF Report. Paid plans get the full report and download. Free accounts see a 40% preview.", link: ["reports.html", "My reports"] },
+    { k: /map|search (a )?(place|upi)|find (a )?(plot|parcel|upi)|upi/, a: "Open Map Explorer, search a UPI, sector or place, or tap the map. Then choose Analyze with GeoNEXA to get the plot score, risks and design brief.", link: ["map-explorer.html", "Open Map Explorer"] },
+    { k: /report|pdf|download/, a: "After GeoNEXA analyses a plot, press Generate PDF Report. Paid plans get the full report and download. Free accounts see a 40% preview.", link: ["reports.html", "My reports"] },
     { k: /save(d)? (a )?(property|plot|parcel)|bookmark|favou?rite/, a: "Saved Properties keeps the plots you picked. Open it from the menu to review or analyse them again.", link: ["saved-properties.html", "Saved properties"] },
     { k: /notaire|notary|land sale|sell (my )?land|buy land|marketplace/, a: "Marketplace lists plots for sale, and Notaires connects you with verified notaires who handle the transaction.", link: ["marketplace.html", "Open Marketplace"] },
     { k: /engineer|surveyor|hire|professional/, a: "Engineers lists verified engineers and surveyors you can contact. Professionals set up their profile in Professional profile setup.", link: ["engineers.html", "Find engineers"] },
@@ -245,7 +245,7 @@
     { k: /password|forgot|reset|can'?t log|cannot log|login|sign in/, a: "On the login page choose Forgot password. A code is sent to your email, then you set a new password.", link: ["login.html", "Login page"] },
     { k: /sign ?up|register|create (an )?account|verify|otp|code/, a: "Create an account on the Sign up page. We email a 6-digit code to verify it. Check spam if it doesn't arrive.", link: ["signup.html", "Sign up"] },
     { k: /contact|support|help|whatsapp|email us|facebook|instagram/, a: "Reach us from the About page: email, Facebook, Instagram and X.", link: ["about.html", "About GeoNEXA"] },
-    { k: /what is geonexa|about geonexa|who (made|built|founded)|co-?founder|team/, a: "GeoNEXA AI is a Rwandan land-intelligence platform built by University of Rwanda students in Surveying and Geomatics. See the About page for the co-founders.", link: ["about.html", "About GeoNEXA"] },
+    { k: /what is geonexa|about geonexa|who (made|built|founded)|co-?founder|team/, a: "GeoNEXA is a Rwandan land-intelligence platform built by University of Rwanda students in Surveying and Geomatics. See the About page for the co-founders.", link: ["about.html", "About GeoNEXA"] },
     { k: /how (do|does|can).*(score|rate|rating|engine|work)|your (score|engine)/, a: "The GeoNEXA Engine scores a plot for building, farming and investment using its zoning, size, and the data layers (slope, hazards, vegetation, water). Every point added or removed is shown in the Why list, so you can check it." }
   ];
   function answerApp(q) {
@@ -266,7 +266,7 @@
     var app = null, ql = String(q || "").toLowerCase();
     for (var i = 0; i < KB.length; i++) if (KB[i].k.test(ql)) { app = KB[i]; break; }
     if (app) return note + app.a + (app.link ? "\nOpen: " + app.link[0] : "");
-    if (wantsAssessment(q) && !hasLocation) return note + "To assess a plot, pick it first: open Map Explorer, search the UPI or tap the plot, then choose Analyze with GeoNEXA AI. I'll give you the scores, risks, design brief and cost.";
+    if (wantsAssessment(q) && !hasLocation) return note + "To assess a plot, pick it first: open Map Explorer, search the UPI or tap the plot, then choose Analyze with GeoNEXA. I'll give you the scores, risks, design brief and cost.";
     return note + "I can still help with: scoring a plot for building, farming or investment (pick one in Map Explorer first), explaining risks and design, rough cost, and using GeoNEXA (plans, photo, language, layers, reports, messages). Try asking one of those.";
   }
 

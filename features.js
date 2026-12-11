@@ -1,4 +1,4 @@
-// GeoNEXA AI — feature switches. Needs config.js (supabaseClient).
+// GeoNEXA — feature switches. Needs config.js (supabaseClient).
 // Every function of the site is listed ONCE below. The admin panel shows this list, so a function added here appears there at once
 // (new ones start OFF: only admins and chosen test accounts can see them, until the admin turns them ON for everyone).
 window.GX_REGISTRY = [

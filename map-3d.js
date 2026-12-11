@@ -1,4 +1,4 @@
-// GeoNEXA AI — 3D view for Map Explorer: tilt the map over real terrain (hills and valleys),
+// GeoNEXA — 3D view for Map Explorer: tilt the map over real terrain (hills and valleys),
 // with satellite imagery and the parcel outlines. Press the 3D button again to go back to 2D.
 (function () {
   var LIB_JS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js", "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"];
@@ -60,6 +60,26 @@
     gl.addLayer({ id: "oth-line", type: "line", source: "oth", paint: { "line-color": "#ffe14d", "line-width": 1.4 } });
     gl.addLayer({ id: "sel-3d", type: "fill-extrusion", source: "sel", paint: { "fill-extrusion-color": "#ff8c00", "fill-extrusion-height": 10, "fill-extrusion-opacity": 0.78 } });
     gl.addLayer({ id: "sel-line", type: "line", source: "sel", paint: { "line-color": "#ff8c00", "line-width": 3 } });
+  }
+
+  // administrative boundaries (same data as the 2D map), draped on the terrain
+  var bAdded = {};
+  function syncBounds() {
+    var B = window.GX_BOUNDS; if (!B || !gl || !gl.isStyleLoaded()) return;
+    var gb = gl.getBounds(), lb = L.latLngBounds([gb.getSouth(), gb.getWest()], [gb.getNorth(), gb.getEast()]).pad(0.15), z = gl.getZoom() + 1, on = B.on();
+    B.levels.forEach(function (l) {
+      var show = on[l.k] && z >= l.min;
+      Object.keys(bAdded).forEach(function (id) { if (bAdded[id] === l.k && gl.getLayer(id)) gl.setLayoutProperty(id, "visibility", show ? "visible" : "none"); });
+      if (!show) return;
+      B.files(l, lb).then(function (urls) { urls.forEach(function (u) {
+        var id = "b-" + u; if (bAdded[id] !== undefined) return; bAdded[id] = l.k;
+        B.get(u).then(function (g) {
+          if (!gl || gl.getSource(id)) return;
+          gl.addSource(id, { type: "geojson", data: g });
+          gl.addLayer({ id: id, type: "line", source: id, layout: { "line-join": "round" }, paint: { "line-color": l.c, "line-width": l.w, "line-opacity": 0.95, "line-dasharray": l.dash ? l.dash.split(" ").map(function (x) { return +x / l.w; }) : [1, 0] } });
+        }).catch(function () { delete bAdded[id]; });
+      }); }).catch(function () {});
+    });
   }
   function setTerrain() { gl.setTerrain({ source: "dem", exaggeration: exag }); }
 
@@ -125,7 +145,7 @@
     var first = true;
     gl.on("idle", function () { if (first) { first = false; note.textContent = "3D view. Drag to rotate, pinch to zoom, two fingers up/down to tilt. Data layers (rasters) show in 2D."; hush(); setTimeout(function () { note.style.display = "none"; }, 7000); } });
     gl.on("load", function () {
-      addOverlays(); setTerrain();
+      addOverlays(); setTerrain(); syncBounds(); gl.on("moveend", syncBounds); window.addEventListener("gx-bounds", syncBounds);
       if (typeof currentSelection !== "undefined" && currentSelection) marker = new maplibregl.Marker({ color: "#ff8c00" }).setLngLat([currentSelection.lng, currentSelection.lat]).addTo(gl);
       wire(); hush();
     });

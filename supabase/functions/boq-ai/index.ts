@@ -1,4 +1,4 @@
-// GeoNEXA AI — reads building drawings and drafts a Bill of Quantities (quantities only, no prices).
+// GeoNEXA — reads building drawings and drafts a Bill of Quantities (quantities only, no prices).
 // Deploy:  supabase functions deploy boq-ai
 // Secret:  supabase secrets set GEMINI_API_KEY=your_key      (optional: GEMINI_MODEL, default gemini-flash-latest)
 // Only our own sites may call this function from a browser.

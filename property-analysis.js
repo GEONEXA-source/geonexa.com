@@ -1,4 +1,4 @@
-// GeoNEXA AI — Property Analysis logic
+// GeoNEXA — Property Analysis logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 let savedGids = new Set();

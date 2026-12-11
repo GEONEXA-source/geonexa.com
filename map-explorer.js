@@ -1,4 +1,4 @@
-// GeoNEXA AI — Map Explorer logic
+// GeoNEXA — Map Explorer logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 let explorerMap = null;

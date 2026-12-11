@@ -1,11 +1,11 @@
-// GeoNEXA AI — Live Monitor. Heartbeat line, vital signs, database pulse, attack watch.
+// GeoNEXA — Live Monitor. Heartbeat line, vital signs, database pulse, attack watch.
 // Truth rules: the line only spikes for real events; if the database stops answering the line goes flat and red.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; };
   var sb = null, snap = null, level = "normal", dbOk = true, dbHist = [], lastBeatPoll = 0, soundOn = false, rt = "off", fails = 0, lastFail = null, okSince = Date.now();
   var KIND = {
-    page_view: ["viewed a page", "#35d0ff", "◦", .28], search: ["searched", "#35d0ff", "⌕", .3], ai_request: ["asked GeoNEXA AI", "#a78bfa", "✦", .5],
+    page_view: ["viewed a page", "#35d0ff", "◦", .28], search: ["searched", "#35d0ff", "⌕", .3], ai_request: ["asked GeoNEXA", "#a78bfa", "✦", .5],
     login_ok: ["signed in", "#19f58b", "→", .6], logout: ["signed out", "#6f8394", "←", .4], signup: ["new sign-up", "#19f58b", "+", .85],
     map_3d: ["opened 3D map", "#35d0ff", "◈", .4], navigation: ["asked for directions", "#35d0ff", "➤", .4],
     otp_requested: ["asked for a code", "#ffb020", "✉", .6], password_reset: ["password reset", "#ffb020", "✉", .6],
@@ -156,7 +156,7 @@
       pulse(.22, false);
       if (level === "critical" && prev !== "critical") { beep(180, 500, .09); }
       $("lvl").className = "pill " + level; $("lvl").textContent = level === "normal" ? "● Normal" : level === "elevated" ? "▲ Elevated" : "⚠ Possible attack";
-      document.title = (level === "critical" ? "⚠ ATTACK? " : "") + "Live Monitor — GeoNEXA AI";
+      document.title = (level === "critical" ? "⚠ ATTACK? " : "") + "Live Monitor — GeoNEXA";
       if (rt === "off") setConn("poll");
     } catch (e) {
       dbOk = false; fails++; lastFail = new Date(); dbHist.push(null); setConn("off");

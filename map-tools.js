@@ -1,4 +1,4 @@
-// GeoNEXA AI — Map Explorer smart controls: basemaps, locate me, measure, reset view, live coordinates.
+// GeoNEXA — Map Explorer smart controls: basemaps, locate me, measure, reset view, live coordinates.
 // One toolbar on the right; other scripts (raster-layers.js) add their buttons with GX_TOOLS.add().
 (function () {
   var I = {

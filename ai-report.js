@@ -46,7 +46,7 @@ function downloadPDF() {
   if (!window.GeoNexaPDF) { alert("PDF engine is still loading. Please try again."); return; }
   const loc = payload.location || {};
   const blob = GeoNexaPDF.makePDF(
-    "GeoNEXA AI Analysis Report",
+    "GeoNEXA Analysis Report",
     [
       `Location: ${loc.label || "Not specified"}`,
       `Coordinates: ${loc.lat != null ? Number(loc.lat).toFixed(5) : "—"}, ${loc.lng != null ? Number(loc.lng).toFixed(5) : "—"}`,

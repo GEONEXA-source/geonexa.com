@@ -1,4 +1,4 @@
-// GeoNEXA AI — Signup logic
+// GeoNEXA — Signup logic
 
 const signupForm = document.getElementById("signupForm");
 const formStatus = document.getElementById("formStatus");

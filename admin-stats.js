@@ -1,4 +1,4 @@
-// GeoNEXA AI — admin statistics + health check.
+// GeoNEXA — admin statistics + health check.
 // Built so that nothing can take the whole page down: every number and every check is loaded on its own,
 // a failure only marks that one tile red, and a missing database function falls back to direct counts.
 (function () {

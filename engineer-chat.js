@@ -1,5 +1,5 @@
 var SAFE = (function(u){u=String(u||"");return /^https:\/\//i.test(u)?u.replace(/"/g,"%22").replace(/</g,"%3C").replace(/>/g,"%3E"):"";});
-// GeoNEXA AI — Engineer Community Chat
+// GeoNEXA — Engineer Community Chat
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 let session = null;

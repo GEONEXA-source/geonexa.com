@@ -1,4 +1,4 @@
-// GeoNEXA AI — Alerts logic
+// GeoNEXA — Alerts logic
 // Requires config.js to be loaded first (it defines `supabaseClient`)
 
 let allAlerts = [];

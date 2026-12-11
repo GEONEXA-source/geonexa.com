@@ -1,4 +1,4 @@
-// GeoNEXA AI — Map Explorer: smart raster layers (Cloud Optimized GeoTIFF on Cloudflare R2).
+// GeoNEXA — Map Explorer: smart raster layers (Cloud Optimized GeoTIFF on Cloudflare R2).
 // Layer list comes from Supabase table `raster_layers`. Files are read in small pieces (HTTP Range),
 // so a 690 MB COG never downloads in full. This version adds: colour styles, 5-class view, legend,
 // automatic value range, click-to-read values with a plain-language meaning, and categorical (class) maps.

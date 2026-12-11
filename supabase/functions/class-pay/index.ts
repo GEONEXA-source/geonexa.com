@@ -1,4 +1,4 @@
-// GeoNEXA AI — start paying for ONE class (separate from the subscription).
+// GeoNEXA — start paying for ONE class (separate from the subscription).
 // Deploy: supabase functions deploy class-pay      Secret: supabase secrets set FLW_SECRET_KEY=FLWSECK-...
 const ALLOWED = ["https://geonexa-source.github.io", "https://geonexa01network.vercel.app", "https://geonexa.org", "https://www.geonexa.org"];
 let ORIGIN = ALLOWED[0];

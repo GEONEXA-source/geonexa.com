@@ -1,4 +1,4 @@
-// GeoNEXA AI — basic form safety: every text box gets a sensible length limit (unless the page set one),
+// GeoNEXA — basic form safety: every text box gets a sensible length limit (unless the page set one),
 // and links that open a new tab can't control the page that opened them.
 (function () {
   function fix(root) {

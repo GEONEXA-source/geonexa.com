@@ -1,4 +1,4 @@
-// GeoNEXA AI — Supabase config
+// GeoNEXA — Supabase config
 // Replace these with your actual project values.
 // Find them in Supabase Dashboard → Project Settings → API
 

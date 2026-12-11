@@ -1,4 +1,4 @@
-// GeoNEXA AI — Quantity Surveying workspace (measurement → estimate → BOQ, tenders, cost control)
+// GeoNEXA — Quantity Surveying workspace (measurement → estimate → BOQ, tenders, cost control)
 // Data stays on this device (localStorage) so it works offline; the BOQ page can save to your account.
 (function () {
   var $ = function (id) { return document.getElementById(id); };

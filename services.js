@@ -1,9 +1,9 @@
-// GeoNEXA AI — Our Services: the company's activities, what is live, and a request form for the rest.
+// GeoNEXA — Our Services: the company's activities, what is live, and a request form for the rest.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; };
   var S = [
-    { k: "ai", t: "Artificial Intelligence and Software", d: "AI-powered software, digital platforms, applications and technology solutions.", st: "live", link: ["ai-assistant.html", "Open GeoNEXA AI"] },
+    { k: "ai", t: "Artificial Intelligence and Software", d: "AI-powered software, digital platforms, applications and technology solutions.", st: "live", link: ["ai-assistant.html", "Open GeoNEXA"] },
     { k: "gis", t: "Geographic Information Systems (GIS)", d: "Geospatial data management, digital mapping, spatial analysis and location intelligence.", st: "live", link: ["map-explorer.html", "Open the map"] },
     { k: "survey", t: "Land Surveying and Field Services", d: "Land, topographical and GPS/GNSS surveys, mapping, land measurement and related field services.", st: "request", note: "Subject to applicable professional licensing and regulatory requirements.", link: ["engineers.html", "Find a surveyor"] },
     { k: "land", t: "Land Intelligence and Real Estate Technology", d: "Digital solutions for land information, property analysis, land risk assessment and real estate intelligence.", st: "live", link: ["property-analysis.html", "Analyse a property"] },
@@ -24,7 +24,7 @@
         (s.note ? "<div class='muted' style='margin-top:6px'>" + esc(s.note) + "</div>" : "") +
         "<div class='acts' style='margin-top:10px'>" + (s.link ? "<a class='b g s' href='" + s.link[0] + "'>" + esc(s.link[1]) + "</a>" : "") +
         "<button class='b s' data-k='" + s.k + "' type='button'>" + (s.st === "soon" ? "Tell me when it opens" : "Request this service") + "</button></div></div>";
-    }).join("") + "</div><p class='muted' style='margin-top:14px'>GEONEXA AI LTD may undertake other lawful activities related to its objectives, subject to applicable laws, professional requirements and regulatory approvals.</p>" +
+    }).join("") + "</div><p class='muted' style='margin-top:14px'>GEONEXA GEO-SPATIAL &amp; FIELD SOLUTIONS LTD may undertake other lawful activities related to its objectives, subject to applicable laws, professional requirements and regulatory approvals.</p>" +
       "<div id='srModal' style='display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px'><div class='card' style='max-width:440px;width:100%;margin:0'><h2 id='srTitle'></h2><label>What do you need?</label><textarea id='srMsg' rows='4' maxlength='1500' style='width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--panel-alt);color:var(--text);font:inherit;font-size:13px' placeholder='Tell us about your project, place and timing'></textarea><div style='height:8px'></div><label>Phone or email to reach you</label><input id='srContact' maxlength='200'><p class='muted' id='srErr' style='color:#f87171;min-height:16px'></p><div class='acts'><button class='b' id='srSend' type='button'>Send request</button><button class='b g' id='srCancel' type='button'>Cancel</button></div></div></div>";
     document.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { open(b.dataset.k); }; });
     $("srCancel").onclick = close; $("srSend").onclick = send;

@@ -1,4 +1,4 @@
-// GeoNEXA AI — admin pages stay hidden until the server confirms the visitor is an admin.
+// GeoNEXA — admin pages stay hidden until the server confirms the visitor is an admin.
 // (The real protection is in the database; this stops the page from showing to anyone else.)
 (function () {
   var st = document.createElement("style"); st.id = "gxAdminHide"; st.textContent = "html{visibility:hidden!important}";

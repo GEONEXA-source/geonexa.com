@@ -1,4 +1,4 @@
-/* GeoNEXA AI — glass messenger (Engineer Panel + client Messages page) */
+/* GeoNEXA — glass messenger (Engineer Panel + client Messages page) */
 .m-app {
   --m-in: #8fd6e8; --m-out: #7fe39b; --m-ink: #0b1a22;
   position: relative; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px;

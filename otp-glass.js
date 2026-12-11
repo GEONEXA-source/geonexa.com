@@ -1,4 +1,4 @@
-// GeoNEXA AI — drives the glassy OTP animations (filled / checking / success / error).
+// GeoNEXA — drives the glassy OTP animations (filled / checking / success / error).
 (function () {
   function init() {
     var row = document.querySelector(".otp-row");

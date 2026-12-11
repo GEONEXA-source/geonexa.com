@@ -1,4 +1,4 @@
-// GeoNEXA AI — who is online. Uses Supabase Realtime presence (live) + profiles.last_seen_at (for "last seen").
+// GeoNEXA — who is online. Uses Supabase Realtime presence (live) + profiles.last_seen_at (for "last seen").
 // Respects Settings → "Show when I'm online" (off = you don't appear and can't see others' last seen).
 (function () {
   if (window.GX_PRESENCE) return;

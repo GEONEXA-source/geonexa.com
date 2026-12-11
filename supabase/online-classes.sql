@@ -5,7 +5,7 @@ create table if not exists public.training_classes (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(title) between 3 and 140),
   description text check (char_length(description) <= 2000),
-  host_name text not null default 'GeoNEXA AI',
+  host_name text not null default 'GeoNEXA',
   host_id uuid references auth.users(id) on delete set null,
   starts_at timestamptz not null,
   duration_min int not null default 90 check (duration_min between 15 and 480),

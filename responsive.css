@@ -1,4 +1,4 @@
-/* GeoNEXA AI — shared responsive layer.
+/* GeoNEXA — shared responsive layer.
    Loaded LAST on every page so it can safely override page styles.
    Breakpoints: phone <= 560px, tablet/phone drawer <= 820px, small laptop <= 1100px. */
 

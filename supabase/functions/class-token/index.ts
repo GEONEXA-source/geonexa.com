@@ -1,4 +1,4 @@
-// GeoNEXA AI — gives a person a key to the live room, only if they paid (or host the class).
+// GeoNEXA — gives a person a key to the live room, only if they paid (or host the class).
 // Deploy: supabase functions deploy class-token
 // Secrets: supabase secrets set LIVEKIT_URL=wss://YOUR-PROJECT.livekit.cloud LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=...
 const ALLOWED = ["https://geonexa-source.github.io", "https://geonexa01network.vercel.app", "https://geonexa.org", "https://www.geonexa.org"];

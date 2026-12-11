@@ -1,4 +1,4 @@
-// GeoNEXA AI — page transition (fade) (leaving side). Entering side is CSS in responsive.css.
+// GeoNEXA — page transition (fade) (leaving side). Entering side is CSS in responsive.css.
 (function () {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var root = document.documentElement;

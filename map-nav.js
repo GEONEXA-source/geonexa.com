@@ -1,4 +1,4 @@
-// GeoNEXA AI — Directions and live navigation for Map Explorer.
+// GeoNEXA — Directions and live navigation for Map Explorer.
 // Route from "my location" (or any point) to the selected plot/place, by car, bike or on foot,
 // with step-by-step directions, live follow-me mode with spoken turns, and "Open in Google Maps".
 (function () {

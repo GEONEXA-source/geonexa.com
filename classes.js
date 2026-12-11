@@ -1,4 +1,4 @@
-// GeoNEXA AI — Online Classes: list, pay per class, create (admin).
+// GeoNEXA — Online Classes: list, pay per class, create (admin).
 (function () {
   "use strict";
   var sb = null, list = [], payFor = null, polling = null;
@@ -85,7 +85,7 @@
     var t = $("nTitle").value.trim(), w = $("nWhen").value, m = $("nMsg");
     if (t.length < 3) return msg(m, "Give the class a title.", "err");
     if (!w) return msg(m, "Choose the start time.", "err");
-    var row = { title: t, description: $("nDesc").value.trim() || null, host_name: $("nHost").value.trim() || "GeoNEXA AI", starts_at: new Date(w).toISOString(),
+    var row = { title: t, description: $("nDesc").value.trim() || null, host_name: $("nHost").value.trim() || "GeoNEXA", starts_at: new Date(w).toISOString(),
       duration_min: parseInt($("nDur").value, 10) || 90, capacity: parseInt($("nSeats").value, 10) || 50, price_rwf: Math.max(0, parseInt($("nPrice").value, 10) || 0) };
     var me = await sb.auth.getUser(); row.host_id = me.data && me.data.user ? me.data.user.id : null;
     $("nGo").disabled = true; var r = await sb.from("training_classes").insert(row); $("nGo").disabled = false;
