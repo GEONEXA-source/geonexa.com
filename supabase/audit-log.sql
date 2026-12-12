@@ -1,6 +1,6 @@
 -- GeoNEXA — Admin audit log: who changed what, and when. Run once in the Supabase SQL Editor (safe to run again).
 -- Needs gx_is_admin() (already there). Tables that do not exist yet are skipped; run this again after adding them.
--- Records: role / account-status / plan changes, function ON/OFF, test accounts, project decisions, class status changes.
+-- Records: role / account-status / subscription changes, account deletion, maintenance mode, function ON/OFF, test accounts, project decisions, class status changes.
 
 create table if not exists public.admin_audit_log (
   id bigserial primary key,
@@ -42,11 +42,31 @@ $$;
 create or replace function public.gx_audit_profiles() returns trigger language plpgsql security definer set search_path = public as $$
 declare d jsonb; lbl text; act text;
 begin
-  d := public.gx_audit_diff(to_jsonb(old), to_jsonb(new), '^(role|user_type|is_active|active|status|banned|suspended|deactivated.*|premium.*|plan.*|subscription.*|verified.*|is_verified)$');
+  d := public.gx_audit_diff(to_jsonb(old), to_jsonb(new), '^(role|user_type|is_active|is_subscribed|is_owner|is_admin|is_banned|is_deactivated|is_verified|active|status|banned|suspended|deactivated.*|premium.*|plan.*|subscription.*|verified.*)$');
   if d = '{}'::jsonb then return new; end if;
   lbl := coalesce(to_jsonb(new)->>'full_name', to_jsonb(new)->>'name', to_jsonb(new)->>'email', new.id::text);
-  act := case when d ? 'role' or d ? 'user_type' then 'role_changed' else 'account_changed' end;
+  act := case when d ? 'role' or d ? 'user_type' or d ? 'is_owner' or d ? 'is_admin' then 'role_changed'
+              when d ? 'is_subscribed' or d ? 'subscription_expires_at' then 'subscription_changed'
+              else 'account_changed' end;
   perform public.gx_audit(act, 'user', new.id::text, lbl, d);
+  return new;
+end $$;
+
+-- account deleted (the admin panel's Delete button removes the profile through a cascade)
+create or replace function public.gx_audit_profile_deleted() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform public.gx_audit('account_deleted', 'user', old.id::text,
+    coalesce(to_jsonb(old)->>'full_name', to_jsonb(old)->>'name', to_jsonb(old)->>'email', old.id::text),
+    jsonb_build_object('role', to_jsonb(old)->>'role'));
+  return old;
+end $$;
+
+-- maintenance mode switched
+create or replace function public.gx_audit_site() returns trigger language plpgsql security definer set search_path = public as $$
+declare d jsonb;
+begin
+  d := public.gx_audit_diff(to_jsonb(old), to_jsonb(new), '^(maintenance_mode|maintenance_message)$');
+  if d <> '{}'::jsonb then perform public.gx_audit('maintenance_changed', 'site', 'site_settings', 'Maintenance mode', d); end if;
   return new;
 end $$;
 
@@ -96,6 +116,14 @@ do $$ begin
   if to_regclass('public.profiles') is not null then
     drop trigger if exists gx_audit_t on public.profiles;
     create trigger gx_audit_t after update on public.profiles for each row execute function public.gx_audit_profiles();
+  end if;
+  if to_regclass('public.profiles') is not null then
+    drop trigger if exists gx_audit_del on public.profiles;
+    create trigger gx_audit_del after delete on public.profiles for each row execute function public.gx_audit_profile_deleted();
+  end if;
+  if to_regclass('public.site_settings') is not null then
+    drop trigger if exists gx_audit_t on public.site_settings;
+    create trigger gx_audit_t after update on public.site_settings for each row execute function public.gx_audit_site();
   end if;
   if to_regclass('public.feature_flags') is not null then
     drop trigger if exists gx_audit_t on public.feature_flags;

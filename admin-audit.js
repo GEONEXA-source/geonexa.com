@@ -6,17 +6,20 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function when(iso) { try { return new Date(iso).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch (_) { return iso || ""; } }
   var KIND = {
-    role_changed: ["Role changed", "#ffc145"], account_changed: ["Account changed", "#ffc145"],
+    role_changed: ["Role changed", "#ffc145"], account_changed: ["Account changed", "#ffc145"], subscription_changed: ["Subscription changed", "#ffc145"], account_deleted: ["Account deleted", "#ff6b78"], maintenance_changed: ["Maintenance mode", "#ff6b78"],
     function_toggled: ["Function ON/OFF", "#22d3ee"], function_hidden_changed: ["Function hidden/shown", "#22d3ee"],
     tester_added: ["Test account added", "#a78bfa"], tester_removed: ["Test account removed", "#a78bfa"],
     project_approved: ["Project approved", "#22e0ab"], project_rejected: ["Project rejected", "#ff6b78"],
     class_scheduled: ["Class scheduled", "#22d3ee"], class_live: ["Class went live", "#22d3ee"], class_ended: ["Class ended", "#8391a0"], class_cancelled: ["Class cancelled", "#ff6b78"]
   };
-  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"]];
+  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"]];
   function sentence(r) {
     var d = r.detail || {}, x = esc(r.target_label || r.target || "");
     function ft(k) { return d[k] ? "<b>" + esc(JSON.stringify(d[k].from)) + "</b> → <b>" + esc(JSON.stringify(d[k].to)) + "</b>" : ""; }
     if (r.action === "role_changed") return "<b>" + x + "</b>: " + Object.keys(d).map(function (k) { return esc(k) + " " + ft(k); }).join(", ");
+    if (r.action === "subscription_changed") return "<b>" + x + "</b>: " + Object.keys(d).map(function (k) { return esc(k) + " " + ft(k); }).join(", ");
+    if (r.action === "account_deleted") return "<b>" + x + "</b> was deleted";
+    if (r.action === "maintenance_changed") return "Maintenance mode: " + (d.maintenance_mode ? (d.maintenance_mode.to ? "<b>ON</b>" : "<b>OFF</b>") : "message changed");
     if (r.action === "account_changed") return "<b>" + x + "</b>: " + Object.keys(d).map(function (k) { return esc(k) + " " + ft(k); }).join(", ");
     if (r.action === "function_toggled") return "<b>" + x + "</b> switched " + (d.enabled && d.enabled.to ? "ON" : "OFF");
     if (r.action === "function_hidden_changed") return "<b>" + x + "</b> " + (d.hidden && d.hidden.to ? "hidden completely" : "no longer hidden");
