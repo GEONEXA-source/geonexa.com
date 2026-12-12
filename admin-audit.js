@@ -37,7 +37,7 @@
   }
   function paint() {
     $("auChips").innerHTML = FILTERS.map(function (f) { return "<button type='button' class='au-chip" + (filter === f[0] ? " on" : "") + "' data-f='" + f[0] + "'>" + f[1] + "</button>"; }).join("");
-    $("auList").innerHTML = rows.length ? rows.map(card).join("") : "<div class='au-m'>Nothing recorded yet. Changes made after you run audit-log.sql will appear here.</div>";
+    $("auList").innerHTML = rows.length ? rows.map(card).join("") : "<div class='au-m'>" + (filter || q ? "No " + esc((FILTERS.filter(function (f) { return f[0] === filter; })[0] || [0, "matching"])[1].toLowerCase()) + " changes yet. Tap <b>All</b> to see everything recorded." : "Nothing recorded yet. Changes made after you run audit-log.sql will appear here.") + "</div>";
     $("auMore").style.display = rows.length && !done ? "" : "none";
   }
   async function load(more) {
