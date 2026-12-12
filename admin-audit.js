@@ -10,9 +10,10 @@
     function_toggled: ["Function ON/OFF", "#22d3ee"], function_hidden_changed: ["Function hidden/shown", "#22d3ee"],
     tester_added: ["Test account added", "#a78bfa"], tester_removed: ["Test account removed", "#a78bfa"],
     project_approved: ["Project approved", "#22e0ab"], project_rejected: ["Project rejected", "#ff6b78"],
+    payment_seat_granted: ["Payment: seat given", "#22e0ab"],
     class_scheduled: ["Class scheduled", "#22d3ee"], class_live: ["Class went live", "#22d3ee"], class_ended: ["Class ended", "#8391a0"], class_cancelled: ["Class cancelled", "#ff6b78"]
   };
-  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"]];
+  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"], ["payment", "Payments"]];
   function sentence(r) {
     var d = r.detail || {}, x = esc(r.target_label || r.target || "");
     function ft(k) { return d[k] ? "<b>" + esc(JSON.stringify(d[k].from)) + "</b> → <b>" + esc(JSON.stringify(d[k].to)) + "</b>" : ""; }
