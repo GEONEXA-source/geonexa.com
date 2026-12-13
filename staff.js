@@ -14,7 +14,8 @@
     var s = await sb.auth.getSession(); if (!s.data.session) { location.href = "login.html"; return; }
     var h = document.getElementById("hamb"); if (h) h.onclick = function () { document.getElementById("sidebar").classList.toggle("open"); };
     var r = await sb.rpc("gx_my_access"), a = r && r.data;
-    if (r.error || !a) { document.getElementById("stGrid").innerHTML = "<div class='au-m' style='color:#ff6b78'>Team access is not set up yet — ask a full admin to run supabase/staff-access.sql.</div>"; return; }
+    if (r.error || !a) { var ad = await sb.rpc("gx_is_admin"); location.replace(ad && ad.data === true ? "admin-panel.html" : "dashboard.html"); return; }
+    if (false) { document.getElementById("stGrid").innerHTML = "<div class='au-m' style='color:#ff6b78'>Team access is not set up yet — ask a full admin to run supabase/staff-access.sql.</div>"; return; }
     if (a.full) { location.replace("admin-panel.html"); return; }
     var mine = TOOLS.filter(function (t) { return (a.perms || []).indexOf(t[0]) >= 0; });
     if (!mine.length) { location.replace("dashboard.html"); return; }
