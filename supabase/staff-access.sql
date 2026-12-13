@@ -4,7 +4,7 @@
 -- How it works
 --  * Full admins (and the owner) are unchanged: they can do everything.
 --  * A staff member is a normal account that an admin adds under "Team access" with ONE role:
---      Support  -> chat moderation, service requests, read-only user lookup
+--      Support  -> chat moderation, service requests, reported content, read-only user lookup
 --      Finance  -> payments only
 --    Staff are NOT admins in the database, so everything not listed above stays closed to them by default.
 --  * Only a full admin can add, change or remove staff. Every change is written to the Audit Log.
@@ -20,7 +20,7 @@ revoke all on public.admin_staff from anon, authenticated;   -- only the functio
 
 -- what each role may do (one place to change it)
 create or replace function public.gx_role_perms(r text) returns text[] language sql immutable as $$
-  select case r when 'support' then array['users', 'chat', 'requests', 'inbox']
+  select case r when 'support' then array['users', 'chat', 'requests', 'inbox', 'reports']
                 when 'finance' then array['payments']
                 else array[]::text[] end
 $$;

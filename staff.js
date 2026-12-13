@@ -5,6 +5,7 @@
     ["payments", "admin-payments.html", "Payments", "Every payment and any that need attention."],
     ["inbox", "admin-approvals.html", "Approvals", "Service requests waiting for a reply."],
     ["chat", "chat-moderation.html", "Chat moderation", "Review and remove messages in the community chat."],
+    ["reports", "admin-reports.html", "Reported content", "Review what people reported."],
     ["users", "staff-users.html", "Users", "Look up an account (read-only)."]
   ];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }

@@ -42,6 +42,7 @@ async function loadEngineers() {
       ${e.email ? `<div class="e-row">✉️ ${esc(e.email)}</div>` : ""}
       ${e.bio ? `<div class="e-row" style="margin-top:6px;color:var(--text);">${esc(e.bio)}</div>` : ""}
       <a class="btn-msg" href="messages.html${e.id ? "?to=" + encodeURIComponent(e.id) : ""}" style="display:inline-block;margin-top:10px;padding:8px 14px;border-radius:9px;background:rgba(34,224,171,.14);color:var(--accent);font-weight:700;font-size:12.5px;">💬 Message</a>
+      <div style="margin-top:8px;display:flex;gap:14px;"><button type="button" class="gxr-link" data-rep="${esc(e.id)}" data-nm="${esc(e.full_name || "this account")}">⚑ Report</button><button type="button" class="gxr-link" data-blk="${esc(e.id)}" data-nm="${esc(e.full_name || "this person")}">🚫 Block</button></div>
     </div>
   `).join("");
 }
@@ -65,3 +66,9 @@ async function loadMyVerificationStatus() {
   const labels = { pending: "⏳ Pending review", approved: "✓ Approved", rejected: "✕ Rejected" };
   el.textContent = `Latest submission (${data.profession}): ${labels[data.status] || data.status}` + (data.rejection_reason ? ` — ${data.rejection_reason}` : "");
 }
+
+document.addEventListener("click", (ev) => {
+  const t = ev.target; if (!t || !t.dataset || !window.GXReport) return;
+  if (t.dataset.rep) GXReport.open({ type: "account", id: t.dataset.rep, label: t.dataset.nm });
+  else if (t.dataset.blk) GXReport.block(t.dataset.blk, t.dataset.nm, () => location.reload());
+});

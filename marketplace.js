@@ -34,7 +34,7 @@ async function init() {
 
 async function loadBrowse() {
   const grid = document.getElementById("browseGrid");
-  const { data, error } = await supabaseClient
+  let { data, error } = await supabaseClient
     .from("land_listings")
     .select("*")
     .eq("status", "verified")
@@ -42,6 +42,8 @@ async function loadBrowse() {
     .order("created_at", { ascending: false });
 
   if (error) { grid.innerHTML = `<div class="empty-state"><p>Couldn't load listings.</p></div>`; return; }
+  const blocked = window.GXReport ? await GXReport.blockedIds() : new Set();
+  data = (data || []).filter((l) => !blocked.has(l.seller_id));
   listingsCache = data || [];
 
   if (!data || data.length === 0) {
@@ -56,6 +58,7 @@ async function loadBrowse() {
       <div class="listing-sub">${esc([l.cell, l.sector, l.district].filter(Boolean).join(", ") || "Location not specified")}</div>
       <div class="listing-price">${l.price ? Number(l.price).toLocaleString() + " " + l.currency : "Price on request"}</div>
       <button class="btn-solid" onclick="openBuyModal('${l.id}')">Buy this land</button>
+      <div style="margin-top:8px;display:flex;gap:14px;"><button type="button" class="gxr-link" onclick="GXReport.open({type:'listing',id:'${l.id}',label:'this listing'})">⚑ Report listing</button><button type="button" class="gxr-link" onclick="GXReport.block('${l.seller_id}','this seller',loadBrowse)">🚫 Block seller</button></div>
     </div>
   `).join("");
 }

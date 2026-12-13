@@ -11,10 +11,11 @@
     tester_added: ["Test account added", "#a78bfa"], tester_removed: ["Test account removed", "#a78bfa"],
     project_approved: ["Project approved", "#22e0ab"], project_rejected: ["Project rejected", "#ff6b78"],
     staff_added: ["Team: staff added", "#a78bfa"], staff_changed: ["Team: role changed", "#a78bfa"], staff_removed: ["Team: staff removed", "#ff6b78"],
+    report_dismiss: ["Report dismissed", "#8391a0"], report_remove: ["Reported content removed", "#ffc145"], report_deactivate: ["Account deactivated (report)", "#ff6b78"],
     payment_seat_granted: ["Payment: seat given", "#22e0ab"],
     class_scheduled: ["Class scheduled", "#22d3ee"], class_live: ["Class went live", "#22d3ee"], class_ended: ["Class ended", "#8391a0"], class_cancelled: ["Class cancelled", "#ff6b78"]
   };
-  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"], ["payment", "Payments"], ["staff", "Team access"]];
+  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"], ["payment", "Payments"], ["staff", "Team access"], ["report", "Reports"]];
   function sentence(r) {
     var d = r.detail || {}, x = esc(r.target_label || r.target || "");
     function ft(k) { return d[k] ? "<b>" + esc(JSON.stringify(d[k].from)) + "</b> → <b>" + esc(JSON.stringify(d[k].to)) + "</b>" : ""; }
@@ -25,6 +26,7 @@
     if (r.action === "account_changed") return "<b>" + x + "</b>: " + Object.keys(d).map(function (k) { return esc(k) + " " + ft(k); }).join(", ");
     if (r.action === "function_toggled") return "<b>" + x + "</b> switched " + (d.enabled && d.enabled.to ? "ON" : "OFF");
     if (r.action === "function_hidden_changed") return "<b>" + x + "</b> " + (d.hidden && d.hidden.to ? "hidden completely" : "no longer hidden");
+    if (/^report_/.test(r.action)) return "<b>" + x + "</b> (" + (d.reports || 1) + " report" + ((d.reports || 1) > 1 ? "s" : "") + ")" + (d.note ? " — " + esc(d.note) : "");
     if (/^staff_/.test(r.action)) return "<b>" + x + "</b>" + (d.role ? (d.role.to ? ": " + esc(d.role.from) + " → " + esc(d.role.to) : ": " + esc(d.role)) : "");
     if (r.action === "tester_added") return "<b>" + x + "</b> can test <b>" + esc(r.target) + "</b>";
     if (r.action === "tester_removed") return "<b>" + x + "</b> removed from testing <b>" + esc(r.target) + "</b>";

@@ -187,8 +187,9 @@
     sheet(`<h4><span>Message</span><button type="button" data-a="close">✕</button></h4><div class="m-actions">
       ${m.mine && dm && !m.deleted ? `<button data-a="info">ℹ️ Info</button>` : ""}
       ${!m.deleted ? `<button data-a="copy">📋 Copy</button><button data-a="fwd">↪ Forward</button>` : ""}
+      ${dm && !m.mine && !m.deleted ? `<button data-a="rep">⚑ Report message</button><button data-a="blk">🚫 Block this person</button>` : ""}
       <button data-a="del" class="danger">🗑️ Delete</button></div>`);
-    $("mSheetBody").onclick = (e) => { const a = e.target.closest("[data-a]"); if (!a) return; ({ close: closeSheet, info: () => showInfo(m), copy: () => { try { navigator.clipboard.writeText(m.text); } catch (_) {} closeSheet(); toast("Copied"); }, fwd: () => pickForward(m), del: () => askDelete(m) })[a.dataset.a](); };
+    $("mSheetBody").onclick = (e) => { const a = e.target.closest("[data-a]"); if (!a) return; ({ close: closeSheet, info: () => showInfo(m), copy: () => { try { navigator.clipboard.writeText(m.text); } catch (_) {} closeSheet(); toast("Copied"); }, fwd: () => pickForward(m), del: () => askDelete(m), rep: () => { closeSheet(); if (window.GXReport) GXReport.open({ type: "dm", id: m.id, label: "this message" }); }, blk: () => { closeSheet(); if (window.GXReport) GXReport.block(active, $("mTitle").textContent, () => location.reload()); } })[a.dataset.a](); };
   }
   function showInfo(m) {
     sheet(`<h4><span>Message info</span><button type="button" data-a="close">✕</button></h4>

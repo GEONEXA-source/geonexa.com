@@ -12,7 +12,7 @@
   function bubble(m) {
     const mine = m.sender_id === me, nm = m.sender_name || "Member";
     const av = mine ? "" : `<span class="m-av" style="background:${colorOf(nm)}">${esc((nm.trim()[0] || "?").toUpperCase())}</span>`;
-    const tools = isAdmin ? `<span class="m-opt-c"><button data-a="pin" data-id="${esc(m.id)}">${m.is_announcement ? "Unpin" : "📢"}</button><button data-a="del" data-id="${esc(m.id)}">🗑️</button></span>` : "";
+    const tools = !isAdmin && !mine ? `<span class="m-opt-c"><button data-a="rep" data-id="${esc(m.id)}">⚑ Report</button><button data-a="blk" data-id="${esc(m.id)}">🚫 Block</button></span>` : isAdmin ? `<span class="m-opt-c"><button data-a="pin" data-id="${esc(m.id)}">${m.is_announcement ? "Unpin" : "📢"}</button><button data-a="del" data-id="${esc(m.id)}">🗑️</button></span>` : "";
     return `<div class="m-row ${mine ? "me" : "them"} ${m.is_announcement ? "m-announce" : ""}">${av}<div class="m-bubble">${mine ? "" : `<div class="m-from">${esc(nm)}<span class="m-role">${esc(m.sender_role || "")}</span></div>`}${m.is_announcement ? "📢 " : ""}${esc(m.message)}<div class="m-ts">${fmtTime(m.created_at)}</div>${tools}</div></div>`;
   }
   function render() {
@@ -38,6 +38,8 @@
   $("cInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("cForm").requestSubmit(); } });
   $("cMsgs").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-a]"); if (!b) return; const m = msgs.find((x) => String(x.id) === b.dataset.id); if (!m) return;
+    if (b.dataset.a === "rep") return window.GXReport && GXReport.open({ type: "post", id: m.id, label: "this post" });
+    if (b.dataset.a === "blk") return window.GXReport && GXReport.block(m.sender_id, m.sender_name, load);
     if (b.dataset.a === "del") { if (!confirm("Delete this message for everyone?")) return; const { error } = await supabaseClient.from("community_messages").delete().eq("id", m.id); if (error) return alert(error.message); }
     else { const { error } = await supabaseClient.from("community_messages").update({ is_announcement: !m.is_announcement }).eq("id", m.id); if (error) return alert(error.message); }
     load();
