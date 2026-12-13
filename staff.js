@@ -14,10 +14,10 @@
     var s = await sb.auth.getSession(); if (!s.data.session) { location.href = "login.html"; return; }
     var h = document.getElementById("hamb"); if (h) h.onclick = function () { document.getElementById("sidebar").classList.toggle("open"); };
     var r = await sb.rpc("gx_my_access"), a = r && r.data;
-    if (r.error || !a) { var ad = await sb.rpc("gx_is_admin"); location.replace(ad && ad.data === true ? "admin-panel.html" : "dashboard.html"); return; }
+    if (r.error || !a) { var ad = await sb.rpc("gx_is_admin"); if (ad && ad.data === true) { document.getElementById("stGrid").innerHTML = TOOLS.map(function (x) { return "<a class='st-card' href='" + x[1] + "'><b>" + esc(x[2]) + "</b><span>" + esc(x[3]) + "</span></a>"; }).join(""); return; } location.replace("dashboard.html"); return; }
     if (false) { document.getElementById("stGrid").innerHTML = "<div class='au-m' style='color:#ff6b78'>Team access is not set up yet — ask a full admin to run supabase/staff-access.sql.</div>"; return; }
-    if (a.full) { location.replace("admin-panel.html"); return; }
-    var mine = TOOLS.filter(function (t) { return (a.perms || []).indexOf(t[0]) >= 0; });
+    var mine = a.full ? TOOLS : TOOLS.filter(function (t) { return (a.perms || []).indexOf(t[0]) >= 0; });
+    if (a.full) { var sub = document.querySelector(".title p"); if (sub) sub.textContent = "All the tools staff can use. As a full admin you can open every one."; }
     if (!mine.length) { location.replace("dashboard.html"); return; }
     document.getElementById("stGrid").innerHTML = mine.map(function (t) { return "<a class='st-card' href='" + t[1] + "'><b>" + esc(t[2]) + "</b><span>" + esc(t[3]) + "</span></a>"; }).join("");
   });
