@@ -1,19 +1,22 @@
 -- GeoNEXA: admin moderation of the Engineers Group chat (cadastral.engineer_messages)
 -- Run once in Supabase → SQL Editor. Safe to run again.
 
+-- (admin check, with the optional authenticator-code rule from admin-mfa.sql)
 create or replace function public.gx_is_admin()
 returns boolean language plpgsql stable security definer set search_path = public as $$
-declare r boolean := false; v boolean;
+declare r boolean := false; v boolean; ok boolean := true;
 begin
   select (lower(coalesce(to_jsonb(p)->>'role', to_jsonb(p)->>'user_type','')) in ('admin','owner','superadmin','super_admin')
           or lower(coalesce(to_jsonb(p)->>'is_owner','false')) in ('true','t','1')
           or lower(coalesce(to_jsonb(p)->>'is_admin','false')) in ('true','t','1'))
     into r from public.profiles p where p.id = auth.uid();
-  if coalesce(r,false) then return true; end if;
-  -- your existing admin helpers, if the project has them
-  begin execute 'select public.is_admin()' into v; if coalesce(v,false) then return true; end if; exception when others then null; end;
-  begin execute 'select public.admin()' into v; if coalesce(v,false) then return true; end if; exception when others then null; end;
-  return false;
+  if not coalesce(r,false) then
+    begin execute 'select public.is_admin()' into v; if coalesce(v,false) then r := true; end if; exception when others then null; end;
+    if not coalesce(r,false) then begin execute 'select public.admin()' into v; if coalesce(v,false) then r := true; end if; exception when others then null; end; end if;
+  end if;
+  if not coalesce(r,false) then return false; end if;
+  begin ok := public.gx_mfa_ok(); exception when undefined_function then ok := true; end;   -- code check (only when switched on)
+  return ok;
 end $$;
 
 -- shows what the database sees for the logged-in account (used to explain "Admins only")
@@ -44,16 +47,27 @@ end $$;
 
 create or replace function public.admin_delete_group_message(p_id uuid)
 returns void language plpgsql security definer set search_path = public, cadastral as $$
+declare m record;
 begin
   if not public.gx_can('chat') then raise exception 'Not allowed'; end if;
+  select sender_name, left(message, 200) as txt, is_announcement into m from cadastral.engineer_messages where id = p_id;
   delete from cadastral.engineer_messages where id = p_id;
+  if found then
+    begin perform public.gx_audit('group_message_deleted', 'chat_message', p_id::text, 'Message by ' || coalesce(m.sender_name, 'a member'), jsonb_build_object('text', m.txt, 'was_announcement', m.is_announcement));
+    exception when undefined_function then null; end;
+  end if;
 end $$;
 
 create or replace function public.admin_set_group_announcement(p_id uuid, p_on boolean)
 returns void language plpgsql security definer set search_path = public, cadastral as $$
+declare m record;
 begin
   if not public.gx_can('chat') then raise exception 'Not allowed'; end if;
-  update cadastral.engineer_messages set is_announcement = p_on where id = p_id;
+  update cadastral.engineer_messages set is_announcement = p_on where id = p_id returning sender_name, left(message, 200) as txt into m;
+  if found then
+    begin perform public.gx_audit(case when p_on then 'group_message_pinned' else 'group_message_unpinned' end, 'chat_message', p_id::text, 'Message by ' || coalesce(m.sender_name, 'a member'), jsonb_build_object('text', m.txt));
+    exception when undefined_function then null; end;
+  end if;
 end $$;
 
 create or replace function public.admin_post_group_announcement(p_text text)
@@ -64,6 +78,8 @@ begin
   select coalesce(to_jsonb(p)->>'full_name', 'GeoNEXA Team') into nm from public.profiles p where p.id = auth.uid();
   insert into cadastral.engineer_messages(sender_id, sender_name, recipient_id, message, is_announcement)
   values (auth.uid(), coalesce(nm, 'GeoNEXA Team'), null, btrim(p_text), true);
+  begin perform public.gx_audit('group_announcement_posted', 'chat_message', null, 'Engineers group announcement', jsonb_build_object('text', left(btrim(p_text), 200)));
+  exception when undefined_function then null; end;
 end $$;
 
 grant execute on function public.admin_list_group_messages(int) to authenticated;

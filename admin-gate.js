@@ -21,7 +21,13 @@
       // the permission function only exists after supabase/staff-access.sql was run: until then, fall back to the plain admin check
       if (need && a.error) a = await sb.rpc("gx_is_admin");
       if (a.error) throw a.error;
-      if (a.data === true) show(); else location.replace("dashboard.html");
+      if (a.data === true) show();
+      else {
+        // an admin who only needs to type their security code goes to the code page, anyone else to the dashboard
+        var m = await sb.rpc("gx_admin_pending_mfa");
+        if (m && m.data === true) location.replace("admin-mfa.html?next=" + encodeURIComponent((location.pathname.split("/").pop() || "admin-panel.html")));
+        else location.replace("dashboard.html");
+      }
     } catch (e) { msg("Couldn't confirm admin access. Check your connection and refresh.", true); }
   }
   window.addEventListener("load", run);

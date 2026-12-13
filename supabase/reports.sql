@@ -203,6 +203,17 @@ begin
          admin_note = nullif(btrim(coalesce(p_note, '')), ''), handled_by = auth.uid(), handled_at = now()
    where target_type = p_type and target_id = p_target and status = 'open';
   get diagnostics n = row_count;
+  -- tell each reporter the outcome (best effort; never blocks the decision, and is not logged as an admin announcement)
+  begin
+    perform set_config('gx.skip_audit', '1', true);
+    insert into public.notifications(title, body, audience, target_user_ids, expires_at)
+    select 'About your report',
+           case when p_action = 'dismiss' then 'We reviewed your report and found no violation. Thank you for helping keep GEONEXA safe.'
+                else 'We reviewed your report and took action. Thank you for helping keep GEONEXA safe.' end,
+           'specific', array[r.reporter_id], now() + interval '14 days'
+      from (select distinct reporter_id from public.content_reports
+             where target_type = p_type and target_id = p_target and handled_by = auth.uid() and handled_at >= now() - interval '1 minute' and status <> 'open') r;
+  exception when others then null; end;
   begin perform public.gx_audit('report_' || p_action, 'report', p_type || ':' || p_target, v_label, jsonb_build_object('reports', n, 'note', nullif(btrim(coalesce(p_note, '')), '')));
   exception when undefined_function then null; end;
   return 'ok';

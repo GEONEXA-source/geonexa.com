@@ -25,12 +25,18 @@ create or replace function public.gx_role_perms(r text) returns text[] language 
                 else array[]::text[] end
 $$;
 
--- may the signed-in person do this? full admins: always. staff: only what their role allows.
+-- may the signed-in person do this? full admins: always. staff: only what their role allows (and, if switched on, only after the authenticator-code check).
 create or replace function public.gx_can(p text) returns boolean
-language sql stable security definer set search_path = public as $$
-  select coalesce(public.gx_is_admin(), false)
-      or exists (select 1 from public.admin_staff s where s.user_id = auth.uid() and p = any (public.gx_role_perms(s.staff_role)))
-$$;
+language plpgsql stable security definer set search_path = public as $$
+declare ok boolean := false;
+begin
+  if coalesce(public.gx_is_admin(), false) then return true; end if;
+  if to_regclass('public.admin_staff') is not null then
+    execute 'select exists (select 1 from public.admin_staff s where s.user_id = auth.uid() and $1 = any (public.gx_role_perms(s.staff_role)))' into ok using p;
+  end if;
+  if not coalesce(ok, false) then return false; end if;
+  begin return public.gx_mfa_ok(); exception when undefined_function then return true; end;   -- until admin-mfa.sql is run there is no code rule
+end $$;
 revoke all on function public.gx_can(text) from public, anon;
 grant execute on function public.gx_can(text) to authenticated;
 
