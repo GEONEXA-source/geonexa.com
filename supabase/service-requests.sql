@@ -25,10 +25,16 @@ end $$;
 drop trigger if exists sr_limit_t on public.service_requests;
 create trigger sr_limit_t before insert on public.service_requests for each row execute function public.sr_limit();
 
+-- (safety net) if staff-access.sql has not been run yet, behave exactly like before: admins only
+do $$ begin if to_regprocedure('public.gx_can(text)') is null then
+  execute 'create function public.gx_can(p text) returns boolean language sql stable security definer set search_path = public as $f$ select public.gx_is_admin() $f$';
+  execute 'grant execute on function public.gx_can(text) to authenticated';
+end if; end $$;
+
 create or replace function public.admin_service_requests(p_limit integer default 30)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
-  if not public.gx_is_admin() then raise exception 'Admins only'; end if;
+  if not public.gx_can('requests') then raise exception 'Admins only'; end if;
   return coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at desc) from (
     select r.id, r.service, r.message, r.contact, r.status, r.created_at, coalesce(p.full_name, p.email, 'user') as who
     from public.service_requests r left join public.profiles p on p.id = r.user_id
@@ -37,7 +43,7 @@ end $$;
 create or replace function public.admin_set_request_status(p_id bigint, p_status text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.gx_is_admin() then raise exception 'Admins only'; end if;
+  if not public.gx_can('requests') then raise exception 'Admins only'; end if;
   update public.service_requests set status = p_status where id = p_id;
 end $$;
 revoke all on function public.admin_service_requests(integer), public.admin_set_request_status(bigint,text) from public, anon;

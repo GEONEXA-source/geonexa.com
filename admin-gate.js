@@ -16,7 +16,8 @@
       var sb = window.supabaseClient; if (!sb) throw new Error("no client");
       var s = await sb.auth.getSession();
       if (!s.data.session) { location.replace("login.html"); return; }
-      var a = await sb.rpc("gx_is_admin");
+      var need = window.GX_NEED;
+      var a = need ? await sb.rpc("gx_can", { p: need }) : await sb.rpc("gx_is_admin");
       if (a.error) throw a.error;
       if (a.data === true) show(); else location.replace("dashboard.html");
     } catch (e) { msg("Couldn't confirm admin access. Check your connection and refresh.", true); }

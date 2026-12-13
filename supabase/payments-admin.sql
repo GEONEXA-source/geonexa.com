@@ -3,6 +3,12 @@
 -- Problems flagged: Failed · Stuck pending (waiting over 15 minutes) · Paid, no seat (class paid but learner not enrolled)
 --                   · Paid, not subscribed (latest subscription payment is paid but the account is not subscribed)
 
+-- (safety net) if staff-access.sql has not been run yet, behave exactly like before: admins only
+do $$ begin if to_regprocedure('public.gx_can(text)') is null then
+  execute 'create function public.gx_can(p text) returns boolean language sql stable security definer set search_path = public as $f$ select public.gx_is_admin() $f$';
+  execute 'grant execute on function public.gx_can(text) to authenticated';
+end if; end $$;
+
 -- builds the "with base as (...), t as (...)" part that merges the payment tables (never callable from the browser)
 create or replace function public.gx_payments_cte() returns text language plpgsql stable as $$
 declare parts text[] := '{}'; base text; has_enr boolean := to_regclass('public.class_enrollments') is not null;
@@ -57,7 +63,7 @@ create or replace function public.admin_payments_list(p_limit int default 50, p_
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare res jsonb;
 begin
-  if not public.gx_is_admin() then raise exception 'Admins only'; end if;
+  if not public.gx_can('payments') then raise exception 'Admins only'; end if;
   execute public.gx_payments_cte() || ' select coalesce(jsonb_agg(to_jsonb(r) order by r.created_at desc), ''[]''::jsonb) from (
       select * from t
       where ($1 is null or created_at < $1) and ($2 is null or kind = $2) and ($3 is null or status = $3)
@@ -76,7 +82,7 @@ create or replace function public.admin_payments_summary()
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare res jsonb;
 begin
-  if not public.gx_is_admin() then raise exception 'Admins only'; end if;
+  if not public.gx_can('payments') then raise exception 'Admins only'; end if;
   execute public.gx_payments_cte() || ' select jsonb_build_object(
       ''received_total'',  coalesce(sum(amount) filter (where status = ''successful''), 0),
       ''received_30d'',    coalesce(sum(amount) filter (where status = ''successful'' and created_at > now() - interval ''30 days''), 0),
@@ -98,7 +104,7 @@ create or replace function public.admin_payment_fix_class(p_tx text)
 returns text language plpgsql security definer set search_path = public as $$
 declare p class_payments; ok boolean;
 begin
-  if not public.gx_is_admin() then raise exception 'Admins only'; end if;
+  if not public.gx_can('payments') then raise exception 'Admins only'; end if;
   select * into p from class_payments where tx_ref = p_tx;
   if not found then raise exception 'Payment not found'; end if;
   if p.status <> 'successful' then raise exception 'Only a paid payment can be given a seat'; end if;
