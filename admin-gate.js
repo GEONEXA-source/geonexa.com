@@ -18,6 +18,8 @@
       if (!s.data.session) { location.replace("login.html"); return; }
       var need = window.GX_NEED;
       var a = need ? await sb.rpc("gx_can", { p: need }) : await sb.rpc("gx_is_admin");
+      // the permission function only exists after supabase/staff-access.sql was run: until then, fall back to the plain admin check
+      if (need && a.error) a = await sb.rpc("gx_is_admin");
       if (a.error) throw a.error;
       if (a.data === true) show(); else location.replace("dashboard.html");
     } catch (e) { msg("Couldn't confirm admin access. Check your connection and refresh.", true); }
