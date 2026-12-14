@@ -345,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Auto-close on tapping anywhere outside the sidebar too — the
     // standard mobile-drawer behavior people expect.
     document.addEventListener("click", (e) => {
-      if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target !== hamburgerBtn) {
+      if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target !== hamburgerBtn && !(e.target.closest && e.target.closest(".gx-dock"))) {
         sidebar.classList.remove("open");
       }
     });
