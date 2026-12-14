@@ -14,11 +14,11 @@
     report_dismiss: ["Report dismissed", "#8391a0"], report_remove: ["Reported content removed", "#ffc145"], report_deactivate: ["Account deactivated (report)", "#ff6b78"],
     verification_approved: ["Verification approved", "#22e0ab"], verification_rejected: ["Verification rejected", "#ff6b78"], request_status_changed: ["Service request updated", "#22d3ee"],
     announcement_sent: ["Announcement sent", "#ffc145"], group_message_deleted: ["Group message deleted", "#ff6b78"], group_message_pinned: ["Group message pinned", "#22d3ee"], group_message_unpinned: ["Group message unpinned", "#8391a0"], group_announcement_posted: ["Group announcement", "#ffc145"],
-    community_message_deleted: ["Community post deleted", "#ff6b78"], community_message_pin_changed: ["Community post pin changed", "#22d3ee"], mfa_required_changed: ["Sign-in code requirement", "#a78bfa"],
+    community_message_deleted: ["Community post deleted", "#ff6b78"], community_message_pin_changed: ["Community post pin changed", "#22d3ee"], backup_run: ["Backup made", "#22e0ab"], backup_restore_copy: ["Backup table restored as copy", "#ffc145"], mfa_required_changed: ["Sign-in code requirement", "#a78bfa"],
     payment_seat_granted: ["Payment: seat given", "#22e0ab"],
     class_scheduled: ["Class scheduled", "#22d3ee"], class_live: ["Class went live", "#22d3ee"], class_ended: ["Class ended", "#8391a0"], class_cancelled: ["Class cancelled", "#ff6b78"]
   };
-  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"], ["payment", "Payments"], ["staff", "Team access"], ["report", "Reports"], ["verification", "Verifications"], ["request", "Requests"], ["announcement", "Announcements"], ["group,community", "Chat moderation"], ["mfa", "Security"]];
+  var FILTERS = [["", "All"], ["role", "Roles"], ["account", "Accounts"], ["subscription", "Subscriptions"], ["maintenance", "Maintenance"], ["function", "Functions"], ["tester", "Test accounts"], ["project", "Projects"], ["class", "Classes"], ["payment", "Payments"], ["staff", "Team access"], ["report", "Reports"], ["verification", "Verifications"], ["request", "Requests"], ["announcement", "Announcements"], ["group,community", "Chat moderation"], ["mfa", "Security"], ["backup", "Backups"]];
   function sentence(r) {
     var d = r.detail || {}, x = esc(r.target_label || r.target || "");
     function ft(k) { return d[k] ? "<b>" + esc(JSON.stringify(d[k].from)) + "</b> → <b>" + esc(JSON.stringify(d[k].to)) + "</b>" : ""; }
