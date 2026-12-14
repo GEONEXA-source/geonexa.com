@@ -525,3 +525,19 @@ html[data-glass="1"] body:not(.twin) .topbar { background: transparent !importan
   body.gx-admin .sidebar nav { padding-bottom: 90px; }
 }
 @media (max-width: 380px) { body.gx-admin .stat strong { font-size: 20px !important; } }
+
+/* ===== Admin pages in light mode (they were always dark before) ===== */
+html[data-theme="light"] body.gx-admin {
+  --bg: #f3f6f9; --side: #ffffff; --sidebar: #ffffff; --panel: #ffffff; --panel2: #f1f5f8; --panel-alt: #f1f5f8;
+  --border: #dbe3ea; --text: #17202a; --muted: #5b6b7b; --teal-dim: rgba(13,148,136,.12);
+  background-color: #f3f6f9; color: var(--text);
+}
+html[data-theme="light"] body.gx-admin :where(h1, h2, h3, b, strong) { color: #111a23; }
+html[data-theme="light"] body.gx-admin .ov-t strong, html[data-theme="light"] body.gx-admin .stat strong { color: #111a23; }
+html[data-theme="light"] body.gx-admin :where(input, select, textarea) { background: #fff; color: #17202a; border-color: #cfd8e1; }
+html[data-theme="light"] body.gx-admin .nav, html[data-theme="light"] body.gx-admin .nav svg { color: #4b5a69; }
+html[data-theme="light"] body.gx-admin .nav.active, html[data-theme="light"] body.gx-admin .nav.active svg { color: #0d9488; }
+html[data-theme="light"] body.gx-admin .btn:not(.primary):not(.btn-solid) { color: #17202a; }
+html[data-theme="light"] body.gx-admin .pill { color: #15803d; }
+html[data-theme="light"]:has(body.gx-admin) { background: #f3f6f9 !important; }
+html[data-theme="light"] body.gx-admin [style*="22e0ab"] { color: #0f766e !important; }

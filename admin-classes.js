@@ -12,20 +12,20 @@
   }
   async function load() {
     var c = await sb.from("training_classes").select("id,title,starts_at,status").eq("status", "live").order("starts_at", { ascending: false });
-    if (c.error) { $("list").innerHTML = "<div class='mut'>Could not load classes: " + esc(c.error.message) + "</div>"; return; }
+    if (c.error) { $("list").innerHTML = "<div class='pg-mut'>Could not load classes: " + esc(c.error.message) + "</div>"; return; }
     var classes = c.data || [];
-    if (!classes.length) { $("list").innerHTML = "<div class='mut'>No class is live right now. This page checks again every 15 seconds.</div>"; return; }
+    if (!classes.length) { $("list").innerHTML = "<div class='pg-mut'>No class is live right now. This page checks again every 15 seconds.</div>"; return; }
     var html = "";
     for (var i = 0; i < classes.length; i++) {
       var k = classes[i], r = await call(k.id, "list"), people = r.error ? null : (r.data.people || []);
-      html += "<div class='card'><div class='top'><b>" + esc(k.title) + "</b><span class='pill'>Live</span>" +
-        (people ? "<button data-a='mute_all' data-c='" + k.id + "'>Mute everyone</button><button class='bad' data-a='end_class' data-c='" + k.id + "'>End class</button>" : "") + "</div>";
-      if (!people) html += "<div class='mut' style='margin-top:8px'>" + esc(r.error) + "</div>";
-      else if (!people.length) html += "<div class='mut' style='margin-top:8px'>Nobody is in the room.</div>";
+      html += "<div class='pg-card'><div class='pg-top'><b>" + esc(k.title) + "</b><span class='pill'>Live</span>" +
+        (people ? "<button class='pg-btn' data-a='mute_all' data-c='" + k.id + "'>Mute everyone</button><button class='pg-btn bad' data-a='end_class' data-c='" + k.id + "'>End class</button>" : "") + "</div>";
+      if (!people) html += "<div class='pg-mut' style='margin-top:8px'>" + esc(r.error) + "</div>";
+      else if (!people.length) html += "<div class='pg-mut' style='margin-top:8px'>Nobody is in the room.</div>";
       else html += people.map(function (p) {
-        return "<div class='row'><span class='n'>" + esc(p.name) + (p.teacher ? " <small>Teacher</small>" : "") + "<br><small>mic " + (p.mic ? "on" : "off") + " · camera " + (p.cam ? "on" : "off") + (p.sharing ? " · sharing screen" : "") + "</small></span>" +
-          (p.teacher ? "" : "<span class='b'><button data-a='mute_mic' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Mute</button><button data-a='stop_camera' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Stop camera</button>" +
-          (p.sharing ? "<button data-a='stop_share' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Stop screen</button>" : "") + "<button class='bad' data-a='remove' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Remove</button></span>") + "</div>";
+        return "<div class='pg-row'><span class='n'>" + esc(p.name) + (p.teacher ? " <small>Teacher</small>" : "") + "<br><small>mic " + (p.mic ? "on" : "off") + " · camera " + (p.cam ? "on" : "off") + (p.sharing ? " · sharing screen" : "") + "</small></span>" +
+          (p.teacher ? "" : "<span class='b'><button class='pg-btn' data-a='mute_mic' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Mute</button><button class='pg-btn' data-a='stop_camera' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Stop camera</button>" +
+          (p.sharing ? "<button class='pg-btn' data-a='stop_share' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Stop screen</button>" : "") + "<button class='pg-btn bad' data-a='remove' data-c='" + k.id + "' data-i='" + esc(p.identity) + "'>Remove</button></span>") + "</div>";
       }).join("");
       html += "</div>";
     }

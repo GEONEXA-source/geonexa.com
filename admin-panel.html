@@ -18,7 +18,12 @@
   .rl-up{display:grid;gap:10px;margin-top:12px}.rl-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
   .rl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#2dd4a7);transition:width .2s}
   .rl-in{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border,#1d2a38);background:var(--panel2,#121a22);color:inherit;font:inherit;}
-.gx-badge{margin-left:auto;background:#ff6b78;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:none;align-items:center;justify-content:center}.gx-badge.on{display:inline-flex}</style><link rel="stylesheet" href="responsive.css?v=52">
+.gx-badge{margin-left:auto;background:#ff6b78;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:none;align-items:center;justify-content:center}.gx-badge.on{display:inline-flex}.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.ov-t{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--panel);border:1px solid var(--border);border-radius:16px;text-decoration:none;color:var(--text);border-left:4px solid var(--border);min-width:0}
+.ov-t:hover{border-color:rgba(20,184,166,.5)}.ov-t.good{border-left-color:#22c55e}.ov-t.warn{border-left-color:#f59e0b}.ov-t.bad{border-left-color:#ef4444}
+.ov-l{font-size:12px;color:var(--muted)}.ov-t strong{font-size:22px;line-height:1.2;overflow-wrap:anywhere}.ov-s{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:820px){.ov{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.ov-t{padding:12px 13px}.ov-t strong{font-size:18px}}
+</style><link rel="stylesheet" href="responsive.css?v=55">
 <script defer src="responsive.js?v=13"></script>
 <script src="flip.js?v=3" defer></script>
 <script defer src="i18n-dict.js?v=2"></script>
@@ -431,5 +436,6 @@
 })();
 </script>
 <script src="admin-badge.js?v=2"></script>
+<script src="admin-overview.js?v=1"></script>
 <script src="staff-nav.js?v=3"></script>
 </body></html>

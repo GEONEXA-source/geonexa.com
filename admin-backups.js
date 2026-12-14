@@ -13,21 +13,21 @@
     var runs = (data && data.runs) || [], sched = (data && data.schedule) || [];
     var good = runs.filter(function (r) { return r.status === "ok" || r.status === "partial"; })[0];
     var old = good ? (Date.now() - new Date(good.started_at).getTime()) / 86400e3 : 999;
-    var b = $("banner"), cls = "card", msg;
+    var b = $("banner"), cls = "pg-card", msg;
     if (!good) { cls += " bad2"; msg = "<b style='color:#ff6b78'>No backup yet.</b> Press “Back up now”."; }
     else if (old > 9) { cls += " bad2"; msg = "<b style='color:#ff6b78'>Last backup is " + ago(good.started_at) + ".</b> The weekly schedule may not be running."; }
     else msg = "<b style='color:#22e0ab'>Last backup " + ago(good.started_at) + "</b> (" + esc(when(good.started_at)) + ").";
-    if (!sched.length) { if (good && old <= 9) cls += " warn"; msg += "<div class='mut' style='margin-top:6px'>Weekly schedule is not set up, so copies happen only when you press the button. Run the SQL file again to set it up.</div>"; }
-    else msg += "<div class='mut' style='margin-top:6px'>Weekly schedule is on (Sundays 02:00 UTC).</div>";
+    if (!sched.length) { if (good && old <= 9) cls += " warn"; msg += "<div class='pg-mut' style='margin-top:6px'>Weekly schedule is not set up, so copies happen only when you press the button. Run the SQL file again to set it up.</div>"; }
+    else msg += "<div class='pg-mut' style='margin-top:6px'>Weekly schedule is on (Sundays 02:00 UTC).</div>";
     b.className = cls; b.innerHTML = msg;
-    if (!runs.length) { $("list").innerHTML = "<div class='mut'>No copies yet.</div>"; return; }
+    if (!runs.length) { $("list").innerHTML = "<div class='pg-mut'>No copies yet.</div>"; return; }
     $("list").innerHTML = runs.map(function (r) {
       var tag = r.status === "ok" ? "<span class='pill'>Complete</span>" : r.status === "partial" ? "<span class='pill' style='background:#f59e0b22;color:#f59e0b'>Partly</span>" : r.status === "running" ? "<span class='pill' style='background:#22d3ee22;color:#22d3ee'>Running</span>" : "<span class='pill' style='background:#ef444422;color:#ef4444'>Failed</span>";
-      var h = "<div class='card'><div class='top'><b>" + esc(when(r.started_at)) + "</b>" + tag + "<button data-t='" + esc(r.schema) + "'>Tables</button></div>" +
-        "<div class='mut' style='margin-top:6px'>" + r.tables + " tables · " + Number(r.rows).toLocaleString() + " rows · " + size(r.bytes) + "</div>";
-      if (r.skipped && r.skipped.length) h += "<div class='mut'>Too big to copy: " + esc(r.skipped.join(", ")) + "</div>";
-      if (r.error) h += "<div class='mut' style='color:#ff6b78'>" + esc(r.error) + "</div>";
-      h += "<div class='tl' id='tl-" + esc(r.schema) + "'>" + (r.items || []).map(function (it) { return "<div class='row'><span class='n'>" + esc(it) + "</span><button data-r='" + esc(it) + "' data-s='" + esc(r.schema) + "'>Restore as copy</button></div>"; }).join("") + "</div></div>";
+      var h = "<div class='pg-card'><div class='pg-top'><b>" + esc(when(r.started_at)) + "</b>" + tag + "<button class='pg-btn' data-t='" + esc(r.schema) + "'>Tables</button></div>" +
+        "<div class='pg-mut' style='margin-top:6px'>" + r.tables + " tables · " + Number(r.rows).toLocaleString() + " rows · " + size(r.bytes) + "</div>";
+      if (r.skipped && r.skipped.length) h += "<div class='pg-mut'>Too big to copy: " + esc(r.skipped.join(", ")) + "</div>";
+      if (r.error) h += "<div class='pg-mut' style='color:#ff6b78'>" + esc(r.error) + "</div>";
+      h += "<div class='tl' id='tl-" + esc(r.schema) + "'>" + (r.items || []).map(function (it) { return "<div class='pg-row'><span class='n'>" + esc(it) + "</span><button class='pg-btn' data-r='" + esc(it) + "' data-s='" + esc(r.schema) + "'>Restore as copy</button></div>"; }).join("") + "</div></div>";
       return h;
     }).join("");
   }
