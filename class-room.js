@@ -3,7 +3,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var LK = null, sb = null, room = null, info = null, classId = null;
-  var micOn = true, camOn = true, handUp = false, prevStream = null, unread = 0, lastChat = 0, tiles = {}, hands = {}, sidePane = "chat";
+  var micOn = true, camOn = true, handUp = false, prevStream = null, unread = 0, lastChat = 0, tiles = {}, hands = {}, sidePane = "chat", auds = {}, master = 1, pvol = {};
   var ic = function (n) { return '<svg class="ico"><use href="#i-' + n + '"/></svg>'; };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(t) { var e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = "none"; }, 3500); }
@@ -74,9 +74,26 @@
   }
   function subscribeHost(p) { if (p !== room.localParticipant && isHost(p)) { try { p.trackPublications.forEach(function (pub) { pub.setSubscribed(true); }); } catch (_) {} } }
   function everyone() { return [room.localParticipant].concat(Array.from(room.remoteParticipants.values())); }
+  function applyVol() { Object.keys(auds).forEach(function (id) { var v = Math.max(0, Math.min(1, master * (pvol[id] == null ? 1 : pvol[id]))); auds[id].forEach(function (a) { a.volume = v; }); }); }
+  function pctOf(v) { return Math.round(v * 100); }
   function peoplePane() {
     var all = everyone().filter(visible); $("pplBd").textContent = all.length; $("pplBd").style.display = amHost() ? "flex" : "none";
-    $("people").innerHTML = all.map(function (p) { return "<div class='pr'><i>" + esc(initial(p.name)) + "</i><span>" + esc(p.name || "Member") + (p === room.localParticipant ? " (You)" : "") + "</span><em>" + (isHost(p) ? "Teacher" : hands[p.identity] ? "✋" : "") + "</em></div>"; }).join("");
+    var ae = document.activeElement; if (ae && ae.type === "range" && $("people").contains(ae)) return;   // do not rebuild while a slider is being dragged
+    var h = "<div class='vol'><span>Volume</span><input type='range' min='0' max='100' value='" + pctOf(master) + "' data-vol='master' aria-label='Master volume'></div>";
+    h += all.map(function (p) {
+      var me = p === room.localParticipant, host = isHost(p), id = esc(p.identity), x = "";
+      if (!me && !host) x += "<input type='range' min='0' max='100' value='" + pctOf(pvol[p.identity] == null ? 1 : pvol[p.identity]) + "' data-vol='" + id + "' aria-label='Volume of " + esc(p.name || "Member") + "'>";
+      if (amHost() && !me && !host) x += "<div class='ctl'><button type='button' data-act='mute_mic' data-id='" + id + "'>Mute</button><button type='button' data-act='stop_camera' data-id='" + id + "'>Stop camera</button><button type='button' class='bad' data-act='remove' data-id='" + id + "'>Remove</button></div>";
+      return "<div class='pr'><i>" + esc(initial(p.name)) + "</i><span>" + esc(p.name || "Member") + (me ? " (You)" : "") + "</span><em>" + (host ? "Teacher" : hands[p.identity] ? "✋" : "") + "</em>" + (x ? "<div class='px'>" + x + "</div>" : "") + "</div>";
+    }).join("");
+    $("people").innerHTML = h;
+  }
+  async function control(action, identity) {
+    var r = await sb.functions.invoke("class-control", { body: { class_id: classId, action: action, identity: identity } });
+    var msg = r.error ? "The control did not work." : (r.data && r.data.error) || null;
+    if (r.error && r.error.context && r.error.context.json) { try { var j = await r.error.context.json(); if (j && j.error) msg = j.error; } catch (_) {} }
+    if (msg) { toast(/not set up|404|not found|Failed to send/i.test(msg) ? "Class controls are not switched on yet (deploy class-control)." : msg); return false; }
+    return true;
   }
 
   // ---------------- chat / data ----------------
@@ -144,8 +161,8 @@
       var E = LK.RoomEvent;
       room.on(E.ParticipantConnected, function (p) { subscribeHost(p); refresh(p); if (amHost()) toast((p.name || "Someone") + " joined"); });
       room.on(E.ParticipantDisconnected, function (p) { dropTile(p.identity); dropTile(p.identity + ":s"); delete hands[p.identity]; peoplePane(); });
-      room.on(E.TrackSubscribed, function (track, pub, p) { if (track.kind === "audio") { var a = track.attach(); a.style.display = "none"; $("aud").parentNode.appendChild(a); } refresh(p); });
-      room.on(E.TrackUnsubscribed, function (track, pub, p) { track.detach().forEach(function (e) { if (e.tagName === "AUDIO") e.remove(); }); refresh(p); });
+      room.on(E.TrackSubscribed, function (track, pub, p) { if (track.kind === "audio") { var a = track.attach(); a.style.display = "none"; $("aud").parentNode.appendChild(a); (auds[p.identity] = auds[p.identity] || []).push(a); applyVol(); } refresh(p); });
+      room.on(E.TrackUnsubscribed, function (track, pub, p) { track.detach().forEach(function (e) { if (e.tagName === "AUDIO") { e.remove(); if (auds[p.identity]) auds[p.identity] = auds[p.identity].filter(function (x) { return x !== e; }); } }); refresh(p); });
       [E.TrackMuted, E.TrackUnmuted].forEach(function (ev) { room.on(ev, function (pub, p) { refresh(p); if (p === room.localParticipant) paintBar(); }); });
       room.on(E.LocalTrackPublished, function () { paintBar(); refresh(room.localParticipant); });
       room.on(E.LocalTrackUnpublished, function () { paintBar(); refresh(room.localParticipant); });
@@ -198,10 +215,17 @@
     $("bChat").onclick = function () { var open = $("room").classList.contains("side") && sidePane === "chat"; side(!open, "chat"); };
     $("bPpl").onclick = function () { var open = $("room").classList.contains("side") && sidePane === "people"; side(!open, "people"); };
     $("tabC").onclick = function () { side(true, "chat"); }; $("tabP").onclick = function () { side(true, "people"); }; $("sClose").onclick = function () { side(false); };
-    $("bMute").onclick = function () { if (confirm("Mute everyone?")) { send({ t: "muteall" }); toast("Everyone was asked to mute"); } };
+    $("bMute").onclick = async function () { if (!confirm("Mute everyone?")) return; send({ t: "muteall" }); var ok = await control("mute_all"); toast(ok ? "Everyone was muted" : "Everyone was asked to mute"); };
+    $("people").addEventListener("input", function (e) { var v = e.target && e.target.getAttribute && e.target.getAttribute("data-vol"); if (!v) return; var n = e.target.value / 100; if (v === "master") master = n; else pvol[v] = n; applyVol(); });
+    $("people").addEventListener("click", async function (e) {
+      var b = e.target.closest && e.target.closest("button[data-act]"); if (!b) return; var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+      if (act === "remove" && !confirm("Remove this person from the class?")) return;
+      b.disabled = true; var ok = await control(act, id); b.disabled = false;
+      if (ok) toast(act === "remove" ? "Removed from the class" : act === "mute_mic" ? "Microphone muted" : "Camera stopped");
+    });
     $("bLeave").onclick = async function () {
       if (info.role === "host" && confirm("End the class for everyone? (Cancel = just leave and keep it running)")) {
-        send({ t: "end" }); await sb.from("training_classes").update({ status: "ended" }).eq("id", classId);
+        send({ t: "end" }); await sb.from("training_classes").update({ status: "ended" }).eq("id", classId); await control("end_class");
       }
       leave();
     };
