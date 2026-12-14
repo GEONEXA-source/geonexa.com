@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="apply-theme.js?v=10"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoNEXA — Receipts</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<style>
+  :root{
+    --bg:#0a0e14; --sidebar:#0c1119; --panel:#111722; --panel-alt:#0d1420;
+    --border:#1d2733; --text:#e8edf2; --muted:#7c8a99;
+    --teal:#14b8a6; --teal-dim:rgba(20,184,166,0.14);
+    --green:#22c55e; --red:#ef4444; --yellow:#eab308; --blue:#3b82f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+  a{color:inherit;text-decoration:none;}
+
+  .sidebar{width:230px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;transition:transform .25s ease;z-index:50;}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px 22px;}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--teal),#0891b2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#04231d;}
+  .brand .name{font-size:15px;font-weight:700;line-height:1.1;}
+  .brand .tag{font-size:10px;color:var(--muted);}
+  nav{display:flex;flex-direction:column;gap:2px;flex:1;}
+  .navlink{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:13.5px;color:var(--muted);font-weight:500;}
+  .navlink:hover{background:rgba(20,184,166,.13);color:var(--text);}
+  .navlink.active{background:var(--teal-dim);color:var(--teal);}
+
+  .main{margin-left:230px;flex:1;padding:18px 24px 40px;min-width:0;}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+  .hamburger{display:none;}
+  h1{font-size:20px;}
+  .subtitle{font-size:12.5px;color:var(--muted);margin-top:3px;}
+
+  .filter-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+  .filter-tab{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;}
+  .filter-tab.active{background:var(--teal-dim);border-color:rgba(20,184,166,.4);color:var(--teal);}
+
+  .alert-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+  .alert-card.unread{border-left:3px solid var(--teal);}
+  .severity-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+  .alert-body{flex:1;}
+  .alert-title{font-size:13.5px;font-weight:700;margin-bottom:3px;}
+  .alert-message{font-size:12.5px;color:#c7d2da;line-height:1.5;margin-bottom:6px;}
+  .alert-meta{font-size:10.5px;color:var(--muted);}
+  .mark-read-btn{background:var(--panel-alt);border:1px solid var(--border);color:var(--muted);padding:6px 10px;border-radius:7px;font-size:11px;cursor:pointer;flex-shrink:0;}
+
+  .empty-state{text-align:center;padding:48px 16px;color:var(--muted);}
+  .empty-state .icon{font-size:32px;margin-bottom:12px;}
+  .empty-state p{font-size:13px;line-height:1.6;max-width:360px;margin:0 auto;}
+
+  @media (max-width:820px){
+    .sidebar{transform:translateX(-100%);}
+    .sidebar.open{transform:translateX(0);}
+    .main{margin-left:0;padding:16px;}
+    .hamburger{display:flex;width:38px;height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--border);align-items:center;justify-content:center;color:var(--text);order:-1;}
+  }
+  .rc{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;text-align:left;color:var(--text);font:inherit}
+  .rc:hover{border-color:rgba(20,184,166,.45)}.rc .l{flex:1;min-width:0}.rc .t{font-weight:700;font-size:14px;overflow-wrap:anywhere}.rc .m{font-size:12px;color:var(--muted);margin-top:3px}.rc .a{font-weight:800;font-size:15px;color:var(--teal);white-space:nowrap}
+  .rc-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:300}.rc-modal.open{display:flex}
+  .rc-sheet{background:#fff;color:#1b2430;border-radius:16px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+  .rc-sheet h2{margin:2px 0 4px;font-size:20px}.rc-sheet .co{font-size:12px;color:#667;line-height:1.5}.rc-sheet table{width:100%;border-collapse:collapse;margin:16px 0;border-top:1px solid #e5e9ee;border-bottom:1px solid #e5e9ee;display:table}
+  .rc-sheet td{padding:8px 0;font-size:14px;vertical-align:top}.rc-sheet td:first-child{color:#667;width:40%}.rc-sheet td:last-child{font-weight:600;overflow-wrap:anywhere}
+  .rc-sheet .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-bottom:16px}.rc-sheet .btns{display:flex;gap:8px}
+  .rc-sheet button{flex:1;padding:12px;border-radius:10px;border:1px solid #d5dbe1;background:#f4f6f8;font:inherit;font-weight:600;cursor:pointer;color:#1b2430}.rc-sheet button.pr{background:#14b8a6;border-color:#14b8a6;color:#04231d}
+  @media print{body *{visibility:hidden}.rc-modal,.rc-modal *{visibility:visible}.rc-modal{position:absolute;inset:0;background:#fff;display:block;padding:0}.rc-sheet{max-height:none;box-shadow:none}.rc-sheet .btns{display:none}}
+</style>
+<link rel="stylesheet" href="responsive.css?v=52">
+<script defer src="responsive.js?v=13"></script>
+<script src="flip.js?v=3" defer></script>
+<script defer src="features.js?v=14"></script>
+<script defer src="i18n-dict.js?v=2"></script>
+<script defer src="i18n.js?v=2"></script>
+<script defer src="session-guard.js?v=2"></script>
+<script defer src="input-guard.js?v=1"></script>
+<script defer src="activity.js?v=2"></script>
+<link rel="icon" type="image/png" href="favicon.png?v=5">
+<link rel="shortcut icon" href="favicon.ico?v=5">
+<link rel="apple-touch-icon" href="icon-192.png?v=5">
+<link rel="stylesheet" href="brand-logo.css?v=5">
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="brand">
+    <img class="mark" src="logo.png" alt="GeoNEXA">
+    <div><div class="name">GeoNEXA</div><div class="tag">Connecting the World, Spatial Sense</div></div>
+  </div>
+  <nav>
+    <a class="navlink" href="dashboard.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
+    <a class="navlink" href="map-explorer.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map Explorer</a>
+    <a class="navlink" href="property-analysis.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Property Analysis</a>
+    <a class="navlink" href="reports.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Reports</a>
+    <a class="navlink" href="saved-properties.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8.500-11A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 3C20 16 12 21 12 21z"/></svg>Saved Properties</a>
+    <a class="navlink" href="alerts.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Alerts</a>
+    <a class="navlink" href="ai-assistant.html"><svg class="gx-ai-ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor" fill-opacity=".18"/><path d="M18.5 15l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>GeoNEXA</a>
+    <a class="navlink" href="subscription.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="2"/><path d="M2.500 10h19M6 15h4"/></svg>Subscription</a>
+    <a class="navlink active" href="receipts.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> Receipts</a>
+    <a class="navlink" href="messages.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg>Chat</a>
+    <a class="navlink" href="settings.html"><svg class="gx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</a>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <button class="hamburger" id="hamburgerBtn">☰</button>
+    <div><h1>Receipts</h1><div class="subtitle">Proof of every payment you made on GeoNEXA.</div></div>
+  </div>
+  <div id="rcList"><div class="empty-state"><p>Loading…</p></div></div>
+</div>
+<div class="rc-modal" id="rcModal" role="dialog" aria-modal="true" aria-label="Receipt">
+  <div class="rc-sheet" id="rcSheet"></div>
+</div>
+<script src="config.js"></script>
+<script src="receipts.js?v=1"></script>
+
+<script defer src="presence.js?v=1"></script>
+<script defer src="photo-viewer.js?v=1"></script>
+</body>
+</html>
