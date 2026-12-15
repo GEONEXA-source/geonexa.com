@@ -551,3 +551,6 @@ img.mark:not(.brand img) { height: 84px !important; margin-inline: auto; display
 
 /* the language pill never covers a page header: on pages with their own top bar it sits at the bottom instead */
 body:has(nav.nav) .gx-lang-pill { position: static; margin: 18px auto 26px; width: max-content; }
+
+/* ===== The wavy contour-line background is switched off on every page ===== */
+html, html[data-theme], html[data-theme="light"], html[data-theme="dark"] { --gx-contour: none !important; --gx-contour-op: 0 !important; }
