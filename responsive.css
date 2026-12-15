@@ -560,3 +560,39 @@ html, html[data-theme], html[data-theme="light"], html[data-theme="dark"] { --gx
   background: transparent !important; border: 0 !important; box-shadow: none !important;
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
+
+/* ---------- Visual refresh (all pages) ---------- */
+html:not([data-theme="light"]) body {
+  background-image:
+    radial-gradient(900px 480px at 8% -8%, rgba(34,224,171,.10), transparent 60%),
+    radial-gradient(800px 460px at 100% 0%, rgba(56,132,255,.09), transparent 60%);
+  background-attachment: fixed;
+}
+:where(.card, .stat-card, .feature-card, .plan-card, .plan, .provider, .institution-card) {
+  border-radius: 18px !important;
+  border: 1px solid rgba(255,255,255,.06) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px -14px rgba(0,0,0,.55);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+:where(.stat-card, .feature-card, .plan-card, .provider, .institution-card):hover {
+  transform: translateY(-2px); border-color: rgba(34,224,171,.35) !important;
+  box-shadow: 0 16px 36px -14px rgba(0,0,0,.6), 0 0 0 1px rgba(34,224,171,.12);
+}
+:where(.btn-primary, button.primary, .btn.primary, .cta) {
+  background: linear-gradient(135deg, #22e0ab, #0ea5a4) !important; color: #04110d !important;
+  border: 0 !important; border-radius: 12px !important; font-weight: 800;
+  box-shadow: 0 8px 22px -8px rgba(34,224,171,.55); transition: transform .15s ease, filter .15s ease;
+}
+:where(.btn-primary, button.primary, .btn.primary, .cta):hover { transform: translateY(-1px); filter: brightness(1.06); }
+:where(input, select, textarea):not([type=checkbox]):not([type=radio]) { border-radius: 12px; transition: border-color .15s, box-shadow .15s; }
+:where(input, select, textarea):focus { outline: none; border-color: #22e0ab !important; box-shadow: 0 0 0 3px rgba(34,224,171,.18); }
+.tabs { gap: 6px; border-bottom-color: rgba(255,255,255,.07); }
+.tab-btn { border-radius: 10px 10px 0 0; transition: background .15s, color .15s; }
+.tab-btn:hover { background: rgba(255,255,255,.04); }
+.tab-btn.active { background: rgba(34,224,171,.08); }
+.navlink { transition: background .15s, color .15s, transform .15s; }
+.navlink:hover { transform: translateX(2px); }
+.navlink.active { box-shadow: inset 3px 0 0 #22e0ab; }
+h1 { letter-spacing: -.02em; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
