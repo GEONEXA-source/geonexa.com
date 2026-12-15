@@ -57,10 +57,7 @@ window.GX_REGISTRY = [
       if (key && off[key]) {
         if (api.on(key)) {
           // admin or chosen tester: allowed in, with a small reminder that nobody else can see it yet
-          var bar = document.createElement("div"); bar.id = "gx-feat-bar";
-          bar.style.cssText = "position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99998;background:#3b2a00;color:#ffd166;border:1px solid #eab308;border-radius:999px;padding:6px 14px;font:700 12px -apple-system,Segoe UI,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center;pointer-events:none";
-          bar.textContent = "🧪 Testing mode — \u201c" + off[key] + "\u201d is OFF for everyone else";
-          document.body.appendChild(bar);
+          // admin / tester: allowed in silently (no banner)
         } else {
           var box = document.createElement("div"); box.id = "gx-feat-block";
           box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080d13;color:#e8edf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif";
