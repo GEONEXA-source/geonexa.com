@@ -554,3 +554,9 @@ body:has(nav.nav) .gx-lang-pill { position: static; margin: 18px auto 26px; widt
 
 /* ===== The wavy contour-line background is switched off on every page ===== */
 html, html[data-theme], html[data-theme="light"], html[data-theme="dark"] { --gx-contour: none !important; --gx-contour-op: 0 !important; }
+
+/* ---------- No dark box behind page header bars ---------- */
+.topbar, html[data-theme="light"] .topbar, html[data-glass="1"] .topbar, html[data-glass="1"][data-theme="light"] .topbar {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
