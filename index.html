@@ -183,6 +183,11 @@ button, .btn { font-family: var(--font-body); }
     .nav-cta a.login-link { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 11px; border: 1.5px solid var(--teal-bright); color: var(--teal-bright); font-size: 14px; font-weight: 700; }
     .nav-cta .btn-primary { padding: 10px 14px; font-size: 14px; }
     .brand span { font-size: 15px; }
+    /* phone: smaller logo so the header never crowds the buttons */
+    .brand img { width: 46px; height: 46px; }
+    .nav-inner { padding: 10px 0; gap: 8px; }
+    .brand { gap: 6px; min-width: 0; }
+    .brand span { font-size: 14px; }
 }
 @media (max-width: 380px) { .nav-cta .btn-primary { display: none; } .nav-cta a.login-link { background: var(--teal-bright); color: #04211e; } }
 
@@ -736,7 +741,7 @@ footer {
     .footer-inner { flex-direction: column; text-align: center; }
 }
 </style>
-<link rel="stylesheet" href="responsive.css?v=55">
+<link rel="stylesheet" href="responsive.css?v=59">
 <script src="flip.js?v=3" defer></script>
 <script defer src="i18n-dict.js?v=2"></script>
 <script defer src="i18n.js?v=2"></script>
