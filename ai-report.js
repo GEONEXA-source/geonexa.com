@@ -24,7 +24,7 @@ function render() {
   document.getElementById("accessBadge").textContent = isSubscribed ? "✓ Paid plan — 100% report" : "Free plan — 40% preview";
   document.getElementById("accessBadge").style.color = isSubscribed ? "var(--green)" : "var(--muted)";
   document.getElementById("meta").innerHTML = `<b>Location:</b> ${esc(loc.label || "Not specified")}<br><b>Coordinates:</b> ${loc.lat != null ? Number(loc.lat).toFixed(5) : "—"}, ${loc.lng != null ? Number(loc.lng).toFixed(5) : "—"}<br><b>Generated:</b> ${new Date(payload.timestamp || Date.now()).toLocaleString()}${loc.parcel?.upi ? `<br><b>UPI:</b> ${esc(loc.parcel.upi)}` : ""}`;
-  const full = String(payload.reply || "");
+  const full = GeoNexaPDF.stripMd(String(payload.reply || ""));
   const words = full.split(/\s+/).filter(Boolean);
   const shown = isSubscribed ? full : words.slice(0, Math.max(1, Math.ceil(words.length * .4))).join(" ");
   document.getElementById("reportBody").textContent = shown + (isSubscribed || shown === full ? "" : "\n\n[40% preview — the remaining analysis is locked on the Free plan]");

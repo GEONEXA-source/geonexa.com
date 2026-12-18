@@ -103,6 +103,7 @@
   </div>
 </div>
 
+<script src="pdf-generator.js?v=2"></script>
 <script src="config.js"></script>
 <script>
 (async function(){
@@ -148,7 +149,7 @@
   // short labeled sections, so this renders that structure instead of
   // throwing it away.
   function formatAnalysis(text) {
-    return esc(text).split("\n").map((line) => {
+    return esc(window.GeoNexaPDF ? GeoNexaPDF.stripMd(text) : String(text).replace(/\*/g, "")).split("\n").map((line) => {
       const match = line.match(/^([A-Z][A-Za-z0-9 /&-]{1,32}):\s*(.*)$/);
       return match ? `<b>${match[1]}:</b> ${match[2]}` : line;
     }).join("\n");
@@ -230,10 +231,25 @@
     </div>
 
     <div class="actions">
-      <button class="btn-solid" onclick="window.print()">🖨️ Save as PDF</button>
+      <button class="btn-solid" id="dlPdf">⬇️ Download PDF</button>
+      <button class="btn-outline" onclick="window.print()">🖨️ Print</button>
       <a class="btn-outline" href="ai-assistant.html" style="text-decoration:none;text-align:center;">Ask another question</a>
     </div>
   `;
+  // Phone-friendly download: build the PDF file directly (no print dialog needed)
+  document.getElementById("dlPdf").addEventListener("click", () => {
+    const L = loc || {};
+    const blob = GeoNexaPDF.makePDF("GeoNEXA Land and Spatial Analysis Report", [
+      "Report No: " + ref,
+      preparedFor ? "Prepared for: " + preparedFor.name : "",
+      L.label ? "Location: " + L.label : "",
+      L.lat != null ? "Coordinates: " + Number(L.lat).toFixed(5) + ", " + Number(L.lng).toFixed(5) : "",
+      "Generated: " + date.toLocaleString()
+    ].filter(Boolean), String(data.reply || ""));
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "GeoNEXA-Report-" + ref + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
 })();
 </script>
 </body>
