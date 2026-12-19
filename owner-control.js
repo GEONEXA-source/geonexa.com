@@ -8,8 +8,10 @@ async function init(){
 
   const { data: prof, error: profErr } = await supabaseClient
     .from("profiles").select("is_owner").eq("id", data.session.user.id).single();
+  let ownerLock = false;
+  try { const os = await supabaseClient.rpc("gx_owner_status"); ownerLock = !!(os.data && os.data.me_owner); } catch (_) {}
 
-  if(profErr || !prof?.is_owner){
+  if(!ownerLock && (profErr || !prof?.is_owner)){
     if(window.hideLoader) hideLoader();
     await supabaseClient.auth.signOut();
     location.href = "owner-login.html";
