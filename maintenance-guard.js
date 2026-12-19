@@ -3,7 +3,7 @@
 (async function () {
   try {
     var p = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    if (/^(maintenance|login|signup|verify-otp|reset-password|owner-|admin|staff|chat-moderation|404)/.test(p)) return;
+    if (/^(maintenance|emergency|login|signup|verify-otp|reset-password|owner-|admin|staff|chat-moderation|404)/.test(p)) return;
     for (var i = 0; i < 80 && !(window.supabaseClient && window.supabaseClient.rpc); i++) await new Promise(function (ok) { setTimeout(ok, 100); });   // config.js may load deferred
     if (!window.supabaseClient) return;
     var r = await window.supabaseClient.rpc("get_site_status");

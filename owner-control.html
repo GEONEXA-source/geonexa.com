@@ -44,10 +44,17 @@
     <button id="activateBtn">Reactivate site</button>
   </div>
 </div>
+<div class="card" style="margin-top:14px">
+  <h1>Emergency OFF accounts</h1>
+  <p class="sub">These accounts can only turn the site OFF (page: emergency-off.html). They cannot turn it on or make admins.</p>
+  <input id="emEmail" type="email" placeholder="Their account email" style="width:100%;background:#0a0f16;border:1px solid #1d2a38;border-radius:10px;color:#e8edf2;padding:11px;font-size:14px;margin-bottom:10px">
+  <div class="row"><button id="emAdd" style="background:#14b8a6;color:#04231d">Add account</button></div>
+  <div id="emList" style="margin-top:14px;font-size:13px"></div>
+</div>
 <!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="config.js"></script>
 
-<script src="owner-control.js"></script>
+<script src="owner-control.js?v=2"></script>
 </body>
 </html>

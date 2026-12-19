@@ -71,3 +71,26 @@ async function setMode(deactivate){
   }
   await refreshStatus();
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  var list = document.getElementById("emList"), email = document.getElementById("emEmail"), add = document.getElementById("emAdd");
+  if (!list) return;
+  function esc(s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; }
+  async function load() {
+    var r = await supabaseClient.rpc("owner_emergency_list");
+    if (r.error) { list.textContent = "Run run-emergency-off.sql first."; return; }
+    var rows = r.data || [];
+    list.innerHTML = rows.length ? rows.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #1d2a38"><span>' + esc(x.email) + '</span><a href="#" data-e="' + esc(x.email) + '" style="color:#f87171">Remove</a></div>'; }).join("") : "<span style='color:#6b7c8d'>None yet.</span>";
+  }
+  add.addEventListener("click", async function () {
+    var v = email.value.trim(); if (!v) return;
+    var r = await supabaseClient.rpc("owner_emergency_set", { p_email: v, p_on: true });
+    if (r.error) alert(r.error.message); else { email.value = ""; load(); }
+  });
+  list.addEventListener("click", async function (e) {
+    var a = e.target.closest("a[data-e]"); if (!a) return; e.preventDefault();
+    var r = await supabaseClient.rpc("owner_emergency_set", { p_email: a.dataset.e, p_on: false });
+    if (r.error) alert(r.error.message); else load();
+  });
+  setTimeout(load, 1200);
+});
