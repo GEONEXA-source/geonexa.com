@@ -41,3 +41,14 @@
     load();
   });
 })();
+
+(async function () {
+  var el = document.getElementById("sOwner"); if (!el) return;
+  try {
+    var r = await window.supabaseClient.rpc("gx_owner_status");
+    var d = r.data || {};
+    if (!d.owner_set) { el.textContent = "Owner lock is OFF. Run run-owner-lock.sql with your email to turn it on."; el.className = "hl-banner bad"; }
+    else if (d.me_owner) { el.textContent = "You are the OWNER. Only you can make admins, change staff roles and switch the sign-in code."; el.className = "hl-banner ok"; }
+    else { el.textContent = "Owner lock is ON. You are not the owner, so admin, staff and sign-in code changes are blocked for you."; el.className = "hl-banner"; }
+  } catch (e) { el.textContent = "Owner lock status unavailable (run run-owner-lock.sql)."; }
+})();
