@@ -67,7 +67,15 @@
     var t0 = Date.now(), db = null, dbErr = "", live = null, liveErr = "";
     var a = sb.rpc("admin_health_db").then(function (r) { if (r.error) dbErr = /function|exist|schema/i.test(r.error.message) ? "not set up — run supabase/health.sql" : r.error.message; else db = r.data; }).catch(function (e) { dbErr = String(e && e.message || e); });
     var ms = 0; a = a.then(function () { ms = Date.now() - t0; });
-    var l = sb.functions.invoke("admin-health", { body: {} }).then(function (r) { if (r.error) liveErr = "not deployed yet"; else live = r.data; }).catch(function () { liveErr = "not deployed yet"; });
+    var l = sb.functions.invoke("admin-health", { body: {} }).then(async function (r) {
+      if (!r.error) { live = r.data; return; }
+      var st = r.error.context && r.error.context.status, msg = "";
+      try { if (r.error.context && r.error.context.json) msg = (await r.error.context.json()).error || ""; } catch (_) {}
+      liveErr = st === 404 ? "function admin-health is not deployed (name must be exactly admin-health)"
+        : st === 401 || st === 403 ? (msg || "sign out and in again, then retry (needs a full admin)")
+        : st ? "function error " + st + (msg ? ": " + msg : "")
+        : "could not reach the function (not deployed, or blocked: " + (r.error.name || "network") + ")";
+    }).catch(function (e) { liveErr = "could not reach the function (" + (e && e.message || "network") + ")"; });
     await Promise.all([a, l]);
     paint(build(db, ms, dbErr, live, liveErr), liveErr);
     busy = false; $("hRefresh").disabled = false;
