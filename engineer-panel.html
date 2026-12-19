@@ -108,6 +108,12 @@
   body[data-tab="msg"] #locked, body[data-tab="msg"] #workspace{display:none !important;}
   body[data-tab="ai"] #paneMsg{display:none;}
   #paneMsg{margin-bottom:20px;}
+  /* full-screen messages */
+  .main{max-width:none !important}
+  @media (min-width:901px){body:not([data-tab="ai"]) .main{padding-bottom:0 !important}}
+  #paneMsg{margin-bottom:0 !important}
+  #paneMsg .m-app{height:calc(100vh - 190px) !important;height:calc(100dvh - 190px) !important;min-height:420px !important;border-radius:14px !important}
+  @media (max-width:900px){#paneMsg .m-app{height:calc(100dvh - 310px) !important}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script defer src="responsive.js?v=13"></script>
