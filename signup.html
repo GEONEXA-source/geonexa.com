@@ -498,6 +498,22 @@ body {
         font-size: 13px;
     }
 }
+/* ===== Redesign: wave hero, rounded fields, gradient button (matches login) ===== */
+.hero-wave{display:none}
+.field input,.field select{background:rgba(255,255,255,.04) !important;border:1.5px solid #2c4a45 !important;border-radius:14px !important;box-shadow:none !important;padding:14px 16px !important}
+.field input:focus,.field select:focus{border-color:#13b8ae !important;box-shadow:0 0 0 3px rgba(19,184,174,.18) !important}
+.field label{font-size:12px;letter-spacing:.04em;color:#8fa59f}
+button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !important;color:#04110d !important;border:0 !important;border-radius:14px !important;font-weight:800;box-shadow:0 10px 26px -10px rgba(34,224,171,.6)}
+@media (max-width:959px){
+  body{padding:0 !important;display:block !important;background:#061312 !important}
+  .signup-wrapper{margin:0 !important;max-width:none !important;min-height:100vh;min-height:100dvh;padding:0 0 40px !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important}
+  .header{position:relative;text-align:left !important;margin:0 0 6px !important;padding:46px 26px 96px;background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%);overflow:hidden}
+  .header .logo{display:block !important;width:68px !important;height:68px !important;margin:0 0 30px !important}
+  .header h1{font-size:30px !important;margin:0 0 6px !important;color:#fff !important}
+  .header p{font-size:14px !important;color:rgba(255,255,255,.78) !important}
+  .hero-wave{display:block;position:absolute;left:0;right:0;bottom:-1px;width:100%;height:84px}
+  #signupForm,.form-status{max-width:560px !important;width:100% !important;margin-left:auto !important;margin-right:auto !important;padding:0 26px}
+}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>
@@ -518,6 +534,11 @@ body {
     <!-- Header -->
     <div class="header">
 
+        <svg class="hero-wave" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z" fill="rgba(255,255,255,0.10)"/>
+            <path d="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z" fill="rgba(34,224,171,0.22)"/>
+            <path d="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z" fill="#061312"/>
+        </svg>
         <img src="logo.png" alt="GeoNEXA" class="logo">
 
         <h1>Create your account</h1>
