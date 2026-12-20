@@ -609,6 +609,29 @@ body {
     outline: 2px solid #13b8ae;
     outline-offset: 2px;
 }
+/* ===== Redesign: wave hero, underline fields, logo splash ===== */
+#gxSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:radial-gradient(circle at 50% 40%,#0f3a34 0%,#061312 70%);transition:opacity .5s ease,visibility .5s}
+#gxSplash.out{opacity:0;visibility:hidden}
+#gxSplash img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 0 24px rgba(19,184,174,.5));animation:gxPop .9s ease both}
+#gxSplash b{font-size:22px;letter-spacing:.14em;color:#e9f5f2;opacity:.9;animation:gxPop .9s .15s ease both}
+@keyframes gxPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.hero-wave{display:none}
+.field input{background:transparent !important;border:0 !important;border-bottom:1.5px solid #2c4a45 !important;border-radius:0 !important;box-shadow:none !important;padding-left:2px !important}
+.field input:focus{border-bottom-color:#13b8ae !important;box-shadow:none !important}
+.field label{font-size:12px;letter-spacing:.04em;color:#8fa59f}
+button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !important;color:#04110d !important;border:0 !important;border-radius:14px !important;font-weight:800;box-shadow:0 10px 26px -10px rgba(34,224,171,.6)}
+@media (max-width:959px){
+  body{padding:0 !important;display:block !important;background:#061312 !important}
+  .login-wrapper{max-width:none !important;min-height:100vh;min-height:100dvh;padding:0 0 40px !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;justify-content:flex-start !important;align-items:stretch !important}
+  .header{position:relative;text-align:left !important;margin:0 0 6px !important;padding:46px 26px 96px;background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%);overflow:hidden}
+  .header .logo{display:block !important;width:68px !important;height:68px !important;margin:0 0 34px !important}
+  .header h1{font-size:34px !important;margin:0 0 6px !important;color:#fff !important}
+  .header p{font-size:14px !important;color:rgba(255,255,255,.78) !important}
+  .hero-wave{display:block;position:absolute;left:0;right:0;bottom:-1px;width:100%;height:84px}
+  #loginForm,.form-status{max-width:520px !important;width:100% !important;margin-left:auto !important;margin-right:auto !important;padding:0 26px}
+  .field{margin-bottom:22px}
+}
+@media (min-width:960px){.header .logo{display:none !important}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>
@@ -623,6 +646,8 @@ body {
 </head>
 
 <body>
+<div id="gxSplash" aria-hidden="true"><img src="logo.png" alt=""><b>GEONEXA</b></div>
+<script>(function(){var s=document.getElementById("gxSplash");try{if(sessionStorage.getItem("gx_splash")){s.remove();return}sessionStorage.setItem("gx_splash","1")}catch(e){}setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},600)},1500)})();</script>
 
 <div class="page">
 
@@ -647,6 +672,11 @@ body {
 
             <!-- Header -->
             <div class="header">
+                <svg class="hero-wave" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z" fill="rgba(255,255,255,0.10)"/>
+                    <path d="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z" fill="rgba(34,224,171,0.22)"/>
+                    <path d="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z" fill="#061312"/>
+                </svg>
                 <img src="logo.png" alt="GeoNEXA" class="logo">
                 <h1>Welcome back</h1>
                 <p>Access intelligent land and property information.</p>
