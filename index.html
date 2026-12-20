@@ -744,6 +744,25 @@ footer {
 .hero-shell .hero h1 .accent{color:#7ef0d0}
 .shell-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:84px;pointer-events:none}
 @media (max-width:760px){.hero-shell{margin-left:-12px;margin-right:-12px;padding-bottom:56px}.hero-shell .hero{padding-top:36px;padding-bottom:56px}.shell-wave{height:60px}}
+/* ===== Professional polish: sections below the hero ===== */
+.section-head h2{letter-spacing:-.02em}
+.section-head h2::after{content:"";display:block;width:54px;height:4px;border-radius:4px;margin:16px auto 0;background:linear-gradient(90deg,#22e0ab,#13b8ae)}
+.feature-card{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)) !important;border:1px solid rgba(255,255,255,.07) !important;border-radius:20px !important;box-shadow:0 18px 40px -26px rgba(0,0,0,.8);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.feature-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,#22e0ab,#13b8ae);opacity:0;transition:opacity .2s}
+.feature-card:hover{transform:translateY(-4px);border-color:rgba(34,224,171,.4) !important;box-shadow:0 26px 46px -24px rgba(0,0,0,.85),0 0 0 1px rgba(34,224,171,.12)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{width:50px !important;height:50px !important;border-radius:14px !important;background:linear-gradient(145deg,rgba(34,224,171,.22),rgba(19,184,174,.06)) !important;border:1px solid rgba(34,224,171,.28) !important}
+.steps{counter-reset:s;gap:18px !important}
+.step{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:26px 24px !important}
+.step::after{display:none !important}
+.step-num{display:inline-flex !important;align-items:center;justify-content:center;min-width:46px;height:30px;padding:0 12px;border-radius:999px;background:linear-gradient(135deg,#22e0ab,#13b8ae);color:#04110d !important;font-weight:800;letter-spacing:.06em;margin-bottom:14px}
+.audience span,.audience .pill,.audience li{border-radius:999px}
+.final-cta{position:relative;overflow:hidden;background:linear-gradient(160deg,#0a2926 0%,#0d4a44 55%,#12776d 100%) !important;border-radius:28px;margin:30px 12px;padding:64px 20px !important}
+.final-cta h2{color:#fff !important}.final-cta p{color:rgba(255,255,255,.82) !important}
+.final-cta::before,.final-cta::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.final-cta::before{width:340px;height:340px;right:-90px;top:-130px}.final-cta::after{width:240px;height:240px;left:-70px;bottom:-110px}
+.final-cta .wrap{position:relative;z-index:1}
+@media (max-width:760px){.final-cta{margin:20px 0;border-radius:22px;padding:48px 18px !important}.step{padding:22px 20px !important}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>
