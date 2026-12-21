@@ -515,7 +515,7 @@ button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !imp
   #signupForm,.form-status{max-width:860px !important;width:100% !important;margin-left:auto !important;margin-right:auto !important;padding:0 26px}
 }
 /* wave overscan so drifting never shows a gap */
-.shell-wave,.hero-wave{left:-24px !important;right:auto !important;width:calc(100% + 48px) !important}
+.shell-wave,.hero-wave{left:-24px !important;right:auto !important;width:calc(100vw + 48px) !important;max-width:none !important}
 /* ===== Bounce / motion ===== */
 @keyframes gxBounceIn{0%{opacity:0;transform:translateY(-60px) scale(.7)}50%{opacity:1;transform:translateY(14px) scale(1.06)}70%{transform:translateY(-8px) scale(.98)}100%{transform:none}}
 @keyframes gxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -530,6 +530,15 @@ button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !imp
 .field:nth-of-type(1){animation-delay:.25s}.field:nth-of-type(2){animation-delay:.35s}.field:nth-of-type(n+3){animation-delay:.45s}#submitBtn{animation-delay:.55s}
 button.primary#submitBtn:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important}}
+/* ===== Signup: sectioned layout ===== */
+.sec{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px 22px 6px;margin:0 0 18px;box-shadow:0 18px 40px -28px rgba(0,0,0,.8)}
+.sec-head{display:flex;gap:14px;align-items:center;margin:0 0 18px}
+.sec-n{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#04110d;background:linear-gradient(135deg,#22e0ab,#13b8ae);box-shadow:0 8px 18px -8px rgba(34,224,171,.7)}
+.sec-head b{display:block;font-size:16px;color:#f2f7f5}.sec-head small{display:block;margin-top:2px;font-size:12.5px;color:#8fa59f}
+.sec .field{margin-bottom:20px}
+.checkbox-row{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;margin:0 0 18px}
+#submitBtn{width:100%;padding:16px !important;font-size:16px}
+@media (max-width:560px){.sec{padding:18px 16px 2px;border-radius:18px}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>
@@ -575,6 +584,7 @@ button.primary#submitBtn:active{transform:scale(.97)}
     <form id="signupForm" novalidate>
 
 
+<section class="sec"><div class="sec-head"><span class="sec-n">1</span><div><b>About you</b><small>Your name and how we can reach you.</small></div></div>
         <!-- Full Name + Phone -->
         <div class="row-2">
 
@@ -635,6 +645,8 @@ button.primary#submitBtn:active{transform:scale(.97)}
         </div>
 
 
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-n">2</span><div><b>Your work and interests</b><small>Helps us show the land information that matters to you.</small></div></div>
         <!-- Province + User Type -->
         <div class="row-2">
 
@@ -767,6 +779,8 @@ button.primary#submitBtn:active{transform:scale(.97)}
         </div>
 
 
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-n">3</span><div><b>Secure your account</b><small>Use at least 8 characters.</small></div></div>
         <!-- Password -->
         <div class="field">
 
@@ -814,6 +828,7 @@ button.primary#submitBtn:active{transform:scale(.97)}
         </div>
 
 
+</section>
         <!-- Terms -->
         <div class="checkbox-row">
 

@@ -764,7 +764,7 @@ footer {
 .final-cta .wrap{position:relative;z-index:1}
 @media (max-width:760px){.final-cta{margin:20px 0;border-radius:22px;padding:48px 18px !important}.step{padding:22px 20px !important}}
 /* wave overscan so drifting never shows a gap */
-.shell-wave,.hero-wave{left:-24px !important;right:auto !important;width:calc(100% + 48px) !important}
+.shell-wave,.hero-wave{left:-24px !important;right:auto !important;width:calc(100vw + 48px) !important;max-width:none !important}
 /* ===== Bounce / motion (home) ===== */
 @keyframes gxBounceIn{0%{opacity:0;transform:translateY(-40px) scale(.8)}55%{opacity:1;transform:translateY(10px) scale(1.04)}75%{transform:translateY(-5px)}100%{transform:none}}
 @keyframes gxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
