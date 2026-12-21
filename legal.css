@@ -1,0 +1,25 @@
+/* GeoNEXA legal pages: Terms, Privacy, Refund */
+body.lg{padding:0 !important;background:#061312 !important}
+.lg-hero{position:relative;overflow:hidden;background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%);padding:34px 22px 96px}
+.lg-hero .in{max-width:1040px;margin:0 auto}
+.lg-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:rgba(255,255,255,.85) !important;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;margin-bottom:26px}
+.lg-hero h1{font-size:clamp(28px,5vw,44px) !important;letter-spacing:-.02em;color:#fff;margin:0 0 10px !important}
+.lg-chip{display:inline-block;font-size:12px;font-weight:700;color:#04110d;background:#7ef0d0;border-radius:999px;padding:5px 12px}
+.lg-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.lg-tabs a{font-size:13px;font-weight:700;color:#fff !important;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35)}
+.lg-tabs a.on{background:#fff;color:#0a2926 !important;border-color:#fff}
+.lg-wave{position:absolute;left:-24px;width:calc(100vw + 48px) !important;max-width:none !important;bottom:-1px;height:70px}
+.lg-grid{max-width:1040px;margin:0 auto;padding:0 22px 70px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px;position:relative}
+.lg-toc{position:sticky;top:18px;align-self:start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px}
+.lg-toc b{display:block;font-size:12px;letter-spacing:.06em;color:#8fa59f;margin:0 0 10px 6px}
+.lg-toc a{display:block;font-size:13px;color:#cbd9d5 !important;padding:8px 10px;border-radius:10px;line-height:1.35}
+.lg-toc a:hover{background:rgba(255,255,255,.06)}
+.lg-toc a.on{background:rgba(34,224,171,.14);color:#22e0ab !important;font-weight:700}
+.lg-body{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:10px 30px 30px;box-shadow:0 24px 60px -34px rgba(0,0,0,.9)}
+.lg-body h2{display:flex;align-items:center;gap:12px;font-size:18px !important;color:#f2f7f5 !important;margin:30px 0 12px !important;scroll-margin-top:20px}
+.lg-body h2 .n{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#04110d;background:linear-gradient(135deg,#22e0ab,#13b8ae)}
+.lg-body p,.lg-body li{font-size:15px !important;line-height:1.75 !important;color:#d3dfdb !important}
+.lg-body ul{padding-left:22px}
+.lg-body .footer-links{margin-top:34px;border-top:1px solid rgba(255,255,255,.09);padding-top:18px}
+.lg-body .footer-links a{background:rgba(34,224,171,.1);padding:8px 14px;border-radius:999px;font-weight:700}
+@media (max-width:860px){.lg-grid{grid-template-columns:1fr}.lg-toc{position:static;display:flex;gap:6px;overflow-x:auto;padding:10px;border-radius:16px}.lg-toc b{display:none}.lg-toc a{white-space:nowrap;flex:0 0 auto}.lg-body{padding:6px 18px 24px;border-radius:18px}.lg-hero{padding:26px 18px 96px}}
