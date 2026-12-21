@@ -551,9 +551,9 @@ button.primary#submitBtn:active{transform:scale(.97)}
     <div class="header">
 
         <svg class="hero-wave" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z" fill="rgba(255,255,255,0.10)"/>
-            <path d="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z" fill="rgba(34,224,171,0.22)"/>
-            <path d="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z" fill="#061312"/>
+            <path d="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z" fill="rgba(255,255,255,0.10)"><animate attributeName="d" dur="5s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z;M0 28 C 70 64, 130 12, 200 40 S 340 66, 400 32 L400 90 L0 90Z;M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z"/></path>
+            <path d="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z" fill="rgba(34,224,171,0.22)"><animate attributeName="d" dur="6.5s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z;M0 62 C 80 84, 140 34, 215 58 S 330 86, 400 48 L400 90 L0 90Z;M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z"/></path>
+            <path d="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z" fill="#061312"><animate attributeName="d" dur="8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z;M0 74 C 90 92, 160 50, 230 72 S 340 90, 400 64 L400 90 L0 90Z;M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z"/></path>
         </svg>
         <img src="logo.png" alt="GeoNEXA" class="logo">
 
@@ -876,5 +876,6 @@ button.primary#submitBtn:active{transform:scale(.97)}
 <script src="signup.js"></script>
 <script src="./pwa-register.js"></script>
 <script defer src="apply-theme.js"></script>
+<script>if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("svg").forEach(function(s){try{s.pauseAnimations()}catch(e){}})</script>
 </body>
 </html>

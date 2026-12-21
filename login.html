@@ -633,10 +633,12 @@ button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !imp
   .field{margin-bottom:22px}
 }
 @media (min-width:960px){.header .logo{display:none !important}}
+.edge-wave{display:none}
 @media (min-width:960px){
+  .edge-wave{display:block}
   .brand-panel{background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%) !important;border-right:0 !important}
   .brand-panel .grid-overlay{opacity:.35}
-  .brand-panel::after{content:"";position:absolute;top:0;bottom:0;right:-1px;width:96px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 400' preserveAspectRatio='none'%3E%3Cpath d='M90 0 L90 400 L8 400 C 50 330, 70 270, 30 200 S 48 70, 8 0 Z' fill='rgba(34,224,171,0.20)'/%3E%3Cpath d='M90 0 L90 400 L22 400 C 62 330, 80 270, 44 200 S 60 70, 22 0 Z' fill='%230a0e14'/%3E%3C/svg%3E") no-repeat;background-size:100% 100%;pointer-events:none}
+  .brand-panel .edge-wave{position:absolute;top:0;bottom:0;right:-1px;width:96px;height:100%;pointer-events:none}
   .brand-content h2,.brand-content .tagline{color:#fff !important}
   .brand-points,.brand-points li{color:rgba(255,255,255,.88) !important}
   body{background:#061312 !important}
@@ -680,6 +682,7 @@ button.primary#submitBtn:active{transform:scale(.97)}
     <!-- Brand panel: only visible on laptop/desktop widths -->
     <div class="brand-panel">
         <div class="grid-overlay" aria-hidden="true"></div>
+        <svg class="edge-wave" viewBox="0 0 90 400" preserveAspectRatio="none" aria-hidden="true"><path d="M90 0 L90 400 L8 400 C 50 330, 70 270, 30 200 S 48 70, 8 0 Z" fill="rgba(34,224,171,0.22)"><animate attributeName="d" dur="6s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M90 0 L90 400 L8 400 C 50 330, 70 270, 30 200 S 48 70, 8 0 Z;M90 0 L90 400 L34 400 C 10 330, 18 270, 58 200 S 16 70, 36 0 Z;M90 0 L90 400 L8 400 C 50 330, 70 270, 30 200 S 48 70, 8 0 Z"/></path><path d="M90 0 L90 400 L22 400 C 62 330, 80 270, 44 200 S 60 70, 22 0 Z" fill="#0a0e14"><animate attributeName="d" dur="8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M90 0 L90 400 L22 400 C 62 330, 80 270, 44 200 S 60 70, 22 0 Z;M90 0 L90 400 L46 400 C 24 330, 32 270, 72 200 S 30 70, 48 0 Z;M90 0 L90 400 L22 400 C 62 330, 80 270, 44 200 S 60 70, 22 0 Z"/></path></svg>
         <div class="brand-content">
             <img src="logo.png" alt="GeoNEXA">
             <h2>GeoNEXA</h2>
@@ -699,9 +702,9 @@ button.primary#submitBtn:active{transform:scale(.97)}
             <!-- Header -->
             <div class="header">
                 <svg class="hero-wave" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z" fill="rgba(255,255,255,0.10)"/>
-                    <path d="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z" fill="rgba(34,224,171,0.22)"/>
-                    <path d="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z" fill="#061312"/>
+                    <path d="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z" fill="rgba(255,255,255,0.10)"><animate attributeName="d" dur="5s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z;M0 28 C 70 64, 130 12, 200 40 S 340 66, 400 32 L400 90 L0 90Z;M0 40 C 70 10, 130 70, 200 42 S 340 8, 400 38 L400 90 L0 90Z"/></path>
+                    <path d="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z" fill="rgba(34,224,171,0.22)"><animate attributeName="d" dur="6.5s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z;M0 62 C 80 84, 140 34, 215 58 S 330 86, 400 48 L400 90 L0 90Z;M0 52 C 80 28, 140 80, 215 54 S 330 26, 400 54 L400 90 L0 90Z"/></path>
+                    <path d="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z" fill="#061312"><animate attributeName="d" dur="8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values="M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z;M0 74 C 90 92, 160 50, 230 72 S 340 90, 400 64 L400 90 L0 90Z;M0 66 C 90 46, 160 90, 230 68 S 340 50, 400 70 L400 90 L0 90Z"/></path>
                 </svg>
                 <img src="logo.png" alt="GeoNEXA" class="logo">
                 <h1>Welcome back</h1>
@@ -793,5 +796,6 @@ button.primary#submitBtn:active{transform:scale(.97)}
 <script src="./pwa-register.js"></script>
 <script src="loader.js?v=4"></script>
 <script>/* gx-reason */(function(){var r=new URLSearchParams(location.search).get("reason");var m={idle:"You were signed out after 30 minutes without activity. Please sign in again.",signedout:"You are signed out. Please sign in to continue."}[r];if(!m)return;window.addEventListener("load",function(){var s=document.getElementById("formStatus");if(s){s.textContent=m;s.style.color="#eab308";}});})();</script>
+<script>if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("svg").forEach(function(s){try{s.pauseAnimations()}catch(e){}})</script>
 </body>
 </html>
