@@ -633,6 +633,15 @@ button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !imp
   .field{margin-bottom:22px}
 }
 @media (min-width:960px){.header .logo{display:none !important}}
+@media (min-width:960px){
+  .brand-panel{background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%) !important;border-right:0 !important}
+  .brand-panel .grid-overlay{opacity:.35}
+  .brand-panel::after{content:"";position:absolute;top:0;bottom:0;right:-1px;width:96px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 400' preserveAspectRatio='none'%3E%3Cpath d='M90 0 L90 400 L8 400 C 50 330, 70 270, 30 200 S 48 70, 8 0 Z' fill='rgba(34,224,171,0.20)'/%3E%3Cpath d='M90 0 L90 400 L22 400 C 62 330, 80 270, 44 200 S 60 70, 22 0 Z' fill='%230a0e14'/%3E%3C/svg%3E") no-repeat;background-size:100% 100%;pointer-events:none}
+  .brand-content h2,.brand-content .tagline{color:#fff !important}
+  .brand-points,.brand-points li{color:rgba(255,255,255,.88) !important}
+  body{background:#061312 !important}
+  .login-wrapper{background:transparent !important;border:0 !important;box-shadow:none !important}
+}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>

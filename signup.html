@@ -504,15 +504,15 @@ body {
 .field input:focus,.field select:focus{border-color:#13b8ae !important;box-shadow:0 0 0 3px rgba(19,184,174,.18) !important}
 .field label{font-size:12px;letter-spacing:.04em;color:#8fa59f}
 button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !important;color:#04110d !important;border:0 !important;border-radius:14px !important;font-weight:800;box-shadow:0 10px 26px -10px rgba(34,224,171,.6)}
-@media (max-width:959px){
+@media all{
   body{padding:0 !important;display:block !important;background:#061312 !important}
   .signup-wrapper{margin:0 !important;max-width:none !important;min-height:100vh;min-height:100dvh;padding:0 0 40px !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important}
-  .header{position:relative;text-align:left !important;margin:0 0 6px !important;padding:46px 26px 96px;background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%);overflow:hidden}
+  .header{position:relative;text-align:left !important;margin:0 0 6px !important;padding:46px max(26px, calc((100% - 860px) / 2)) 96px;background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%);overflow:hidden}
   .header .logo{display:block !important;width:68px !important;height:68px !important;margin:0 0 30px !important}
   .header h1{font-size:30px !important;margin:0 0 6px !important;color:#fff !important}
-  .header p{font-size:14px !important;color:rgba(255,255,255,.78) !important}
+  .header p{font-size:15px !important;max-width:560px;color:rgba(255,255,255,.78) !important}
   .hero-wave{display:block;position:absolute;left:0;right:0;bottom:-1px;width:100%;height:84px}
-  #signupForm,.form-status{max-width:560px !important;width:100% !important;margin-left:auto !important;margin-right:auto !important;padding:0 26px}
+  #signupForm,.form-status{max-width:860px !important;width:100% !important;margin-left:auto !important;margin-right:auto !important;padding:0 26px}
 }
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
