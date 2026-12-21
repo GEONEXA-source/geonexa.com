@@ -763,6 +763,21 @@ footer {
 .final-cta::before{width:340px;height:340px;right:-90px;top:-130px}.final-cta::after{width:240px;height:240px;left:-70px;bottom:-110px}
 .final-cta .wrap{position:relative;z-index:1}
 @media (max-width:760px){.final-cta{margin:20px 0;border-radius:22px;padding:48px 18px !important}.step{padding:22px 20px !important}}
+/* wave overscan so drifting never shows a gap */
+.shell-wave,.hero-wave{left:-24px !important;right:auto !important;width:calc(100% + 48px) !important}
+/* ===== Bounce / motion (home) ===== */
+@keyframes gxBounceIn{0%{opacity:0;transform:translateY(-40px) scale(.8)}55%{opacity:1;transform:translateY(10px) scale(1.04)}75%{transform:translateY(-5px)}100%{transform:none}}
+@keyframes gxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes gxWaveDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}
+.nav .brand img{animation:gxBounceIn .9s cubic-bezier(.28,.84,.42,1) both}
+.hero h1,.hero .lead,.hero-actions{animation:gxBounceIn .9s cubic-bezier(.28,.84,.42,1) both}
+.hero .lead{animation-delay:.12s}.hero-actions{animation-delay:.24s}
+.hero-actions .btn-primary{animation:gxFloat 2.8s 1.2s ease-in-out infinite}
+.hero-visual,.hero-grid > div:last-child{animation:gxFloat 5s ease-in-out infinite}
+.shell-wave path:nth-child(1){animation:gxWaveDrift 6s ease-in-out infinite}
+.shell-wave path:nth-child(2){animation:gxWaveDrift 8s ease-in-out infinite reverse}
+.feature-icon{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.feature-card:hover .feature-icon{transform:translateY(-4px) scale(1.12) rotate(-4deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>
