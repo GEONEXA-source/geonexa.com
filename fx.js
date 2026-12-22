@@ -83,12 +83,12 @@
         g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
         x.globalAlpha = Math.max(0, 1 - shoot.life / 55); x.strokeStyle = g; x.lineWidth = 1.6;
         x.beginPath(); x.moveTo(shoot.x, shoot.y); x.lineTo(shoot.x - shoot.vx * 9, shoot.y - shoot.vy * 9); x.stroke();
-        if (shoot.life > 55 || shoot.x > W + 80 || shoot.y > H + 80) { shoot = null; nextShoot = t + 6 + Math.random() * 9; }
+        if (shoot.life > 55 || shoot.x > W + 80 || shoot.y > H + 80) { shoot = null; nextShoot = t + 5; }
       }
       x.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
     }
-    size(); nextShoot = 3; raf = requestAnimationFrame(frame);
+    size(); nextShoot = 1; raf = requestAnimationFrame(frame);
     var tt; window.addEventListener("resize", function () { clearTimeout(tt); tt = setTimeout(size, 200); });
     document.addEventListener("visibilitychange", function () { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame); });
   }
