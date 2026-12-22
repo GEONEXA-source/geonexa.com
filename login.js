@@ -125,8 +125,8 @@ loginForm.addEventListener("submit", async (e) => {
         // Password was correct. Before letting them in, require an emailed
         // code: end this session, send the code, and only the code check
         // (verify-otp.html?mode=login) creates the real session.
-        // Emailed login code is switched OFF. To turn it back on, set this to true.
-        const REQUIRE_EMAIL_CODE = false;
+        // Emailed login code is ON (strong security). Set to false only for emergencies.
+        const REQUIRE_EMAIL_CODE = true;
         if (!REQUIRE_EMAIL_CODE) {
             formStatus.textContent = "Welcome back!";
             formStatus.style.color = "#12b8ae";
