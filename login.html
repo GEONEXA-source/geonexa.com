@@ -661,9 +661,10 @@ button.primary#submitBtn{background:linear-gradient(135deg,#22e0ab,#13b8ae) !imp
 button.primary#submitBtn:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important}}
 /* ===== Form card ===== */
-#loginForm{background:linear-gradient(180deg,rgba(19,184,174,.07),rgba(255,255,255,.02)) !important;border:1px solid #1f3a34 !important;border-radius:24px !important;padding:26px 22px 24px !important;box-shadow:0 24px 50px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);width:100%}
+#loginForm{background:linear-gradient(180deg,rgba(19,184,174,.07),rgba(255,255,255,.02)) !important;border:1px solid #1f3a34 !important;border-radius:24px !important;padding:38px 28px 34px !important;box-shadow:0 24px 50px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);width:100%}
 @media (max-width:959px){#loginForm{margin:-34px 16px 0 !important;width:auto !important;max-width:none !important;position:relative;z-index:2}.form-status{padding:0 22px}}
-@media (min-width:960px){#loginForm{max-width:440px}}
+@media (max-width:959px){#loginForm{margin:-40px 12px 0 !important;min-height:460px}#loginForm .field input{padding-top:17px !important;padding-bottom:17px !important;font-size:16px}#submitBtn{padding-top:18px !important;padding-bottom:18px !important;font-size:17px}}
+@media (min-width:960px){.login-wrapper{max-width:680px !important;padding-left:36px !important;padding-right:36px !important}#loginForm{max-width:none;padding:48px 44px 42px !important;border-radius:28px !important}#loginForm .field{margin-bottom:26px}#loginForm .field input{padding-top:17px !important;padding-bottom:17px !important;font-size:16px}#submitBtn{padding-top:18px !important;padding-bottom:18px !important;font-size:17px}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=62">
 <script src="flip.js?v=3" defer></script>
