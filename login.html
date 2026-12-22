@@ -723,12 +723,13 @@ button.primary#submitBtn:active{transform:scale(.97)}
 
                 <!-- Email / Phone -->
                 <div class="field">
-                    <label for="identifier">Email Address</label>
+                    <label for="identifier">Email or phone number</label>
                     <input
-                        type="email"
+                        type="text"
+                        inputmode="email"
                         id="identifier"
                         name="identifier"
-                        placeholder="Enter your email address"
+                        placeholder="Email or phone (0788 123 456)"
                         autocomplete="username"
                         required
                     >
@@ -736,7 +737,7 @@ button.primary#submitBtn:active{transform:scale(.97)}
 
                 <!-- Password -->
                 <div class="field">
-                    <label for="password">Password</label>
+                    <label for="password" id="pwLabel">Password (or 6-digit PIN with phone)</label>
                     <div class="password-wrapper">
                         <input
                             type="password"
@@ -796,7 +797,7 @@ button.primary#submitBtn:active{transform:scale(.97)}
 <script defer src="apply-theme.js"></script>
 <script src="config.js"></script>
 <script src="maintenance-guard.js"></script>
-<script src="login.js?v=3"></script>
+<script src="login.js?v=4"></script>
 <script src="./pwa-register.js"></script>
 <script src="loader.js?v=4"></script>
 <script>/* gx-reason */(function(){var r=new URLSearchParams(location.search).get("reason");var m={idle:"You were signed out after 30 minutes without activity. Please sign in again.",signedout:"You are signed out. Please sign in to continue."}[r];if(!m)return;window.addEventListener("load",function(){var s=document.getElementById("formStatus");if(s){s.textContent=m;s.style.color="#eab308";}});})();</script>

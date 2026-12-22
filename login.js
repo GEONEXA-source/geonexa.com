@@ -26,6 +26,47 @@ loginForm.addEventListener("submit", async (e) => {
     if (window.showLoader) showLoader("Signing you in…");
 
     try {
+        // Phone number + 6-digit PIN: check the PIN, then continue with the same emailed-code step.
+        if (!identifier.includes("@") && identifier.replace(/\D/g, "").length >= 9) {
+            const { data: pin, error: pinErr } = await supabaseClient.rpc("login_with_pin", { p_phone: identifier, p_pin: password });
+            if (window.hideLoader) hideLoader();
+            if (pinErr || !pin || !pin.ok) {
+                formStatus.textContent = pin && pin.retry_after_seconds
+                    ? `Too many wrong PINs. Try again in ${formatWait(pin.retry_after_seconds)}.`
+                    : "Phone number or PIN is not correct. No PIN yet? Log in with your email and set one in Settings → Security.";
+                formStatus.style.color = "#e57373";
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Login to GeoNEXA →";
+                return;
+            }
+            let dest = pin.dest || "dashboard.html";
+            if (!pin.owner) {
+                const { data: st } = await supabaseClient.rpc("get_site_status");
+                const s = Array.isArray(st) ? st[0] : st;
+                if (s && s.maintenance_mode) {
+                    try { sessionStorage.setItem("geonexa_maintenance_message", s.maintenance_message || ""); } catch (_) {}
+                    window.location.href = "maintenance.html";
+                    return;
+                }
+            }
+            const { error: otpErr2 } = await supabaseClient.auth.signInWithOtp({ email: pin.email, options: { shouldCreateUser: false } });
+            if (otpErr2) {
+                formStatus.textContent = "Couldn't send your verification code (" + (otpErr2.message || "unknown error") + "). Try again.";
+                formStatus.style.color = "#e57373";
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Login to GeoNEXA →";
+                return;
+            }
+            try {
+                sessionStorage.setItem("geonexa_post_verify_dest", dest);
+                sessionStorage.setItem("geonexa_pending_verify_email", pin.email);
+            } catch (_) {}
+            formStatus.textContent = "PIN OK! We sent a verification code to your email…";
+            formStatus.style.color = "#12b8ae";
+            setTimeout(() => { window.location.href = "verify-otp.html?mode=login&email=" + encodeURIComponent(pin.email); }, 900);
+            return;
+        }
+
         // 1. Ask the database whether this email is currently locked out.
         const { data: gate, error: gateErr } = await supabaseClient.rpc(
             "check_login_allowed",
