@@ -596,3 +596,18 @@ html:not([data-theme="light"]) body {
 h1 { letter-spacing: -.02em; }
 ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ===== Decorative effects (fx.js adds .gx-fx to <html>; admin pages excluded) ===== */
+html.gx-fx body{animation:gxPageIn .38s ease both}
+html.gx-fx.gx-leaving body{opacity:0;transition:opacity .16s ease}
+@keyframes gxPageIn{from{opacity:0}to{opacity:1}}
+.gx-dots{position:fixed;left:0;top:0;z-index:1;opacity:.8;pointer-events:none}
+.gx-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:gxRip .6s ease-out forwards;pointer-events:none}
+@keyframes gxRip{to{transform:scale(1);opacity:0}}
+/* glass + glow cards (not on admin pages) */
+body:not(.gx-admin) :is(.card,.feature-card,.stat-card,.step-card,.pref-section,.tool-card,.plan-card,.listing-card,.service-card){
+  -webkit-backdrop-filter:blur(10px) saturate(130%);backdrop-filter:blur(10px) saturate(130%);
+  border-color:rgba(34,224,171,.14);transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease}
+body:not(.gx-admin) :is(.feature-card,.stat-card,.step-card,.tool-card,.plan-card,.listing-card,.service-card):is(:hover,:focus-within,:active){
+  border-color:rgba(34,224,171,.45);box-shadow:0 0 0 1px rgba(34,224,171,.18),0 18px 44px -18px rgba(34,224,171,.45),0 0 38px -8px rgba(34,224,171,.28)}
+@media (prefers-reduced-motion:reduce){html.gx-fx body{animation:none}}
