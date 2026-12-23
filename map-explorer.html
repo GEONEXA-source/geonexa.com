@@ -81,9 +81,9 @@
   }
 
   .location-panel{
-    position:absolute;left:14px;right:14px;bottom:14px;z-index:300;max-height:62vh;overflow-y:auto;
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 28px);z-index:300;max-height:72vh;overflow-y:auto;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);
     background:var(--panel);border:1px solid var(--border);border-radius:14px;
-    padding:16px;display:none;max-width:420px;
+    padding:16px;display:none;max-width:440px;
   }
   .location-panel.open{display:block;}
   .location-panel h4{font-size:14px;margin-bottom:2px;}
