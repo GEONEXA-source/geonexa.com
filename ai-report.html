@@ -104,7 +104,7 @@
   </div>
 </div>
 
-<script src="pdf-generator.js?v=2"></script>
+<script src="pdf-generator.js?v=3"></script>
 <script src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
 <script>
@@ -180,6 +180,30 @@
     }
   } catch (_) { /* report still renders fine without this block */ }
 
+  // Parcel shape for the UPI in this report (drawn from the real boundary)
+  let shapeGeo = null, shapeMeta = null, shapeSvg = "";
+  try {
+    const pp = loc && loc.parcel;
+    if (pp) {
+      if (pp.geojson && pp.geojson.type) { shapeGeo = pp.geojson; }
+      else if (window.supabaseClient && (pp.upi || pp.gid)) {
+        const { data: g } = await supabaseClient.rpc("get_parcel_geojson", { p_gid: pp.gid || null, p_upi: pp.upi || null });
+        if (g && g.geojson) { shapeGeo = g.geojson; shapeMeta = g; }
+      }
+    }
+    const pj = shapeGeo && GeoNexaPDF.projectShape(shapeGeo, 600, 380, 34);
+    if (pj) {
+      const d = pj.rings.map(r => "M" + r.map(c => c[0].toFixed(1) + " " + (380 - c[1]).toFixed(1)).join(" L") + " Z").join(" ");
+      shapeSvg = `<svg viewBox="0 0 600 380" role="img" aria-label="Parcel shape" style="width:100%;max-width:640px;display:block;margin:0 auto;background:#f4faf9;border:1px solid #cfe3e0;border-radius:12px">
+        <path d="${d}" fill="#bfeee6" stroke="#0a8f80" stroke-width="2.4" stroke-linejoin="round" fill-rule="evenodd"/>
+        <g stroke="#111" stroke-width="1.6"><line x1="18" y1="356" x2="${(18 + pj.barPx).toFixed(1)}" y2="356"/><line x1="18" y1="351" x2="18" y2="361"/><line x1="${(18 + pj.barPx).toFixed(1)}" y1="351" x2="${(18 + pj.barPx).toFixed(1)}" y2="361"/></g>
+        <text x="18" y="344" font-size="13" fill="#111" font-family="Arial,sans-serif">${pj.barM} m</text>
+        <polygon points="574,20 566,46 582,46" fill="#111"/><text x="574" y="64" font-size="13" text-anchor="middle" fill="#111" font-family="Arial,sans-serif">N</text>
+      </svg>`;
+      shapeSvg = { svg: shapeSvg, w: pj.widthM, h: pj.heightM };
+    }
+  } catch (_) { shapeSvg = ""; }
+
   content.innerHTML = `
     <div class="letterhead">
       <div class="brand">
@@ -215,6 +239,13 @@
       </dl>
     </div>` : ""}
 
+    ${shapeSvg ? `
+    <div class="card">
+      <h3>Parcel Shape${loc && loc.parcel && loc.parcel.upi ? " — UPI " + esc(loc.parcel.upi) : ""}</h3>
+      ${shapeSvg.svg}
+      <p style="font-size:12px;color:#5b6b78;margin-top:8px">Boundary drawn from the cadastral record. About ${Math.round(shapeSvg.w)} m wide by ${Math.round(shapeSvg.h)} m long${shapeMeta && shapeMeta.area_sqm ? " · area " + Math.round(shapeMeta.area_sqm).toLocaleString() + " m²" : ""}. Indicative only, not a survey.</p>
+    </div>` : ""}
+
     <div class="card">
       <h3>Question Submitted</h3>
       <p>${esc(data.message || "—")}</p>
@@ -247,7 +278,7 @@
       L.label ? "Location: " + L.label : "",
       L.lat != null ? "Coordinates: " + Number(L.lat).toFixed(5) + ", " + Number(L.lng).toFixed(5) : "",
       "Generated: " + date.toLocaleString()
-    ].filter(Boolean), String(data.reply || ""));
+    ].filter(Boolean), String(data.reply || ""), shapeGeo ? { geo: shapeGeo, label: "Parcel shape" + (L.parcel && L.parcel.upi ? " - UPI " + L.parcel.upi : ""), caption: "Boundary from the cadastral record. Indicative only, not a survey." } : null);
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = "GeoNEXA-Report-" + ref + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
