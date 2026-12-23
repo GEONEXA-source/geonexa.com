@@ -1,8 +1,9 @@
 // GeoNEXA — session guard for every signed-in page.
 // Sends the person back to the login page when they sign out (in any tab), when the session ends,
-// when they press Back after logging out, or after 30 minutes without activity (also counted while the site was closed).
+// when they press Back after logging out, (the 30-minute inactivity sign-out is switched off; see IDLE_LOGOUT).
 (function () {
-  var IDLE = 30 * 60 * 1000, WARN = 60 * 1000, KEY = "gx_last_active", sb = null, gone = false, toast = null;
+  var IDLE_LOGOUT = false; // 30-minute inactivity sign-out is OFF. Set to true to turn it back on.
+  var IDLE = IDLE_LOGOUT ? 30 * 60 * 1000 : 1e15, WARN = 60 * 1000, KEY = "gx_last_active", sb = null, gone = false, toast = null;
   var ls = { get: function () { try { return +localStorage.getItem(KEY) || 0; } catch (_) { return 0; } }, set: function (v) { try { localStorage.setItem(KEY, String(v)); } catch (_) {} }, del: function () { try { localStorage.removeItem(KEY); } catch (_) {} } };
 
   function goLogin(reason) {
