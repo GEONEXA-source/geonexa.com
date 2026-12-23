@@ -72,10 +72,10 @@
     const perPage = 44;
     let shapePage = null;
     if (shape && shape.geo) {
-      const BW = 492, BH = 330, proj = projectShape(shape.geo, BW, BH, 22);
-      if (proj) {
+      const BW = 492, BH = shape.jpeg ? Math.round(492 * shape.jh / shape.jw) : 330, proj = projectShape(shape.geo, BW, BH, 22);
+      if (proj || shape.jpeg) {
         // page 1 = heading + parcel shape; the written analysis follows on the next pages
-        shapePage = { proj: proj, label: cleanText(shape.label || ""), caption: cleanText(shape.caption || ""), BW: BW, BH: BH, headCount: headLines.length };
+        shapePage = { proj: proj || { rings: [], barM: 0, barPx: 0 }, jpeg: shape.jpeg, jw: shape.jw, jh: shape.jh, notes: (shape.notes || []).map(cleanText), label: cleanText(shape.label || ""), caption: cleanText(shape.caption || ""), BW: BW, BH: BH, headCount: headLines.length };
         pages.push(headLines);
         const rest = wrap(body, 92);
         for (let i = 0; i < rest.length; i += perPage) pages.push(rest.slice(i, i + perPage));
@@ -90,6 +90,11 @@
     const pagesObjIndex = add(null);
     const font = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
     const pageRefs = [];
+    let imgObj = 0;
+    if (shapePage && shapePage.jpeg) {
+      let bin = ""; for (let i = 0; i < shapePage.jpeg.length; i++) bin += String.fromCharCode(shapePage.jpeg[i]);
+      imgObj = add(`<< /Type /XObject /Subtype /Image /Width ${shapePage.jw} /Height ${shapePage.jh} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`);
+    }
 
     pages.forEach((pageLines, pi) => {
       let stream = "BT\n/F1 11 Tf\n50 760 Td\n14 TL\n";
@@ -101,6 +106,11 @@
       stream += "ET\n";
       if (shapePage && pi === 0) {
         const sp = shapePage, x0 = 60, top = 760 - 14 * sp.headCount - 18, y0 = top - sp.BH - 30;
+        if (sp.jpeg) {
+          stream += `q ${sp.BW} 0 0 ${sp.BH} ${x0} ${y0} cm /Im1 Do Q\n0.2 0.2 0.2 RG 0.8 w ${x0} ${y0} ${sp.BW} ${sp.BH} re S\n`;
+          stream += "BT /F1 11 Tf 0 0 0 rg " + x0 + " " + (y0 - 16) + " Td (" + esc(sp.label) + ") Tj ET\n";
+          sp.notes.forEach((ln, i) => { stream += "BT /F1 9.5 Tf 0.2 0.2 0.2 rg " + x0 + " " + (y0 - 32 - i * 12) + " Td (" + esc(ln) + ") Tj ET\n"; });
+        } else {
         stream += "0.96 0.98 0.98 rg 0.75 0.82 0.82 RG 0.8 w\n" + x0 + " " + y0 + " " + sp.BW + " " + sp.BH + " re B\n";
         stream += "0.78 0.95 0.92 rg 0.04 0.55 0.5 RG 1.6 w 1 j 1 J\n";
         sp.proj.rings.forEach(r => {
@@ -117,9 +127,10 @@
         stream += "BT /F1 10 Tf 0.1 0.1 0.1 rg " + (nx - 3) + " " + (ny - 11) + " Td (N) Tj ET\n";
         stream += "BT /F1 11 Tf 0 0 0 rg " + x0 + " " + (y0 - 16) + " Td (" + esc(sp.label) + ") Tj ET\n";
         stream += "BT /F1 9 Tf 0.35 0.35 0.35 rg " + x0 + " " + (y0 - 29) + " Td (" + esc(sp.caption) + ") Tj ET\n";
+        }
       }
       const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
-      const page = add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`);
+      const page = add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >>${imgObj ? ` /XObject << /Im1 ${imgObj} 0 R >>` : ""} >> /Contents ${content} 0 R >>`);
       pageRefs.push(page);
     });
     objects[pagesObjIndex - 1] = `<< /Type /Pages /Kids [${pageRefs.map((_, i) => `${pageRefs[i]} 0 R`).join(" ")}] /Count ${pageRefs.length} >>`;
@@ -134,7 +145,8 @@
     pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
     for (let i = 1; i <= objects.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
     pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`;
-    return new Blob([pdf], { type: "application/pdf" });
+    const u8 = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) u8[i] = pdf.charCodeAt(i) & 255;
+    return new Blob([u8], { type: "application/pdf" });
   }
   global.GeoNexaPDF = { makePDF, stripMd, projectShape };
 })(window);

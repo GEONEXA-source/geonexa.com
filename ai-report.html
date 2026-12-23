@@ -104,7 +104,8 @@
   </div>
 </div>
 
-<script src="pdf-generator.js?v=3"></script>
+<script src="pdf-generator.js?v=4"></script>
+<script src="parcel-map.js?v=1"></script>
 <script src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
 <script>
@@ -181,7 +182,7 @@
   } catch (_) { /* report still renders fine without this block */ }
 
   // Parcel shape for the UPI in this report (drawn from the real boundary)
-  let shapeGeo = null, shapeMeta = null, shapeSvg = "";
+  let shapeGeo = null, shapeMeta = null, shapeSvg = "", shapePic = null, shapeText = "";
   try {
     const pp = loc && loc.parcel;
     if (pp) {
@@ -191,7 +192,10 @@
         if (g && g.geojson) { shapeGeo = g.geojson; shapeMeta = g; }
       }
     }
-    const pj = shapeGeo && GeoNexaPDF.projectShape(shapeGeo, 600, 380, 34);
+    if (shapeGeo) {
+      try { shapePic = await GeoNexaParcelMap.render({ geo: shapeGeo, upi: pp && pp.upi, gid: pp && pp.gid, sb: window.supabaseClient }); } catch (_) { shapePic = null; }
+    }
+    const pj = !shapePic && shapeGeo && GeoNexaPDF.projectShape(shapeGeo, 600, 380, 34);
     if (pj) {
       const d = pj.rings.map(r => "M" + r.map(c => c[0].toFixed(1) + " " + (380 - c[1]).toFixed(1)).join(" L") + " Z").join(" ");
       shapeSvg = `<svg viewBox="0 0 600 380" role="img" aria-label="Parcel shape" style="width:100%;max-width:640px;display:block;margin:0 auto;background:#f4faf9;border:1px solid #cfe3e0;border-radius:12px">
@@ -204,6 +208,7 @@
     }
   } catch (_) { shapeSvg = ""; }
 
+  if (shapePic) shapeText = GeoNexaParcelMap.describe(shapePic.info, loc && loc.parcel && loc.parcel.upi, shapeMeta && shapeMeta.area_sqm);
   content.innerHTML = `
     <div class="letterhead">
       <div class="brand">
@@ -239,7 +244,13 @@
       </dl>
     </div>` : ""}
 
-    ${shapeSvg ? `
+    ${shapePic ? `
+    <div class="card">
+      <h3>Parcel Shape &amp; Neighbours${loc && loc.parcel && loc.parcel.upi ? " — UPI " + esc(loc.parcel.upi) : ""}</h3>
+      <img src="${shapePic.dataUrl}" alt="Parcel map" style="width:100%;max-width:760px;display:block;margin:0 auto;border-radius:12px;border:1px solid #1f3a34">
+      <p style="margin-top:10px">${esc(shapeText)}</p>
+      <p style="font-size:12px;color:#5b6b78;margin-top:6px">${shapePic.info.basemap ? "Satellite image © Esri, Maxar, Earthstar Geographics. " : ""}Boundaries are drawn from the cadastral record. Indicative only, not a survey.</p>
+    </div>` : shapeSvg ? `
     <div class="card">
       <h3>Parcel Shape${loc && loc.parcel && loc.parcel.upi ? " — UPI " + esc(loc.parcel.upi) : ""}</h3>
       ${shapeSvg.svg}
@@ -269,6 +280,7 @@
       <a class="btn-outline" href="ai-assistant.html" style="text-decoration:none;text-align:center;">Ask another question</a>
     </div>
   `;
+  function pdfNotes(t, base) { const w = []; let line = ""; String(t).split(" ").forEach(function (x) { if ((line + " " + x).length > 98) { w.push(line); line = x; } else line = line ? line + " " + x : x; }); if (line) w.push(line); if (base) w.push("Satellite image (c) Esri, Maxar, Earthstar Geographics. Indicative only, not a survey."); return w; }
   // Phone-friendly download: build the PDF file directly (no print dialog needed)
   document.getElementById("dlPdf").addEventListener("click", () => {
     const L = loc || {};
@@ -278,7 +290,7 @@
       L.label ? "Location: " + L.label : "",
       L.lat != null ? "Coordinates: " + Number(L.lat).toFixed(5) + ", " + Number(L.lng).toFixed(5) : "",
       "Generated: " + date.toLocaleString()
-    ].filter(Boolean), String(data.reply || ""), shapeGeo ? { geo: shapeGeo, label: "Parcel shape" + (L.parcel && L.parcel.upi ? " - UPI " + L.parcel.upi : ""), caption: "Boundary from the cadastral record. Indicative only, not a survey." } : null);
+    ].filter(Boolean), String(data.reply || ""), shapeGeo ? { geo: shapeGeo, label: "Parcel shape and neighbours" + (L.parcel && L.parcel.upi ? " - UPI " + L.parcel.upi : ""), caption: "Boundary from the cadastral record. Indicative only, not a survey.", jpeg: shapePic ? shapePic.jpeg : null, jw: shapePic ? shapePic.w : 0, jh: shapePic ? shapePic.h : 0, notes: shapePic ? pdfNotes(shapeText, shapePic.info.basemap) : [] } : null);
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = "GeoNEXA-Report-" + ref + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
