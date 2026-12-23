@@ -105,6 +105,7 @@ async function loadReports() {
     if (!rpc.error && rpc.data) {
       data = rpc.data.rows || []; count = Number(rpc.data.count) || data.length;
     } else {
+      window.__gxRptErr = rpc.error && rpc.error.message;
       // Fallback for projects that did expose the schema.
       const r = await supabaseClient.schema("cadastral").from("parcels")
         .select("*", { count: "exact" }).order("data_date", { ascending: false }).limit(20);
@@ -129,7 +130,7 @@ async function loadReports() {
     subtitleEl.textContent = "Unable to load reports";
     listEl.innerHTML = emptyState(
       "⚠️",
-      "Reports couldn't be loaded. Ask the admin to run reports-list.sql once in the Supabase SQL Editor, then reload this page."
+      "Reports couldn't be loaded. Run run-reports-list.sql once in the Supabase SQL Editor, then reload this page." + (window.__gxRptErr ? " (Reason: " + window.__gxRptErr + ")" : "")
     );
   }
 }
