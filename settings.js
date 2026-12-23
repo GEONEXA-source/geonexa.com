@@ -560,43 +560,7 @@ async function handleSaveNotifications() {
 }
 
 // ---------- Security ----------
-async function refreshPinState() {
-  try {
-    const { data } = await supabaseClient.rpc("has_my_pin");
-    const note = document.getElementById("pinNote"), rm = document.getElementById("removePinBtn");
-    if (note) note.textContent = data ? "A PIN is set. Saving again replaces it." : "No PIN set yet. Make sure your phone number is saved under Account.";
-    if (rm) rm.style.display = data ? "" : "none";
-  } catch (_) {}
-}
-
-function wirePin() {
-  const form = document.getElementById("pinForm");
-  if (!form) return;
-  const st = document.getElementById("pinSaveStatus");
-  const say = (m, bad) => { st.textContent = m; st.style.color = bad ? "#e57373" : ""; };
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const a = document.getElementById("fldPin").value, b = document.getElementById("fldPin2").value;
-    if (!/^[0-9]{6}$/.test(a)) return say("PIN must be exactly 6 digits.", true);
-    if (a !== b) return say("The two PINs don't match.", true);
-    say("Saving…");
-    const { error } = await supabaseClient.rpc("set_my_pin", { p_pin: a });
-    if (error) return say(error.message || "Couldn't save the PIN.", true);
-    document.getElementById("fldPin").value = ""; document.getElementById("fldPin2").value = "";
-    say("PIN saved. You can now log in with your phone number.");
-    refreshPinState();
-  });
-  const rm = document.getElementById("removePinBtn");
-  if (rm) rm.addEventListener("click", async () => {
-    const { error } = await supabaseClient.rpc("remove_my_pin");
-    say(error ? "Couldn't remove the PIN." : "PIN removed.", !!error);
-    refreshPinState();
-  });
-  refreshPinState();
-}
-
 function wireSecurity() {
-  wirePin();
   const pwForm = document.getElementById("passwordForm");
   if (pwForm) pwForm.addEventListener("submit", handlePasswordChange);
 

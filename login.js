@@ -31,14 +31,14 @@ loginForm.addEventListener("submit", async (e) => {
     if (window.showLoader) showLoader("Signing you in…");
 
     try {
-        // Phone number + 6-digit PIN: check the PIN, then continue with the same emailed-code step.
+        // Phone number + the same password as the email login: check it, then continue with the same emailed-code step.
         if (!identifier.includes("@") && identifier.replace(/\D/g, "").length >= 9) {
-            const { data: pin, error: pinErr } = await supabaseClient.rpc("login_with_pin", { p_phone: identifier, p_pin: password });
+            const { data: pin, error: pinErr } = await supabaseClient.rpc("login_with_phone", { p_phone: identifier, p_password: password });
             if (window.hideLoader) hideLoader();
             if (pinErr || !pin || !pin.ok) {
                 formStatus.textContent = pin && pin.retry_after_seconds
-                    ? `Too many wrong PINs. Try again in ${formatWait(pin.retry_after_seconds)}.`
-                    : "Phone number or PIN is not correct. No PIN yet? Log in with your email and set one in Settings → Security.";
+                    ? `Too many wrong tries. Try again in ${formatWait(pin.retry_after_seconds)}.`
+                    : "Phone number or password is not correct. Use the same password you use with your email.";
                 formStatus.style.color = "#e57373";
                 submitBtn.disabled = false;
                 submitBtn.textContent = "Login to GeoNEXA →";
@@ -66,7 +66,7 @@ loginForm.addEventListener("submit", async (e) => {
                 sessionStorage.setItem("geonexa_post_verify_dest", dest);
                 sessionStorage.setItem("geonexa_pending_verify_email", pin.email);
             } catch (_) {}
-            formStatus.textContent = "PIN OK! We sent a verification code to your email…";
+            formStatus.textContent = "Password OK! We sent a verification code to your email…";
             formStatus.style.color = "#12b8ae";
             setTimeout(() => { window.location.href = "verify-otp.html?mode=login&email=" + encodeURIComponent(pin.email); }, 900);
             return;

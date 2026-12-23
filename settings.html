@@ -526,29 +526,6 @@
 
       <div class="pref-section">
         <div class="pref-section-head">
-          <h4>Phone PIN</h4>
-          <p>Log in with your phone number and a 6-digit PIN instead of your email and password. A code is still sent to your email.</p>
-        </div>
-        <form id="pinForm">
-          <div class="field field-narrow" style="margin-bottom:14px;">
-            <label for="fldPin">6-digit PIN</label>
-            <input type="password" id="fldPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" autocomplete="new-password">
-          </div>
-          <div class="field field-narrow" style="margin-bottom:14px;">
-            <label for="fldPin2">Repeat PIN</label>
-            <input type="password" id="fldPin2" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" autocomplete="new-password">
-          </div>
-          <div class="form-actions" style="margin-top:0;">
-            <button type="submit" class="btn-solid" id="savePinBtn">Save PIN</button>
-            <button type="button" class="danger-btn" id="removePinBtn" style="display:none">Remove PIN</button>
-            <span class="save-status" id="pinSaveStatus"></span>
-          </div>
-          <p class="security-note" id="pinNote"></p>
-        </form>
-      </div>
-
-      <div class="pref-section">
-        <div class="pref-section-head">
           <h4>Two-Factor Authentication</h4>
           <p>Require a code from your phone in addition to your password.</p>
         </div>
@@ -698,7 +675,7 @@
 
 <script src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
-<script src="settings.js?v=2d"></script>
+<script src="settings.js?v=2e"></script>
 <script src="./pwa-register.js"></script>
 <script defer src="presence.js?v=1"></script>
 <script defer src="photo-viewer.js?v=1"></script>
