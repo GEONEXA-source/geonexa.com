@@ -20,6 +20,11 @@ loginForm.addEventListener("submit", async (e) => {
     const identifier = document.getElementById("identifier").value.trim();
     const password = document.getElementById("password").value;
 
+    if (typeof supabaseClient === "undefined" || !supabaseClient) {
+        formStatus.textContent = "Connection problem: the app could not load fully. Check your internet, then refresh this page.";
+        formStatus.style.color = "#e57373";
+        return;
+    }
     submitBtn.disabled = true;
     submitBtn.textContent = "Logging in...";
     formStatus.textContent = "";

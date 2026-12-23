@@ -46,17 +46,19 @@
     c.setAttribute("aria-hidden", "true");
     document.body.appendChild(c);
     var x = c.getContext("2d"), W = 0, H = 0, stars = [], shoot = null, nextShoot = 0, raf = 0;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var tints = ["255,255,255", "255,255,255", "255,255,255", "205,225,255", "255,244,220"];   // white, blue-white, warm
     function size() {
       W = innerWidth; H = innerHeight;
-      c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px";
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + "px"; c.style.height = H + "px";
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(110, Math.max(40, W * H / 9000)));
+      var n = Math.round(Math.min(140, Math.max(50, W * H / 8000)));
       stars = [];
       for (var i = 0; i < n; i++) {
-        var big = Math.random() < .12;
-        stars.push({ x: Math.random() * W, y: Math.random() * H, r: big ? 1.4 + Math.random() * .9 : .4 + Math.random() * .8,
-          ph: Math.random() * 6.283, sp: .5 + Math.random() * 1.6, d: (Math.random() - .5) * .05, big: big });
+        var q = Math.random(), big = q > .93, mid = q > .72;
+        stars.push({ x: Math.round(Math.random() * W * dpr) / dpr, y: Math.round(Math.random() * H * dpr) / dpr,
+          r: big ? 1.15 : mid ? .85 : .55, ph: Math.random() * 6.283, sp: .8 + Math.random() * 2.4,
+          tint: tints[(Math.random() * tints.length) | 0], big: big, mid: mid });
       }
     }
     function frame(t) {
@@ -64,25 +66,33 @@
       x.clearRect(0, 0, W, H);
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
-        s.x += s.d; if (s.x < 0) s.x = W; else if (s.x > W) s.x = 0;
-        var tw = .35 + .65 * (.5 + .5 * Math.sin(t * s.sp + s.ph));
-        x.globalAlpha = tw * (s.big ? .95 : .7);
-        x.fillStyle = "#fff";
-        x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
-        if (s.big) {            // soft glow + tiny cross sparkle on the bigger stars
-          x.globalAlpha = tw * .22; x.beginPath(); x.arc(s.x, s.y, s.r * 3.2, 0, 6.283); x.fill();
-          x.globalAlpha = tw * .5; x.fillRect(s.x - s.r * 3, s.y - .4, s.r * 6, .8); x.fillRect(s.x - .4, s.y - s.r * 3, .8, s.r * 6);
+        // quick, uneven twinkle like atmospheric scintillation
+        var tw = .55 + .45 * Math.sin(t * s.sp + s.ph) * Math.sin(t * s.sp * .37 + s.ph * 2);
+        tw = Math.max(.25, Math.min(1, tw));
+        x.globalAlpha = tw * (s.big ? 1 : s.mid ? .9 : .75);
+        x.fillStyle = "rgb(" + s.tint + ")";
+        x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();      // crisp hard-edged point, no blur
+        if (s.big) {                                                    // sharp 4-point diffraction spikes
+          var L = 7 + 2 * tw;
+          x.globalAlpha = tw * .85;
+          x.fillRect(s.x - L, s.y - .35, L * 2, .7);
+          x.fillRect(s.x - .35, s.y - L, .7, L * 2);
+          x.globalAlpha = tw * .35;
+          x.fillRect(s.x - 2.2, s.y - .2, 4.4, .4); x.fillRect(s.x - .2, s.y - 2.2, .4, 4.4);
         }
       }
       if (!shoot && t > nextShoot) {
-        shoot = { x: Math.random() * W * .8 + W * .15, y: Math.random() * H * .35, vx: 7 + Math.random() * 4, vy: 3.2 + Math.random() * 2, life: 0 };
+        shoot = { x: Math.random() * W * .8 + W * .15, y: Math.random() * H * .35, vx: 9 + Math.random() * 4, vy: 4 + Math.random() * 2.2, life: 0 };
       }
       if (shoot) {
         shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life++;
-        var g = x.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * 9, shoot.y - shoot.vy * 9);
-        g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
-        x.globalAlpha = Math.max(0, 1 - shoot.life / 55); x.strokeStyle = g; x.lineWidth = 1.6;
-        x.beginPath(); x.moveTo(shoot.x, shoot.y); x.lineTo(shoot.x - shoot.vx * 9, shoot.y - shoot.vy * 9); x.stroke();
+        var tx = shoot.x - shoot.vx * 11, ty = shoot.y - shoot.vy * 11;
+        var g = x.createLinearGradient(shoot.x, shoot.y, tx, ty);
+        g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.25, "rgba(220,235,255,.55)"); g.addColorStop(1, "rgba(200,225,255,0)");
+        var fade = Math.max(0, 1 - shoot.life / 55);
+        x.globalAlpha = fade; x.strokeStyle = g; x.lineWidth = 1.1; x.lineCap = "round";
+        x.beginPath(); x.moveTo(shoot.x, shoot.y); x.lineTo(tx, ty); x.stroke();
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(shoot.x, shoot.y, 1.3, 0, 6.283); x.fill();   // sharp bright head
         if (shoot.life > 55 || shoot.x > W + 80 || shoot.y > H + 80) { shoot = null; nextShoot = t + 5; }
       }
       x.globalAlpha = 1;

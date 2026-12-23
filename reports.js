@@ -99,12 +99,17 @@ async function loadReports() {
   const subtitleEl = document.getElementById("reportsSubtitle");
 
   try {
-    const { data, error, count } = await supabaseClient
-      .schema("cadastral")
-      .from("parcels")
-      .select("*", { count: "exact" })
-      .order("data_date", { ascending: false })
-      .limit(20);
+    // Preferred: a database function (works without exposing the cadastral schema).
+    let data = null, count = 0, error = null;
+    const rpc = await supabaseClient.rpc("list_report_parcels", { result_limit: 20 });
+    if (!rpc.error && rpc.data) {
+      data = rpc.data.rows || []; count = Number(rpc.data.count) || data.length;
+    } else {
+      // Fallback for projects that did expose the schema.
+      const r = await supabaseClient.schema("cadastral").from("parcels")
+        .select("*", { count: "exact" }).order("data_date", { ascending: false }).limit(20);
+      data = r.data; count = r.count; error = r.error;
+    }
 
     if (error) throw error;
 
@@ -124,7 +129,7 @@ async function loadReports() {
     subtitleEl.textContent = "Unable to load reports";
     listEl.innerHTML = emptyState(
       "⚠️",
-      "Reports couldn't be loaded. Make sure the cadastral schema is exposed under Supabase → Settings → API → Exposed schemas, and that the parcels table is toggled on under Exposed tables."
+      "Reports couldn't be loaded. Ask the admin to run reports-list.sql once in the Supabase SQL Editor, then reload this page."
     );
   }
 }

@@ -667,7 +667,7 @@ button.primary#submitBtn:active{transform:scale(.97)}
 @media (min-width:960px){.login-wrapper{max-width:680px !important;padding-left:36px !important;padding-right:36px !important}#loginForm{max-width:none;padding:56px 48px 40px !important;border-radius:28px !important}#loginForm .field{margin-bottom:30px}#loginForm .options-row{margin-bottom:30px}#loginForm .field input{padding-top:17px !important;padding-bottom:17px !important;font-size:16px}#submitBtn{padding-top:18px !important;padding-bottom:18px !important;font-size:17px}}
 </style>
 <link rel="stylesheet" href="responsive.css?v=64">
-<script defer src="fx.js?v=4"></script>
+<script defer src="fx.js?v=5"></script>
 <script src="flip.js?v=3" defer></script>
 <script defer src="i18n-dict.js?v=2"></script>
 <script defer src="i18n.js?v=2"></script>
@@ -795,11 +795,11 @@ button.primary#submitBtn:active{transform:scale(.97)}
 </div>
 
 <!-- Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="vendor/supabase.js?v=1"></script>
 <script defer src="apply-theme.js"></script>
 <script src="config.js"></script>
 <script src="maintenance-guard.js"></script>
-<script src="login.js?v=4"></script>
+<script src="login.js?v=5"></script>
 <script src="./pwa-register.js"></script>
 <script src="loader.js?v=4"></script>
 <script>/* gx-reason */(function(){var r=new URLSearchParams(location.search).get("reason");var m={idle:"You were signed out after 30 minutes without activity. Please sign in again.",signedout:"You are signed out. Please sign in to continue."}[r];if(!m)return;window.addEventListener("load",function(){var s=document.getElementById("formStatus");if(s){s.textContent=m;s.style.color="#eab308";}});})();</script>
