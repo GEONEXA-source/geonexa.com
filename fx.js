@@ -40,6 +40,8 @@
 
   // ---- Night-sky stars (one light canvas over the page): white twinkling stars + an occasional shooting star ----
   if ((navigator.hardwareConcurrency || 4) <= 2) return;
+  // Never draw over map pages (the map must stay clean and sharp).
+  if (/^(dashboard|map-explorer|parcel|property-analysis)/.test(p) || document.querySelector("#map, .leaflet-container, .maplibregl-map, .mapboxgl-map")) return;
   function dots() {
     var c = document.createElement("canvas");
     c.className = "gx-dots";
