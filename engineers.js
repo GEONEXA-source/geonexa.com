@@ -65,6 +65,10 @@ async function loadMyVerificationStatus() {
 
   const labels = { pending: "⏳ Pending review", approved: "✓ Approved", rejected: "✕ Rejected" };
   el.textContent = `Latest submission (${data.profession}): ${labels[data.status] || data.status}` + (data.rejection_reason ? ` — ${data.rejection_reason}` : "");
+  const b = document.getElementById("goVerifyBtn");
+  if (b && data.status === "pending") { b.disabled = true; b.textContent = "⏳ Your document is under review"; }
+  else if (b && data.status === "approved") { b.textContent = "✓ Verified — edit my public profile"; b.disabled = false; b.onclick = () => { location.href = "professional-profile-setup.html"; }; }
+  else if (b && data.status === "rejected") { b.textContent = "Upload a new document →"; }
 }
 
 document.addEventListener("click", (ev) => {
