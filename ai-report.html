@@ -106,6 +106,8 @@
 
 <script src="pdf-generator.js?v=4"></script>
 <script src="parcel-map.js?v=1"></script>
+<script src="vendor/jspdf.umd.min.js?v=1"></script>
+<script src="report-pdf.js?v=1"></script>
 <script src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
 <script>
@@ -282,7 +284,7 @@
   `;
   function pdfNotes(t, base) { const w = []; let line = ""; String(t).split(" ").forEach(function (x) { if ((line + " " + x).length > 98) { w.push(line); line = x; } else line = line ? line + " " + x : x; }); if (line) w.push(line); if (base) w.push("Satellite image (c) Esri, Maxar, Earthstar Geographics. Indicative only, not a survey."); return w; }
   // Phone-friendly download: build the PDF file directly (no print dialog needed)
-  document.getElementById("dlPdf").addEventListener("click", () => {
+  const oldDownload = () => {
     const L = loc || {};
     const blob = GeoNexaPDF.makePDF("GeoNEXA Land and Spatial Analysis Report", [
       "Report No: " + ref,
@@ -294,6 +296,31 @@
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = "GeoNEXA-Report-" + ref + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+  document.getElementById("dlPdf").addEventListener("click", async () => {
+    const btn = document.getElementById("dlPdf"), label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Preparing PDF…";
+    try {
+      const L = loc || {};
+      const rows = [];
+      if (L.label) rows.push(["Place", L.label]);
+      if (L.lat != null) rows.push(["Coordinates", Number(L.lat).toFixed(5) + ", " + Number(L.lng).toFixed(5)]);
+      if (L.parcel && L.parcel.upi) rows.push(["UPI", L.parcel.upi]);
+      if (shapeMeta && shapeMeta.area_sqm) rows.push(["Area", Math.round(shapeMeta.area_sqm).toLocaleString() + " m2"]);
+      const disc = (document.querySelector(".disclaimer") || {}).innerText || "";
+      const blob = await GeoNexaReportPDF.build({
+        ref, date: date.toLocaleString(), preparedFor, location: rows,
+        question: data.message || "", analysis: String(data.reply || ""), disclaimer: disc,
+        shape: shapePic ? { dataUrl: shapePic.dataUrl, w: shapePic.w, h: shapePic.h, upi: L.parcel && L.parcel.upi, text: shapeText, basemap: shapePic.info.basemap } : null
+      });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "GeoNEXA-Report-" + ref + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (err) {
+      console.error("Report PDF failed, using simple version:", err);
+      try { oldDownload(); } catch (e2) { alert("Couldn't create the PDF. Please try again."); }
+    }
+    btn.disabled = false; btn.textContent = label;
   });
 })();
 </script>
