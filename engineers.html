@@ -88,7 +88,16 @@
       <h3 style="font-size:15px;margin-bottom:6px;">Get verified as an engineer</h3>
       <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Upload a scan or photo of your diploma or license. An admin reviews it (usually within 24–48 hours) before you're listed here and get engineer access.</p>
       <div id="verificationStatusDisplay" style="margin-bottom:14px;font-size:12.5px;color:var(--muted);"></div>
-      <button class="btn-solid" id="goVerifyBtn">Upload document & submit for review →</button>
+      <div id="vUploadBox">
+        <label for="vDoc" id="vDrop" style="display:block;border:2px dashed #2c4a45;border-radius:14px;padding:20px 12px;text-align:center;cursor:pointer;background:rgba(255,255,255,.03);margin-bottom:12px;">
+          <div style="font-size:28px">📎</div>
+          <div id="vDropTitle" style="font-size:14px;font-weight:700;margin-top:6px">Tap to choose your document</div>
+          <div id="vDropSub" style="font-size:12px;color:var(--muted);margin-top:4px">PDF, JPG or PNG · max 10 MB</div>
+          <input type="file" id="vDoc" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" style="display:none">
+        </label>
+        <button class="btn-solid" id="goVerifyBtn">Upload document & submit for review</button>
+        <div id="vMsg" style="font-size:12.5px;margin-top:12px;text-align:center;min-height:18px;line-height:1.5"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -96,7 +105,7 @@
 <script defer src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
 <script defer src="report-ui.js?v=1"></script>
-<script defer src="engineers.js?v=3"></script>
+<script defer src="engineers.js?v=4"></script>
 <script defer src="presence.js?v=1"></script>
 <script defer src="photo-viewer.js?v=1"></script>
 </body>
