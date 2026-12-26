@@ -58,7 +58,7 @@ async function loadBrowse() {
       <div class="listing-sub">${esc([l.cell, l.sector, l.district].filter(Boolean).join(", ") || "Location not specified")}</div>
       <div class="listing-price">${l.price ? Number(l.price).toLocaleString() + " " + l.currency : "Price on request"}</div>
       <button class="btn-solid" onclick="openBuyModal('${l.id}')">Buy this land</button>
-      <div style="margin-top:8px;display:flex;gap:14px;"><button type="button" class="gxr-link" onclick="GXReport.open({type:'listing',id:'${l.id}',label:'this listing'})">⚑ Report listing</button><button type="button" class="gxr-link" onclick="GXReport.block('${l.seller_id}','this seller',loadBrowse)">🚫 Block seller</button></div>
+      <div class="gxr-row"><button type="button" class="gxr-link" onclick="GXReport.open({type:'listing',id:'${l.id}',label:'this listing'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>Report listing</button><button type="button" class="gxr-link gxr-block" onclick="GXReport.block('${l.seller_id}','this seller',loadBrowse)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Block seller</button></div>
     </div>
   `).join("");
 }

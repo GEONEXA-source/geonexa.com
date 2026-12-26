@@ -45,7 +45,7 @@ async function loadEngineers() {
       ${e.email ? `<div class="e-row">✉️ ${esc(e.email)}</div>` : ""}
       ${e.bio ? `<div class="e-row" style="margin-top:6px;color:var(--text);">${esc(e.bio)}</div>` : ""}
       <a class="btn-msg" href="messages.html${e.id ? "?to=" + encodeURIComponent(e.id) : ""}" style="display:inline-block;margin-top:10px;padding:8px 14px;border-radius:9px;background:rgba(34,224,171,.14);color:var(--accent);font-weight:700;font-size:12.5px;">💬 Message</a>
-      <div style="margin-top:8px;display:flex;gap:14px;"><button type="button" class="gxr-link" data-rep="${esc(e.id)}" data-nm="${esc(e.full_name || "this account")}">⚑ Report</button><button type="button" class="gxr-link" data-blk="${esc(e.id)}" data-nm="${esc(e.full_name || "this person")}">🚫 Block</button></div>
+      <div class="gxr-row"><button type="button" class="gxr-link" data-rep="${esc(e.id)}" data-nm="${esc(e.full_name || "this account")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>Report</button><button type="button" class="gxr-link gxr-block" data-blk="${esc(e.id)}" data-nm="${esc(e.full_name || "this person")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Block</button></div>
     </div>
   `).join("");
 }
