@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="apply-theme.js?v=10"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoNEXA — Get Verified</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script defer src="vendor/supabase.js?v=1"></script>
+<style>
+  :root{--bg:#080b0f;--panel:#0f151c;--panel-alt:#121a22;--border:#1d2833;--text:#f3f6f8;--muted:#8b99a6;--accent:#22e0ab;--danger:#ff6b6b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Inter",-apple-system,sans-serif;background:radial-gradient(900px 460px at 50% -10%,rgba(34,224,171,.10),transparent 55%),var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 14px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:22px;max-width:480px;width:100%;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.8);}
+  .hero{position:relative;padding:30px 24px 64px;text-align:center;background:linear-gradient(155deg,#0b2f2b 0%,#0e5a52 48%,#17b2a4 100%);}
+  .hero img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));}
+  .hero h1{font-size:20px;font-weight:800;margin-top:10px;}
+  .hero p{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px;}
+  .hero svg{position:absolute;left:-12px;bottom:-1px;width:calc(100% + 24px) !important;max-width:none !important;height:44px}
+  .body{padding:6px 26px 28px;}
+  .steps{font-size:12.5px;color:var(--muted);line-height:1.7;margin:4px 0 16px;padding-left:18px;}
+  .steps b{color:var(--text);}
+  .drop{display:block;border:2px dashed #2c4a45;border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;background:rgba(255,255,255,.03);transition:border-color .2s,background .2s;}
+  .drop:hover,.drop.has{border-color:var(--accent);background:rgba(34,224,171,.06);}
+  .drop .ic{font-size:30px;}
+  .drop .t{font-size:14px;font-weight:700;margin-top:6px;}
+  .drop .s{font-size:12px;color:var(--muted);margin-top:4px;word-break:break-word;}
+  .drop input{display:none;}
+  .btn-solid{background:linear-gradient(135deg,#22e0ab,#13b8ae);color:#04110d;border:none;width:100%;padding:15px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:16px;}
+  .btn-solid:disabled{opacity:.55;cursor:not-allowed;}
+  .btn-ghost{background:none;border:none;color:var(--muted);font-size:12.5px;width:100%;text-align:center;margin-top:14px;cursor:pointer;text-decoration:underline;}
+  .status-msg{font-size:12.5px;margin-top:14px;text-align:center;min-height:18px;line-height:1.5;}
+  .pending{text-align:center;padding:10px 0 4px;}
+  .pending .icon{font-size:40px;margin-bottom:8px;}
+  .pending p{font-size:13.5px;line-height:1.6;}
+  .info-box{background:rgba(34,224,171,.1);border:1px solid rgba(34,224,171,.3);border-radius:12px;padding:11px 13px;font-size:12px;color:var(--accent);line-height:1.6;margin-bottom:14px;}
+</style>
+<link rel="stylesheet" href="responsive.css?v=64">
+<script defer src="fx.js?v=6"></script>
+<script src="flip.js?v=3" defer></script>
+<script defer src="features.js?v=15"></script>
+<script defer src="i18n-dict.js?v=2"></script>
+<script defer src="i18n.js?v=2"></script>
+<script defer src="session-guard.js?v=3"></script>
+<script defer src="input-guard.js?v=1"></script>
+<script defer src="activity.js?v=2"></script>
+<link rel="icon" type="image/png" href="favicon.png?v=5">
+<link rel="shortcut icon" href="favicon.ico?v=5">
+<link rel="apple-touch-icon" href="icon-192.png?v=5">
+<link rel="stylesheet" href="brand-logo.css?v=5">
+</head>
+<body>
+  <div class="card">
+    <div class="hero">
+      <img src="logo.png" alt="GeoNEXA">
+      <h1>Get verified as a <span id="professionLabel">professional</span></h1>
+      <p>One document, reviewed by the GeoNEXA team</p>
+      <svg viewBox="0 0 400 44" preserveAspectRatio="none"><path fill="#0f151c" d="M0 22 Q100 2 200 22 T400 22 V44 H0Z"/></svg>
+    </div>
+    <div class="body">
+      <div id="uploadSection">
+        <div class="info-box">Upload a clear photo or PDF of your licence, diploma or notary appointment. Only the GeoNEXA review team can open it.</div>
+        <ol class="steps">
+          <li><b>Choose</b> your document (PDF, JPG or PNG, up to 10 MB).</li>
+          <li><b>Send</b> it for review. This usually takes 24–48 hours.</li>
+          <li>When approved, you can add your public contact details.</li>
+        </ol>
+        <label class="drop" id="dropBox" for="fDoc">
+          <div class="ic">📎</div>
+          <div class="t" id="dropTitle">Tap to choose a file</div>
+          <div class="s" id="dropSub">PDF, JPG or PNG · max 10 MB</div>
+          <input type="file" id="fDoc" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*">
+        </label>
+        <button class="btn-solid" id="submitBtn">Upload &amp; Submit for Review</button>
+        <div class="status-msg" id="statusMsg"></div>
+        <button class="btn-ghost" id="skipBtn" type="button">Do this later, go to dashboard</button>
+      </div>
+      <div id="pendingSection" class="pending" style="display:none;">
+        <div class="icon" id="pendingIcon">⏳</div>
+        <p id="pendingText"></p>
+        <button class="btn-ghost" id="skipBtn2" type="button">Go to dashboard</button>
+      </div>
+    </div>
+  </div>
+
+<script defer src="config.js"></script>
+<script src="maintenance-guard.js?v=4"></script>
+<script defer src="verify-account.js?v=2"></script>
+</body>
+</html>
