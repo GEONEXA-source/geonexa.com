@@ -106,7 +106,14 @@
     var a = null; try { var f = await find(p.upi); if (f && f.area) a = f.area; } catch (_) {}
     var geo = p._geo || null;
     if (!a && geo) { try { var r = geo.type === "Polygon" ? geo.coordinates[0] : geo.coordinates[0][0]; a = Math.abs(ringArea(r)); } catch (_) {} }
-    var par = { upi: p.upi, village_co: p.village_co, status: p.status, area_sqm: a || undefined, boundary: geo || undefined };
+    var nm = {}; try {
+      var rr = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=16&addressdetails=1&lat=" + ll.lat + "&lon=" + ll.lng, { headers: { "Accept-Language": "en" } });
+      var ad = rr.ok ? ((await rr.json()).address || {}) : {};
+      nm.district = (ad.county || ad.state_district || ad.city || ad.town || "").replace(/ District$/i, "");
+      nm.sector = (ad.suburb || ad.city_district || ad.municipality || "").replace(/ Sector$/i, "");
+      nm.cell = ad.neighbourhood || ad.quarter || ad.village || "";
+    } catch (_) {}
+    var par = { upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined, boundary: geo || undefined };
     try { if (typeof currentSelection !== "undefined" && currentSelection) currentSelection.parcel = par; } catch (_) {}
     if (window.GX_PARCEL) GX_PARCEL.show(par, typeof currentSelection !== "undefined" ? currentSelection : null);
   }
