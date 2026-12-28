@@ -144,7 +144,11 @@ async function loadNearbyParcels(lat, lng) {
       </div>`).join("");
   } catch (err) {
     console.error("Nearby parcel lookup failed:", err);
-    listEl.innerHTML = `<div style="padding:6px 0;">Parcel lookup unavailable — the get_nearby_parcels function may not be deployed yet.</div>`;
+    let np = null;
+    try { if (window.GX_NATIONAL && GX_NATIONAL.pick) np = GX_NATIONAL.pick({ lat: lat, lng: lng }); } catch (_) {}
+    listEl.innerHTML = np
+      ? `<div class="nearby-row"><span>${escapeHTML(np.upi)}</span><span>this parcel</span></div>`
+      : `<div style="padding:6px 0;">Nearby parcels are not available right now. Turn on the globe layer and tap a parcel to see it.</div>`;
   }
 }
 
