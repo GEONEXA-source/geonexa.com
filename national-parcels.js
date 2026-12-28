@@ -34,13 +34,54 @@
   }
   function upd() { hint.classList.toggle("show", on && map.getZoom() < MINZ); }
 
+
+  // ---- shape of a tapped parcel, read back from the tile ----
+  function t2ll(px, py, n, c, u, ts) {
+    var N = Math.pow(2, n), fx = c + px / ts, fy = u + py / ts;
+    var lng = fx / N * 360 - 180, a = Math.PI * (1 - 2 * fy / N);
+    return [lng, 180 / Math.PI * Math.atan(0.5 * (Math.exp(a) - Math.exp(-a)))];
+  }
+  function inRing(pt, ring) {
+    var x = pt[0], y = pt[1], ins = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
+    }
+    return ins;
+  }
+  function ringArea(r) { // m2, local flat approximation (fine for parcels)
+    var lat0 = r[0][1] * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110574, s = 0;
+    for (var i = 0, j = r.length - 1; i < r.length; j = i++) s += (r[j][0] * kx) * (r[i][1] * ky) - (r[i][0] * kx) * (r[j][1] * ky);
+    return s / 2;
+  }
+  function geomToGeo(f, latlng) {
+    var z = Math.round(map.getZoom()), pt = [latlng.lng, latlng.lat], TS = [512, 256, 1024];
+    for (var k = 0; k < TS.length * 4; k++) {
+      var ts = TS[Math.floor(k / 4)], n = Math.min(z, 16) - (k % 4); if (n < 0) continue;
+      var N = Math.pow(2, n), fx = (latlng.lng + 180) / 360 * N, la = latlng.lat * Math.PI / 180;
+      var fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * N, c = Math.floor(fx), u = Math.floor(fy);
+      var rings = (f.geom || []).map(function (r) { return r.map(function (p) { return t2ll(p.x, p.y, n, c, u, ts); }); });
+      if (!rings.length) continue;
+      var hit = rings.some(function (r) { return inRing(pt, r); });
+      if (!hit) continue;
+      var s0 = ringArea(rings[0]) >= 0 ? 1 : -1, polys = [];
+      rings.forEach(function (r) {
+        if (r.length < 3) return;
+        var cl = r.slice(); var a = cl[0], b = cl[cl.length - 1]; if (a[0] !== b[0] || a[1] !== b[1]) cl.push(a);
+        if ((ringArea(r) >= 0 ? 1 : -1) === s0 || !polys.length) polys.push([cl]); else polys[polys.length - 1].push(cl);
+      });
+      return polys.length === 1 ? { type: "Polygon", coordinates: polys[0] } : { type: "MultiPolygon", coordinates: polys };
+    }
+    return null;
+  }
+
   function pickAt(latlng) {
     var out = null;
     layers.forEach(function (l) {
       if (out) return;
       try {
         var m = l.queryTileFeaturesDebug(latlng.lng, latlng.lat, 6);
-        m.forEach(function (arr) { (arr || []).forEach(function (pf) { if (!out && pf.feature && pf.feature.props && pf.feature.props.upi) out = pf.feature.props; }); });
+        m.forEach(function (arr) { (arr || []).forEach(function (pf) { if (!out && pf.feature && pf.feature.props && pf.feature.props.upi) { out = Object.assign({}, pf.feature.props); try { out._geo = geomToGeo(pf.feature, latlng); } catch (_) {} } }); });
       } catch (e) { /* ignore */ }
     });
     return out;
@@ -55,8 +96,19 @@
     L.popup({ closeButton: true }).setLatLng(e.latlng).setContent(h).openOn(map);
     setTimeout(function () {
       var b = document.getElementById("gxNpAn");
-      if (b) b.onclick = function () { map.closePopup(); if (typeof selectLocation === "function") selectLocation(e.latlng.lat, e.latlng.lng, p.upi); };
+      if (b) b.onclick = function () { map.closePopup(); analyse(p, e.latlng); };
     }, 0);
+  }
+
+  // open the full parcel panel (boundary, area, map layers, scores) for a parcel from the tiles
+  async function analyse(p, ll) {
+    if (typeof selectLocation === "function") selectLocation(ll.lat, ll.lng, p.upi);
+    var a = null; try { var f = await find(p.upi); if (f && f.area) a = f.area; } catch (_) {}
+    var geo = p._geo || null;
+    if (!a && geo) { try { var r = geo.type === "Polygon" ? geo.coordinates[0] : geo.coordinates[0][0]; a = Math.abs(ringArea(r)); } catch (_) {} }
+    var par = { upi: p.upi, village_co: p.village_co, status: p.status, area_sqm: a || undefined, boundary: geo || undefined };
+    try { if (typeof currentSelection !== "undefined" && currentSelection) currentSelection.parcel = par; } catch (_) {}
+    if (window.GX_PARCEL) GX_PARCEL.show(par, typeof currentSelection !== "undefined" ? currentSelection : null);
   }
 
   // ---- UPI search ----
@@ -70,7 +122,7 @@
     try {
       if (!idxCache[key]) { var r = await fetch(BASE + "/idx/" + key + ".json"); if (!r.ok) return null; idxCache[key] = await r.json(); }
       var c = idxCache[key][upi] || idxCache[key][u]; if (!c) return null;
-      return { upi: upi, lng: c[0], lat: c[1] };
+      return { upi: upi, lng: c[0], lat: c[1], area: c[2] || 0 };
     } catch (e) { console.warn("UPI index", e); return null; }
   }
   async function go(q) {
@@ -80,11 +132,12 @@
     map.flyTo([f.lat, f.lng], 18, { duration: 1.2 });
     map.once("moveend", function () {
       L.popup().setLatLng([f.lat, f.lng]).setContent("<b>" + esc(f.upi) + "</b>").openOn(map);
-      if (typeof selectLocation === "function") selectLocation(f.lat, f.lng, f.upi);
+      var p = pickAt(L.latLng(f.lat, f.lng)) || { upi: f.upi };
+      analyse(p, L.latLng(f.lat, f.lng));
     });
     return true;
   }
-  window.GX_NATIONAL = { pick: pickAt, find: find, go: go, isUpi: isUpi, toggle: toggle };
+  window.GX_NATIONAL = { layers: function () { return layers; }, pick: pickAt, find: find, go: go, isUpi: isUpi, toggle: toggle };
 
   function init() {
     if (typeof protomapsL === "undefined") { console.warn("protomaps-leaflet missing"); return; }
