@@ -197,6 +197,15 @@ async function runSearch(query, resultsEl) {
   resultsEl.classList.add("open");
   if (window.showLoader) showLoader("Searching…");
 
+  // National parcels (free tile file): a full UPI jumps straight to the parcel.
+  try {
+    if (window.GX_NATIONAL && GX_NATIONAL.isUpi(query) && await GX_NATIONAL.go(query)) {
+      if (window.hideLoader) hideLoader();
+      resultsEl.classList.remove("open"); resultsEl.innerHTML = "";
+      return;
+    }
+  } catch (e) { console.warn("national search", e); }
+
   const clean = query.replace(/[%_]/g, "").trim();
   let parcelResults = [];
 
