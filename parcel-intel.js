@@ -78,6 +78,7 @@
     if (p.boundary) info = { geojson: p.boundary, area_sqm: p.area_sqm, land_use: p.land_use, district: p.district, sector: p.sector, cell: p.cell };
     else try { var r = await supabaseClient.rpc("get_parcel_geojson", { p_gid: p.gid == null ? null : p.gid, p_upi: p.upi || null }); if (!r.error) info = r.data; } catch (_) {}
     if (my !== token) return;
+    if ((!info || !info.geojson) && p.fallbackBoundary) info = { geojson: p.fallbackBoundary, area_sqm: p.area_sqm };
     var geo = info && info.geojson;
     if (geo) drawBoundary(geo, label, info && info.area_sqm ? area(info.area_sqm) : (p.area_sqm ? area(p.area_sqm) : ""));
     var merged = Object.assign({}, p, info ? { area_sqm: info.area_sqm, land_use: info.land_use || p.land_use, district: info.district || p.district, sector: info.sector || p.sector, cell: info.cell || p.cell } : {});

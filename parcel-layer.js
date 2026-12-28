@@ -87,13 +87,13 @@
     } else { tok++; clear(); legend.classList.remove("show"); hint.classList.remove("show"); }
   }
 
-  window.GX_PARCELS = { layer: function () { return layer; }, color: colorOf };
+  window.GX_PARCELS = { layer: function () { return layer; }, color: colorOf, toggle: function () { toggle(); }, isOn: function () { return on; } };
   function init() {
     map = explorerMap; var area = GX_TOOLS.area;
     legend = document.createElement("div"); legend.className = "gx-plegend"; legend.innerHTML = legendHtml(); area.appendChild(legend);
     hint = document.createElement("div"); hint.className = "gx-phint"; hint.textContent = "Zoom in to see parcels"; area.appendChild(hint);
     var ic = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z"/><path d="M9 3v16M15 5v16"/></svg>';
-    btn = GX_TOOLS.add(ic, "Parcels", toggle);
+    btn = GX_TOOLS.add(ic, "Parcels", toggle); btn.style.display = "none";   // one "Parcels" button now: national-parcels.js switches this layer together with its own
     map.on("moveend", later);
     window.addEventListener("gx-basemap", function () { if (layer) layer.setStyle(style); });
   }

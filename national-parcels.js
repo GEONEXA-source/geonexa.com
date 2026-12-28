@@ -31,6 +31,7 @@
   function toggle() {
     on = !on; btn.classList.toggle("on", on);
     if (on) { show(); upd(); } else { hide(); hint.classList.remove("show"); }
+    try { if (window.GX_PARCELS && GX_PARCELS.isOn() !== on) GX_PARCELS.toggle(); } catch (_) {}   // Kigali land-use colours follow the same button
   }
   function upd() { hint.classList.toggle("show", on && map.getZoom() < MINZ); }
 
@@ -115,7 +116,7 @@
       nm.sector = (ad.suburb || ad.city_district || ad.municipality || "").replace(/ Sector$/i, "");
       nm.cell = ad.neighbourhood || ad.quarter || ad.village || "";
     } catch (_) {}
-    var par = { upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined, boundary: geo || undefined };
+    var par = { fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
     try { if (typeof currentSelection !== "undefined" && currentSelection) currentSelection.parcel = par; } catch (_) {}
     if (window.GX_PARCEL) GX_PARCEL.show(par, typeof currentSelection !== "undefined" ? currentSelection : null);
   }
@@ -154,9 +155,9 @@
     var css = document.createElement("style");
     css.textContent = ".gx-nphint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:650;padding:6px 12px;border-radius:999px;background:rgba(14,20,28,.9);color:#ffd166;font:600 12px Inter,system-ui,sans-serif;display:none;white-space:nowrap}.gx-nphint.show{display:block}";
     document.head.appendChild(css);
-    hint = document.createElement("div"); hint.className = "gx-nphint"; hint.textContent = "Zoom in to see all parcels"; GX_TOOLS.area.appendChild(hint);
+    hint = document.createElement("div"); hint.className = "gx-nphint"; hint.textContent = "Zoom in to see parcels"; GX_TOOLS.area.appendChild(hint);
     var ic = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
-    btn = GX_TOOLS.add(ic, "All Rwanda parcels", toggle);
+    btn = GX_TOOLS.add(ic, "Parcels", toggle);
     map.on("zoomend", upd); map.on("preclick", onPre); map.on("click", onClick);
     window.addEventListener("gx-basemap", refresh);
     readyRes();
