@@ -86,18 +86,20 @@
     });
     return out;
   }
-  function onClick(e) {
+  var hit = null, prevMeasuring = false;
+  // preclick runs before the map's own click handler: if a national parcel was tapped, stop the generic pin
+  function onPre(e) {
+    hit = null;
     if (!on || window.gxMeasuring || map.getZoom() < MINZ) return;
-    var p = pickAt(e.latlng); if (!p) return;
-    var h = "<div style='font:13px Inter,system-ui,sans-serif;min-width:170px'><b>" + esc(p.upi) + "</b>" +
-      (p.village_co ? "<br><small>Village code " + esc(p.village_co) + "</small>" : "") +
-      (p.status ? "<br><small>Status: " + esc(p.status) + "</small>" : "") +
-      "<br><button type='button' id='gxNpAn' style='margin-top:6px;padding:5px 10px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:600;cursor:pointer'>Analyse this parcel</button></div>";
-    L.popup({ closeButton: true }).setLatLng(e.latlng).setContent(h).openOn(map);
-    setTimeout(function () {
-      var b = document.getElementById("gxNpAn");
-      if (b) b.onclick = function () { map.closePopup(); analyse(p, e.latlng); };
-    }, 0);
+    hit = pickAt(e.latlng);
+    if (hit) { prevMeasuring = !!window.gxMeasuring; window.gxMeasuring = true; }
+  }
+  function onClick(e) {
+    if (!hit) return;
+    window.gxMeasuring = prevMeasuring;
+    var p = hit; hit = null;
+    L.DomEvent.stopPropagation(e);
+    analyse(p, e.latlng);
   }
 
   // open the full parcel panel (boundary, area, map layers, scores) for a parcel from the tiles
@@ -155,7 +157,7 @@
     hint = document.createElement("div"); hint.className = "gx-nphint"; hint.textContent = "Zoom in to see all parcels"; GX_TOOLS.area.appendChild(hint);
     var ic = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
     btn = GX_TOOLS.add(ic, "All Rwanda parcels", toggle);
-    map.on("zoomend", upd); map.on("click", onClick);
+    map.on("zoomend", upd); map.on("preclick", onPre); map.on("click", onClick);
     window.addEventListener("gx-basemap", refresh);
     readyRes();
   }
