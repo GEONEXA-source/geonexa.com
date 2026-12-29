@@ -243,6 +243,8 @@
         <dt>Place</dt><dd>${esc(loc.label || "Selected location")}</dd>
         ${loc.lat != null ? `<dt>Coordinates</dt><dd>${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}</dd>` : ""}
         ${loc.parcel?.upi ? `<dt>UPI</dt><dd>${esc(loc.parcel.upi)}</dd>` : ""}
+        ${loc.parcel?.zone_code ? `<dt>Zone</dt><dd><b>${esc(loc.parcel.zone_code)}</b>${loc.parcel.land_use ? " — " + esc(loc.parcel.land_use) : ""}</dd>` : (loc.parcel?.land_use ? `<dt>Land use</dt><dd>${esc(loc.parcel.land_use)}</dd>` : "")}
+        ${loc.parcel?.zoning_source ? `<dt>Zoning source</dt><dd>${esc(loc.parcel.zoning_source)}</dd>` : ""}
       </dl>
     </div>` : ""}
 
@@ -291,6 +293,7 @@
       preparedFor ? "Prepared for: " + preparedFor.name : "",
       L.label ? "Location: " + L.label : "",
       L.lat != null ? "Coordinates: " + Number(L.lat).toFixed(5) + ", " + Number(L.lng).toFixed(5) : "",
+      L.parcel && L.parcel.zone_code ? "Zone: " + L.parcel.zone_code + (L.parcel.land_use ? " - " + L.parcel.land_use : "") : "",
       "Generated: " + date.toLocaleString()
     ].filter(Boolean), String(data.reply || ""), shapeGeo ? { geo: shapeGeo, label: "Parcel shape and neighbours" + (L.parcel && L.parcel.upi ? " - UPI " + L.parcel.upi : ""), caption: "Boundary from the cadastral record. Indicative only, not a survey.", jpeg: shapePic ? shapePic.jpeg : null, jw: shapePic ? shapePic.w : 0, jh: shapePic ? shapePic.h : 0, notes: shapePic ? pdfNotes(shapeText, shapePic.info.basemap) : [] } : null);
     const url = URL.createObjectURL(blob), a = document.createElement("a");
@@ -306,6 +309,9 @@
       if (L.label) rows.push(["Place", L.label]);
       if (L.lat != null) rows.push(["Coordinates", Number(L.lat).toFixed(5) + ", " + Number(L.lng).toFixed(5)]);
       if (L.parcel && L.parcel.upi) rows.push(["UPI", L.parcel.upi]);
+      if (L.parcel && L.parcel.zone_code) rows.push(["Zone", L.parcel.zone_code + (L.parcel.land_use ? " - " + L.parcel.land_use : "")]);
+      else if (L.parcel && L.parcel.land_use) rows.push(["Land use", L.parcel.land_use]);
+      if (L.parcel && L.parcel.zoning_source) rows.push(["Zoning source", L.parcel.zoning_source]);
       if (shapeMeta && shapeMeta.area_sqm) rows.push(["Area", Math.round(shapeMeta.area_sqm).toLocaleString() + " m2"]);
       const disc = (document.querySelector(".disclaimer") || {}).innerText || "";
       const blob = await GeoNexaReportPDF.build({
