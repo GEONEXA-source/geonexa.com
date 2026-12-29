@@ -82,6 +82,8 @@
     var geo = info && info.geojson;
     if (geo) drawBoundary(geo, label, info && info.area_sqm ? area(info.area_sqm) : (p.area_sqm ? area(p.area_sqm) : ""));
     var merged = Object.assign({}, p, info ? { area_sqm: info.area_sqm, land_use: info.land_use || p.land_use, district: info.district || p.district, sector: info.sector || p.sector, cell: info.cell || p.cell } : {});
+    delete merged.fallbackBoundary; delete merged.boundary;
+    if (geo && geo.type) merged.geojson = geo;   // so the report page can draw the shape without another lookup
     if (sel) sel.parcel = Object.assign(sel.parcel || {}, merged);
     drawContext(merged, my);
     var where = [merged.district, merged.sector, merged.cell].filter(Boolean).map(esc).join(" › ");
