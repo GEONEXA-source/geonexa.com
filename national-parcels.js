@@ -25,15 +25,19 @@
   function show() {
     if (layers.length) return;
     layers = build(); layers.forEach(function (l) { l.addTo(map); });
-    try {   // invisible zoning layer: only read to find the zone under a parcel
+  }
+  function hide() { layers.forEach(function (l) { map.removeLayer(l); }); layers = []; if (zlayer) { map.removeLayer(zlayer); zlayer = null; } }
+  // zone (zoning / general land use) under a point, from the National Land Authority master plans
+  function ensureZoning() {   // created only when a parcel is analysed, so zoning tiles are not downloaded just by browsing
+    if (zlayer || typeof protomapsL === "undefined") return;
+    try {
       zlayer = protomapsL.leafletLayer({ url: BASE + "/" + ZFILE, paintRules: [{ dataLayer: "zoning", symbolizer: new protomapsL.PolygonSymbolizer({ fill: "#000", opacity: 0 }) }], labelRules: [], maxDataZoom: 15, pane: "overlayPane" });
       zlayer.addTo(map);
     } catch (e) { zlayer = null; }
   }
-  function hide() { layers.forEach(function (l) { map.removeLayer(l); }); layers = []; if (zlayer) { map.removeLayer(zlayer); zlayer = null; } }
-  // zone (zoning / general land use) under a point, from the National Land Authority master plans
   async function zoneAt(ll) {
-    for (var k = 0; k < 8 && zlayer; k++) {
+    ensureZoning();
+    for (var k = 0; k < 14 && zlayer; k++) {
       var out = null;
       try {
         zlayer.queryTileFeaturesDebug(ll.lng, ll.lat, 1).forEach(function (arr) { (arr || []).forEach(function (pf) {
