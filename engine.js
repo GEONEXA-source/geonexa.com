@@ -102,7 +102,7 @@
     /* risks */
     var rl = [];
     if (lc === "protected" || lc === "wetland") rl.push({ sev: 3, t: "Land is " + (lc === "wetland" ? "wetland/water" : "protected") + ". Building is normally not allowed.", fix: "Do not buy for construction. Ask the district land office what uses are permitted." });
-    if (lc === "unknown") rl.push({ sev: 1, t: "Zoning is not in our records.", fix: "Confirm zoning with the district one-stop centre before paying anything." });
+    if (lc === "unknown") rl.push(p.land_use ? { sev: 1, t: "Zoning is recorded as \u201c" + String(p.land_use).slice(0, 80) + "\u201d, which the score does not use yet.", fix: "Confirm what is allowed on this plot with the district one-stop centre." } : { sev: 1, t: "Zoning is not in our records.", fix: "Confirm zoning with the district one-stop centre before paying anything." });
     if (lc === "agriculture") rl.push({ sev: 1, t: "Agricultural land: houses need a change of land use.", fix: "Apply for change of use first, or plan for farming." });
     risks.forEach(function (r) { if (r.level >= 3) rl.push({ sev: r.level >= 4 ? 3 : 2, t: r.name + " is rated " + r.label.toLowerCase() + " here.", fix: "Get a site survey, plan drainage and keep clear of the affected area." }); });
     if (sb >= 3) rl.push({ sev: sb >= 4 ? 3 : 2, t: "The ground is " + SLOPE_WORD[sb] + (slope && slope.unit === "°" ? " (about " + slope.value.toFixed(0) + "°)" : "") + ".", fix: "Use terracing, retaining walls and a geotechnical survey. Expect higher foundation cost." });
