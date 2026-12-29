@@ -4,6 +4,7 @@
   var BASE = window.GX_TILES_BASE || "https://pub-95239850bc7a4b368016a0e2a0c99938.r2.dev";
   var FILES = window.GX_TILE_FILES || ["parcels1.pmtiles"];   // add more tile files here (e.g. part 2)
   var readyRes, readyP = new Promise(function (r) { readyRes = r; });
+  var ZFILE = window.GX_ZONING_FILE || "zoning.pmtiles", zlayer = null;
   var MINZ = 13, map, layers = [], on = false, btn, hint, idxCache = {};
 
   function esc(s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; }
@@ -24,8 +25,26 @@
   function show() {
     if (layers.length) return;
     layers = build(); layers.forEach(function (l) { l.addTo(map); });
+    try {   // invisible zoning layer: only read to find the zone under a parcel
+      zlayer = protomapsL.leafletLayer({ url: BASE + "/" + ZFILE, paintRules: [{ dataLayer: "zoning", symbolizer: new protomapsL.PolygonSymbolizer({ fill: "#000", opacity: 0 }) }], labelRules: [], maxDataZoom: 15, pane: "overlayPane" });
+      zlayer.addTo(map);
+    } catch (e) { zlayer = null; }
   }
-  function hide() { layers.forEach(function (l) { map.removeLayer(l); }); layers = []; }
+  function hide() { layers.forEach(function (l) { map.removeLayer(l); }); layers = []; if (zlayer) { map.removeLayer(zlayer); zlayer = null; } }
+  // zone (zoning / general land use) under a point, from the National Land Authority master plans
+  async function zoneAt(ll) {
+    for (var k = 0; k < 8 && zlayer; k++) {
+      var out = null;
+      try {
+        zlayer.queryTileFeaturesDebug(ll.lng, ll.lat, 1).forEach(function (arr) { (arr || []).forEach(function (pf) {
+          var pr = pf.feature && pf.feature.props; if (!out && pr && (pr.zoning || pr.gen_lu || pr.zone_code)) out = pr;
+        }); });
+      } catch (_) {}
+      if (out) return out;
+      await new Promise(function (r) { setTimeout(r, 400); });   // tiles may still be loading
+    }
+    return null;
+  }
   function refresh() { if (on) { hide(); show(); } }
 
   function toggle() {
@@ -141,8 +160,10 @@
       nm.sector = (ad.suburb || ad.city_district || ad.municipality || "").replace(/ Sector$/i, "");
       nm.cell = ad.neighbourhood || ad.quarter || ad.village || "";
     } catch (_) {}
+    var zn = null; try { zn = await zoneAt(ll); } catch (_) {}
+    var lu = zn ? [zn.gen_lu, zn.zoning].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" – ") : "";
     var nb = []; try { nb = collectNeighbours(ll, geo, p.upi); } catch (_) {}
-    var par = { neighbours: nb, fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
+    var par = { land_use: lu || undefined, zone_code: zn && zn.zone_code || undefined, zoning_source: zn ? "National Land Authority (geodata.rw)" : undefined, neighbours: nb, fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
     try { if (typeof currentSelection !== "undefined" && currentSelection) currentSelection.parcel = par; } catch (_) {}
     if (window.GX_PARCEL) GX_PARCEL.show(par, typeof currentSelection !== "undefined" ? currentSelection : null);
   }

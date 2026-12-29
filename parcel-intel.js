@@ -88,7 +88,8 @@
     drawContext(merged, my);
     var where = [merged.district, merged.sector, merged.cell].filter(Boolean).map(esc).join(" › ");
     var head = "<div class='pi-head'><b>" + esc(label) + "</b><span>" + (where || "Cadastral parcel") + "</span></div>" +
-      "<div class='pi-facts'><div><small>Area</small><b>" + area(merged.area_sqm) + "</b></div><div><small>Land use</small><b>" + esc(merged.land_use || "Not recorded") + "</b></div></div>";
+      "<div class='pi-facts'><div><small>Area</small><b>" + area(merged.area_sqm) + "</b></div><div><small>Land use</small><b>" + esc(merged.land_use || "Not recorded") + "</b></div></div>" +
+      (merged.zoning_source && merged.land_use ? "<div class='pi-note' style='margin-top:6px'>Zoning from " + esc(merged.zoning_source) + (merged.zone_code ? " · code " + esc(merged.zone_code) : "") + "</div>" : "");
     box.innerHTML = "<div class='pi-card'>" + head + "<div class='pi-note'>Reading what's inside the parcel…</div></div>";
 
     var stats = [];
