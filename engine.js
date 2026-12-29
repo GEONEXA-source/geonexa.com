@@ -21,7 +21,19 @@
 
   /* ---------- reading the inputs ---------- */
   function landClass(s) {
-    s = String(s || "").toLowerCase();
+    var raw = String(s || ""), cm = raw.match(/\b([A-Z]{1,3}\d?[A-C]?)\s*-/);   // zone symbol from the master plans, e.g. R1B, W1A, PF2
+    if (cm) {
+      var z = cm[1];
+      if (/^(A1|A2|F1|F5)$/.test(z)) return "agriculture";
+      if (/^(F2|F4|P1|P2|P3B|P3C|ET|B[1-4])$/.test(z)) return "protected";
+      if (/^(W\d[AB]?|WB)$/.test(z)) return "wetland";
+      if (/^R\d?[AB]?$/.test(z)) return "residential";
+      if (z === "C1") return "mixed";
+      if (/^C\d$/.test(z)) return "commercial";
+      if (/^I\d$/.test(z)) return "industrial";
+      if (/^(PF\d|PA|U|T\d)$/.test(z)) return "public";
+    }
+    s = raw.toLowerCase();
     if (!s.trim()) return "unknown";
     if (/wetland|marsh|swamp|lake|river|water/.test(s)) return "wetland";
     if (/forest|protected|reserve|park|buffer|conserv/.test(s)) return "protected";
@@ -46,9 +58,9 @@
   }
   var SLOPE_WORD = ["flat", "gently sloping", "moderately sloping", "steep", "very steep"];
 
-  var BUILD_LU = { residential: [10, "Residential zoning fits housing"], mixed: [10, "Mixed-use zoning allows housing and business"], commercial: [8, "Commercial zoning allows buildings"], industrial: [-2, "Industrial zoning limits housing"], agriculture: [-15, "Agricultural zoning: building needs a change of land use"], protected: [-45, "Protected or forest land: building is normally not allowed"], wetland: [-50, "Wetland or water area: building is normally not allowed"], unknown: [-10, "Zoning not confirmed"] };
-  var FARM_LU = { agriculture: [26, "Agricultural zoning"], protected: [-25, "Protected land"], wetland: [-20, "Wetland: farming is restricted"], residential: [-18, "Residential zoning"], commercial: [-25, "Commercial zoning"], mixed: [-15, "Mixed-use zoning"], industrial: [-30, "Industrial zoning"] };
-  var INV_LU = { commercial: [15, "Commercial zoning"], residential: [10, "Residential zoning"], mixed: [13, "Mixed-use zoning"], industrial: [6, "Industrial zoning"], agriculture: [-4, "Agricultural zoning limits resale uses"], protected: [-40, "Protected land"], wetland: [-40, "Wetland"], unknown: [-6, "Zoning not confirmed"] };
+  var BUILD_LU = { public: [-6, "Public-use zone: private building is limited"], residential: [10, "Residential zoning fits housing"], mixed: [10, "Mixed-use zoning allows housing and business"], commercial: [8, "Commercial zoning allows buildings"], industrial: [-2, "Industrial zoning limits housing"], agriculture: [-15, "Agricultural zoning: building needs a change of land use"], protected: [-45, "Protected or forest land: building is normally not allowed"], wetland: [-50, "Wetland or water area: building is normally not allowed"], unknown: [-10, "Zoning not confirmed"] };
+  var FARM_LU = { public: [-12, "Public-use zone: not meant for farming"], agriculture: [26, "Agricultural zoning"], protected: [-25, "Protected land"], wetland: [-20, "Wetland: farming is restricted"], residential: [-18, "Residential zoning"], commercial: [-25, "Commercial zoning"], mixed: [-15, "Mixed-use zoning"], industrial: [-30, "Industrial zoning"] };
+  var INV_LU = { public: [-8, "Public-use zone: not for private investment"], commercial: [15, "Commercial zoning"], residential: [10, "Residential zoning"], mixed: [13, "Mixed-use zoning"], industrial: [6, "Industrial zoning"], agriculture: [-4, "Agricultural zoning limits resale uses"], protected: [-40, "Protected land"], wetland: [-40, "Wetland"], unknown: [-6, "Zoning not confirmed"] };
 
   function share(R, re) { // % of the parcel covered by land-cover classes matching re
     var lc = (R || []).filter(function (r) { return r.covered && r.categorical && r.classes; })[0]; if (!lc) return null;
@@ -103,6 +115,7 @@
     var rl = [];
     if (lc === "protected" || lc === "wetland") rl.push({ sev: 3, t: "Land is " + (lc === "wetland" ? "wetland/water" : "protected") + ". Building is normally not allowed.", fix: "Do not buy for construction. Ask the district land office what uses are permitted." });
     if (lc === "unknown") rl.push(p.land_use ? { sev: 1, t: "Zoning is recorded as \u201c" + String(p.land_use).slice(0, 80) + "\u201d, which the score does not use yet.", fix: "Confirm what is allowed on this plot with the district one-stop centre." } : { sev: 1, t: "Zoning is not in our records.", fix: "Confirm zoning with the district one-stop centre before paying anything." });
+    if (lc === "public") rl.push({ sev: 2, t: "This plot is zoned for public use (facility, road, utility or administration).", fix: "Private building or sale may be restricted. Confirm with the district one-stop centre." });
     if (lc === "agriculture") rl.push({ sev: 1, t: "Agricultural land: houses need a change of land use.", fix: "Apply for change of use first, or plan for farming." });
     risks.forEach(function (r) { if (r.level >= 3) rl.push({ sev: r.level >= 4 ? 3 : 2, t: r.name + " is rated " + r.label.toLowerCase() + " here.", fix: "Get a site survey, plan drainage and keep clear of the affected area." }); });
     if (sb >= 3) rl.push({ sev: sb >= 4 ? 3 : 2, t: "The ground is " + SLOPE_WORD[sb] + (slope && slope.unit === "°" ? " (about " + slope.value.toFixed(0) + "°)" : "") + ".", fix: "Use terracing, retaining walls and a geotechnical survey. Expect higher foundation cost." });

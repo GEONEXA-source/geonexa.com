@@ -161,9 +161,10 @@
       nm.cell = ad.neighbourhood || ad.quarter || ad.village || "";
     } catch (_) {}
     var zn = null; try { zn = await zoneAt(ll); } catch (_) {}
+    var zcode = zn ? (zn.zone_code || ((String(zn.zoning || "").match(/^\s*([A-Z]{1,3}\d?[A-C]?)\s*-/) || [])[1]) || "") : "";
     var lu = zn ? [zn.gen_lu, zn.zoning].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" – ") : "";
     var nb = []; try { nb = collectNeighbours(ll, geo, p.upi); } catch (_) {}
-    var par = { land_use: lu || undefined, zone_code: zn && zn.zone_code || undefined, zoning_source: zn ? "National Land Authority (geodata.rw)" : undefined, neighbours: nb, fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
+    var par = { land_use: lu || undefined, zone_code: zcode || undefined, zoning_source: zn ? "National Land Authority (geodata.rw)" : undefined, neighbours: nb, fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
     try { if (typeof currentSelection !== "undefined" && currentSelection) currentSelection.parcel = par; } catch (_) {}
     if (window.GX_PARCEL) GX_PARCEL.show(par, typeof currentSelection !== "undefined" ? currentSelection : null);
   }
