@@ -105,7 +105,7 @@
 </div>
 
 <script src="pdf-generator.js?v=4"></script>
-<script src="parcel-map.js?v=1"></script>
+<script src="parcel-map.js?v=2"></script>
 <script src="vendor/jspdf.umd.min.js?v=1"></script>
 <script src="report-pdf.js?v=1"></script>
 <script src="config.js"></script>
@@ -195,7 +195,7 @@
       }
     }
     if (shapeGeo) {
-      try { shapePic = await GeoNexaParcelMap.render({ geo: shapeGeo, upi: pp && pp.upi, gid: pp && pp.gid, sb: window.supabaseClient }); } catch (_) { shapePic = null; }
+      try { shapePic = await GeoNexaParcelMap.render({ geo: shapeGeo, upi: pp && pp.upi, gid: pp && pp.gid, sb: window.supabaseClient, neighbours: pp && pp.neighbours }); } catch (_) { shapePic = null; }
     }
     const pj = !shapePic && shapeGeo && GeoNexaPDF.projectShape(shapeGeo, 600, 380, 34);
     if (pj) {

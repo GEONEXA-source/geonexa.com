@@ -103,6 +103,31 @@
     analyse(p, e.latlng);
   }
 
+  // neighbouring parcels around a tapped one, read from the loaded tiles (drawn in the report picture)
+  function collectNeighbours(ll, geo, selfUpi) {
+    if (!geo) return [];
+    var r = geo.type === "Polygon" ? geo.coordinates[0] : geo.coordinates[0][0], mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    r.forEach(function (c) { mnx = Math.min(mnx, c[0]); mxx = Math.max(mxx, c[0]); mny = Math.min(mny, c[1]); mxy = Math.max(mxy, c[1]); });
+    var cl = Math.cos(ll.lat * Math.PI / 180), cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2;
+    var wm = Math.max((mxx - mnx) * 111320 * cl, (mxy - mny) * 110574 * 1.5, 70) * 1.15;   // half-width in metres
+    var hx = wm / (111320 * cl), hy = (wm * 2 / 3) / 110574, seen = {}, out = [];
+    seen[selfUpi] = 1;
+    for (var i = 0; i <= 17 && out.length < 60; i++) for (var j = 0; j <= 11 && out.length < 60; j++) {
+      var q = L.latLng(cy - hy + (2 * hy) * j / 11, cx - hx + (2 * hx) * i / 17), res = null;
+      layers.forEach(function (l) {
+        if (res) return;
+        try { l.queryTileFeaturesDebug(q.lng, q.lat, 2).forEach(function (arr) { (arr || []).forEach(function (pf) {
+          var pr = pf.feature && pf.feature.props; if (!res && pr && pr.upi && !seen[pr.upi]) res = { pr: pr, f: pf.feature };
+        }); }); } catch (_) {}
+      });
+      if (!res) continue;
+      seen[res.pr.upi] = 1;
+      var g = null; try { g = geomToGeo(res.f, q); } catch (_) {}
+      if (g) out.push({ upi: res.pr.upi, geometry: JSON.parse(JSON.stringify(g, function (k, v) { return typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v; })) });
+    }
+    return out;
+  }
+
   // open the full parcel panel (boundary, area, map layers, scores) for a parcel from the tiles
   async function analyse(p, ll) {
     if (typeof selectLocation === "function") selectLocation(ll.lat, ll.lng, p.upi);
@@ -116,7 +141,8 @@
       nm.sector = (ad.suburb || ad.city_district || ad.municipality || "").replace(/ Sector$/i, "");
       nm.cell = ad.neighbourhood || ad.quarter || ad.village || "";
     } catch (_) {}
-    var par = { fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
+    var nb = []; try { nb = collectNeighbours(ll, geo, p.upi); } catch (_) {}
+    var par = { neighbours: nb, fallbackBoundary: geo || undefined, upi: p.upi, district: nm.district || undefined, sector: nm.sector || undefined, cell: nm.cell || undefined, village_co: p.village_co, status: p.status, area_sqm: a || undefined };
     try { if (typeof currentSelection !== "undefined" && currentSelection) currentSelection.parcel = par; } catch (_) {}
     if (window.GX_PARCEL) GX_PARCEL.show(par, typeof currentSelection !== "undefined" ? currentSelection : null);
   }

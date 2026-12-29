@@ -62,6 +62,11 @@
         });
       }
     } catch (_) {}
+    (opts.neighbours || []).forEach(function (n) {   // neighbours supplied by the national tiles
+      if (!n || !n.geometry || (opts.upi && n.upi === opts.upi)) return;
+      if (neigh.some(function (f) { return f.properties && f.properties.upi === n.upi; })) return;
+      neigh.push({ type: "Feature", properties: { upi: n.upi }, geometry: n.geometry });
+    });
     function draw(withBase) {
       var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       var x = cv.getContext("2d");
