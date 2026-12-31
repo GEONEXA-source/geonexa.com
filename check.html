@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>GeoNEXA — connection check</title>
+<style>body{font:16px system-ui;background:#061312;color:#e9f5f2;margin:0;padding:18px}h1{font-size:20px}.r{padding:12px;border-radius:12px;margin:10px 0;background:#0e2a27}.ok{border-left:5px solid #22e0ab}.bad{border-left:5px solid #ff6b78}.w{border-left:5px solid #ffc145}small{color:#9bb5af;display:block;margin-top:4px}button{padding:12px 18px;border:0;border-radius:11px;background:#29e0d3;font-weight:800;font-size:16px}</style></head><body>
+<h1>GeoNEXA connection check</h1><p>Open this on mobile data, wait 15 seconds, then send a screenshot to the GeoNEXA team.</p><button onclick="run()">Run again</button><div id="o"></div>
+<script>
+var REF="https://ogwckglzluhjwmucrodb.supabase.co";
+var T=[
+ ["This website (same address)",location.origin+"/login.html","site"],
+ ["Website → Supabase proxy (/sb)",location.origin+"/sb/auth/v1/health","proxy"],
+ ["Supabase direct",REF+"/auth/v1/health","direct"],
+ ["Parcel map data (R2)","https://pub-95239850bc7a4b368016a0e2a0c99938.r2.dev/idx/2-08-11.json","r2"]
+];
+function t(u,ms){var c=new AbortController(),s=Date.now(),id=setTimeout(function(){c.abort()},ms);
+ return fetch(u,{signal:c.signal,cache:"no-store",headers:u.indexOf("supabase.co")>0||u.indexOf("/sb/")>0?{apikey:"x"}:{}}).then(function(r){clearTimeout(id);return{s:r.status,ms:Date.now()-s}}).catch(function(e){clearTimeout(id);return{e:e.name==="AbortError"?"timed out ("+ms/1000+"s)":"blocked / no connection",ms:Date.now()-s}})}
+async function run(){var o=document.getElementById("o");o.innerHTML="Checking…";var h="";
+ h+="<div class='r w'>Network: "+(navigator.connection?(navigator.connection.effectiveType||"?"):"unknown")+"<small>"+new Date().toLocaleString()+"</small></div>";
+ for(var i=0;i<T.length;i++){var r=await t(T[i][1],12000),good=r.s&&r.s<500;
+  h+="<div class='r "+(good?"ok":"bad")+"'>"+(good?"✓ ":"✗ ")+T[i][0]+"<small>"+(r.s?("answered "+r.s+" in "+r.ms+" ms"):r.e)+"</small></div>";o.innerHTML=h}
+ o.innerHTML=h}
+run();
+</script></body></html>
