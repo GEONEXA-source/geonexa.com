@@ -11,7 +11,7 @@
       return "<div class='au-row'><b>" + esc(r.full_name) + " — " + esc(r.service) + "</b>" +
         "<div class='au-m'>" + esc(r.district || "") + " · " + new Date(r.created_at).toLocaleString() + "</div>" +
         "<div>" + esc(r.message) + "</div>" +
-        "<div class='au-m'><a href='tel:" + esc(tel) + "'>Call " + esc(r.phone) + "</a> · <a href='https://wa.me/" + esc(wa) + "' target='_blank' rel='noopener'>WhatsApp</a></div>" +
+        "<div class='au-m'><a href='tel:" + esc(tel) + "'>Call " + esc(r.phone) + "</a> · <a href='https://wa.me/" + esc(wa) + "' target='_blank' rel='noopener'>WhatsApp</a>" + (r.lat != null ? " · <a href='https://www.google.com/maps?q=" + r.lat + "," + r.lng + "' target='_blank' rel='noopener'>📍 Map</a>" : "") + "</div>" +
         "<div><select data-id='" + r.id + "'>" + Object.keys(ST).map(function (k) { return "<option value='" + k + "'" + (k === r.status ? " selected" : "") + ">" + ST[k] + "</option>"; }).join("") + "</select></div></div>";
     }).join("");
   }

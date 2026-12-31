@@ -14,3 +14,8 @@
 .hf-msg.bad{display:block;background:rgba(255,107,120,.14);color:#ff8f99}
 .hf .hp{position:absolute;left:-9999px;opacity:0;height:0}
 @media(max-width:600px){.hf-grid{grid-template-columns:1fr}}
+.help-top{display:inline-flex;align-items:center;padding:9px 14px;border-radius:11px;background:#ffc145;color:#2a1c00;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.hf-loc{width:100%;padding:13px;border-radius:12px;border:1.5px dashed var(--teal-bright);background:rgba(41,224,211,.08);color:var(--teal-bright);font:inherit;font-weight:700;cursor:pointer}
+.hf-loc.on{border-style:solid;background:rgba(34,224,171,.16);color:#22e0ab}
+.hf-locnote{font-size:12.5px;color:var(--text-lo);margin-top:6px}
+@media(max-width:520px){.nav-cta .btn-primary{display:none}.help-top{padding:8px 11px;font-size:13px}}
