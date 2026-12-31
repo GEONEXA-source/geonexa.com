@@ -86,7 +86,7 @@ async function loadProfile(user) {
     const notExpired = !profile.subscription_expires_at || new Date(profile.subscription_expires_at) > new Date();
     const isSubscribed = !!(profile.is_subscribed && notExpired);
     const pill = document.getElementById("tierPill");
-    pill.textContent = isSubscribed ? "✓ Subscribed" : "Free Tier";
+    pill.textContent = isSubscribed ? ((profile.subscription_plan || "") === "trial" ? "✓ Free trial" : "✓ Subscribed") : "Free Tier";
     if (isSubscribed) pill.classList.add("subscribed");
   } catch (err) {
     console.error("Profile load failed:", err);

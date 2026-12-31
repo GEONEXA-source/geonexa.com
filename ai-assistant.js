@@ -6,6 +6,7 @@ let planLevel = null; // 'monthly' | 'annual' | 'institution' — null means no 
 // This is enforced by prepending an instruction to what's sent to the
 // AI, so it works regardless of the Edge Function's own internals.
 const PLAN_CONFIG = {
+  trial:       { label: "Free trial", maxAttempts: 3, promptPrefix: "Give a thorough, detailed analysis of the following question. Cover: a direct answer, relevant zoning/legal considerations, potential risks, and recommended next steps." },
   monthly:     { label: "Monthly", maxAttempts: 3, promptPrefix: "Give a concise, direct answer (2-4 sentences) to the following question." },
   annual:      { label: "Annual",  maxAttempts: 3, promptPrefix: "Give a thorough, detailed analysis of the following question. Cover: a direct answer, relevant zoning/legal considerations, potential risks, and a clear recommendation. Use short labeled sections." },
   institution: { label: "Institution", maxAttempts: 8, promptPrefix: "Give a thorough, professional-grade analysis of the following question, suitable for an institutional user. Cover: a direct answer, relevant zoning/legal considerations, potential risks with a Low/Medium/High rating, and a clear recommendation. Use short labeled sections." },
@@ -64,10 +65,14 @@ async function init(){
   if(window.hideLoader)hideLoader();
 
   if(!subscribed){
-    document.getElementById("planBadge").textContent = plan === "weekly"
+    document.getElementById("planBadge").textContent = plan === "trial"
+      ? "Free trial ended — subscribe to continue"
+      : plan === "weekly"
       ? "Weekly plan — GeoNEXA needs Monthly or Annual"
       : "Free plan — subscription required";
-    showLocked("GeoNEXA is available on Monthly, Annual, and Institution plans. Weekly and free accounts don't include AI access.");
+    showLocked(plan === "trial"
+      ? "Your 15-day free trial has ended. Subscribe to keep using the AI Assistant. Your saved work is safe."
+      : "GeoNEXA is available on Monthly, Annual, and Institution plans. Weekly and free accounts don't include AI access.");
     return;
   }
 

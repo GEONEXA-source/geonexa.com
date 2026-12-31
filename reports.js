@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 // ---------- Subscription status ----------
 async function checkSubscription(userId) {
-  const REPORTS_INCLUDED_PLANS = ["monthly", "annual", "institution"];
+  const REPORTS_INCLUDED_PLANS = ["trial", "monthly", "annual", "institution"];
   let data = null;
   try {
     const result = await supabaseClient
