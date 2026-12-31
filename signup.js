@@ -52,6 +52,17 @@ signupForm.addEventListener("submit", async (e) => {
     // row automatically in the same transaction — this avoids the
     // "profiles_id_fkey" race that happened when the app tried to
     // insert the profile itself right after signUp() resolved.
+    try {
+        const dup = await supabaseClient.rpc("email_in_use", { p_email: email });
+        if (dup && dup.data === true) {
+            if (window.hideLoader) hideLoader();
+            formStatus.textContent = "This email already has a GeoNEXA account. Please log in instead. (Gmail addresses with dots or + are the same inbox.)";
+            submitBtn.disabled = false; submitBtn.textContent = "Create GeoNEXA Account →";
+            scrollFormToTop();
+            return;
+        }
+    } catch (_) { /* check unavailable: the database still blocks duplicates */ }
+
     const { data, error } = await supabaseClient.auth.signUp({
         email: email,
         password: password,
