@@ -17,7 +17,14 @@
   async function verify() {
     if (!sb || gone) return;
     if (expired()) return signOutAndGo("idle");
-    try { var r = await sb.auth.getSession(); if (r && r.data && !r.data.session) goLogin("signedout"); }
+    try {
+      var r = await sb.auth.getSession(); if (r && r.data && !r.data.session) { goLogin("signedout"); return; }
+      // 2-step sign-in: a person who turned on the authenticator code must enter it before using the site
+      if (r && r.data && r.data.session && sb.auth.mfa && !/admin-mfa\.html$/i.test(location.pathname)) {
+        var a = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (a && a.data && a.data.nextLevel === "aal2" && a.data.currentLevel !== "aal2") { gone = true; location.replace("admin-mfa.html?next=" + encodeURIComponent((location.pathname.split("/").pop() || "dashboard.html"))); }
+      }
+    }
     catch (_) { /* offline: keep the page, check again later */ }
   }
 

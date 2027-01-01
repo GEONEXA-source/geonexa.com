@@ -673,3 +673,29 @@ function buildMenuToggles() {
   });
 }
 document.addEventListener("DOMContentLoaded", () => setTimeout(buildMenuToggles, 300));
+
+// ---- Two-factor sign-in (authenticator app, Supabase TOTP) ----
+(function () {
+  var tg, sub, sb;
+  async function sync() {
+    var f = await sb.auth.mfa.listFactors();
+    var on = !!(f.data && (f.data.totp || []).some(function (x) { return x.status === "verified"; }));
+    tg.checked = on; sub.textContent = on ? "On — you enter a 6-digit code from your authenticator app each time you sign in." : "Use an authenticator app (Google Authenticator, Microsoft Authenticator…) for a 6-digit code at sign-in.";
+    return f;
+  }
+  window.addEventListener("load", async function () {
+    tg = document.getElementById("tfaToggle"); sub = document.getElementById("tfaSub"); if (!tg) return;
+    var n = 0; while (!window.supabaseClient && n++ < 60) await new Promise(function (r) { setTimeout(r, 100); });
+    sb = window.supabaseClient; if (!sb || !sb.auth.mfa) { tg.disabled = true; return; }
+    try { await sync(); } catch (_) {}
+    tg.addEventListener("change", async function () {
+      if (tg.checked) { location.href = "admin-mfa.html?next=settings.html"; return; }
+      if (!confirm("Turn off the authenticator code? Your account will be protected by your password only.")) { tg.checked = true; return; }
+      var a = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (a.data && a.data.currentLevel !== "aal2") { location.href = "admin-mfa.html?next=settings.html"; return; }
+      var f = await sb.auth.mfa.listFactors(), list = (f.data && f.data.totp) || [];
+      for (var i = 0; i < list.length; i++) { var u = await sb.auth.mfa.unenroll({ factorId: list[i].id }); if (u.error) { alert(u.error.message); break; } }
+      await sync();
+    });
+  });
+})();

@@ -189,7 +189,7 @@
 <script defer src="features.js?v=15"></script>
 <script defer src="i18n-dict.js?v=2"></script>
 <script defer src="i18n.js?v=2"></script>
-<script defer src="session-guard.js?v=3"></script>
+<script defer src="session-guard.js?v=4"></script>
 <script defer src="input-guard.js?v=1"></script>
 <script defer src="activity.js?v=2"></script>
 <link rel="icon" type="image/png" href="favicon.png?v=5">
@@ -532,9 +532,9 @@
         <div class="pref-row">
           <div>
             <div class="pref-row-label">2FA</div>
-            <div class="pref-row-sub">Not available yet — coming in a future update</div>
+            <div class="pref-row-sub" id="tfaSub">Use an authenticator app (Google Authenticator, Microsoft Authenticator…) for a 6-digit code at sign-in.</div>
           </div>
-          <label class="toggle-switch"><input type="checkbox" disabled><span class="toggle-slider"></span></label>
+          <label class="toggle-switch"><input type="checkbox" id="tfaToggle"><span class="toggle-slider"></span></label>
         </div>
       </div>
 
@@ -675,7 +675,7 @@
 
 <script src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
-<script src="settings.js?v=2e"></script>
+<script src="settings.js?v=2f"></script>
 <script src="./pwa-register.js"></script>
 <script defer src="presence.js?v=1"></script>
 <script defer src="photo-viewer.js?v=1"></script>
