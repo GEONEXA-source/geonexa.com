@@ -116,6 +116,18 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" })); a.download = ($("pname").value.trim() || "BOQ") + ".csv"; a.click();
   };
   $("print").onclick = () => window.print();
+  $("pdf").onclick = async () => {
+    if (!items.length) { $("err2").textContent = "Add or analyse some items first."; return; }
+    $("pdf").disabled = true; $("err2").textContent = "";
+    try {
+      let who = ""; try { const u = (await sb.auth.getSession()).data.session.user; const p = await sb.from("profiles").select("full_name").eq("id", u.id).single(); who = (p.data && p.data.full_name) || u.email || ""; } catch (_) {}
+      const d = new Date(), ref = "BOQ-" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const doc = await window.GXBoqPdf.build({ ref, date: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), project: $("pname").value.trim(), preparedFor: who, currency: $("cur").value.trim() || "RWF", items, cont, vat,
+        summary: $("sum").textContent, scale: ($("sc").textContent || "").replace(/^·\s*scale:\s*/, ""), warnings: [...document.querySelectorAll("#warn li")].map((l) => l.textContent), notes: $("notes").value });
+      doc.save(((($("pname").value.trim()) || "BOQ").replace(/[^A-Za-z0-9 _.-]/g, "")) + " - BOQ report.pdf");
+    } catch (e) { $("err2").textContent = "Could not make the PDF: " + (e.message || e); }
+    $("pdf").disabled = false;
+  };
   $("save").onclick = async () => {
     $("err2").textContent = ""; $("save").disabled = true;
     const row = { name: $("pname").value.trim() || "Untitled BOQ", currency: $("cur").value.trim() || "RWF", items, settings: { vat, cont, notes: $("notes").value }, updated_at: new Date().toISOString() };

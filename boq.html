@@ -135,7 +135,8 @@
       <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button class="bq-btn" id="save" type="button">💾 Save</button>
         <button class="bq-btn ghost" id="csv" type="button">⬇️ Excel (CSV)</button>
-        <button class="bq-btn ghost" id="print" type="button">🖨️ Print / PDF</button>
+        <button class="bq-btn" id="pdf" type="button">📄 Download report (PDF)</button>
+        <button class="bq-btn ghost" id="print" type="button">🖨️ Print</button>
       </div>
       <div class="bq-err" id="err2"></div>
     </div>
@@ -145,6 +146,8 @@
 <script src="vendor/supabase.js?v=1"></script>
 <script defer src="config.js"></script>
 <script src="maintenance-guard.js?v=4"></script>
-<script defer src="boq.js?v=3"></script>
+<script defer src="vendor/jspdf.umd.min.js?v=1"></script>
+<script defer src="boq-pdf.js?v=2"></script>
+<script defer src="boq.js?v=4"></script>
 </body>
 </html>
