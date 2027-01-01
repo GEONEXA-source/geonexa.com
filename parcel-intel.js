@@ -104,8 +104,24 @@
     box.innerHTML = "<div class='pi-card'>" + head +
       "<h5>Inside this parcel</h5>" + (rows || "<div class='pi-note'>No map layers cover this parcel yet.</div>") + eng +
       (geo ? "" : "<div class='pi-note'>The parcel outline isn't available yet. Ask the admin to run <b>supabase/parcel-geometry.sql</b>.</div>") +
-      "<button class='pi-btn' type='button' id='piFull'>Full report with GeoNEXA</button></div>";
+      "<button class='pi-btn' type='button' id='piFull'>Full report with GeoNEXA</button>" +
+      (merged.upi ? "<button class='pi-btn' type='button' id='piWatch' style='margin-top:8px;background:transparent;border:1.5px solid currentColor'>🔔 Watch this parcel</button><div class='pi-note' id='piWatchMsg'></div>" : "") + "</div>";
     var b = document.getElementById("piFull"); if (b) b.onclick = function () { if (window.handleAnalyze) handleAnalyze(); };
+    var wb = document.getElementById("piWatch"); if (wb) watchButton(wb, merged, sel);
+  }
+  async function watchButton(wb, m, sel) {
+    var msg = document.getElementById("piWatchMsg"), upi = String(m.upi), on = false;
+    function paint() { wb.textContent = on ? "✓ Watching — tap to stop" : "🔔 Watch this parcel"; }
+    try { var r = await supabaseClient.rpc("my_watches"); if (!r.error) on = (r.data || []).some(function (x) { return String(x.upi).toLowerCase() === upi.toLowerCase(); }); } catch (_) {}
+    paint();
+    wb.onclick = async function () {
+      wb.disabled = true; if (msg) msg.textContent = "";
+      var r = on ? await supabaseClient.rpc("unwatch_parcel", { p_upi: upi }) : await supabaseClient.rpc("watch_parcel", { p_upi: upi, p_label: [m.sector, m.district].filter(Boolean).join(", ") || null, p_lat: sel && sel.lat != null ? +sel.lat : null, p_lng: sel && sel.lng != null ? +sel.lng : null });
+      wb.disabled = false;
+      if (r.error) { if (msg) msg.textContent = /parcel_watch|watch_parcel|function|schema/i.test(r.error.message) ? "Parcel watch is not switched on yet. Run supabase/parcel-watch.sql." : r.error.message; return; }
+      if (r.data && r.data.ok === false) { if (msg) msg.textContent = "You can watch up to 20 parcels. Remove one first."; return; }
+      on = !on; paint(); if (msg) msg.textContent = on ? "We'll send you a notice if this parcel changes or is listed for sale. See all in Watchlist." : "";
+    };
   }
   window.GX_PARCEL = { show: show, clear: function () { token++; clearCtx(); var b = document.getElementById("parcelIntel"); if (b) b.innerHTML = ""; } };
 })();
