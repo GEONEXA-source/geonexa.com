@@ -4,7 +4,7 @@
 // Cache-first for genuinely static assets (images, manifest) for speed.
 // Supabase API/Edge Function calls always go straight to the network.
 
-const CACHE_NAME = 'geonexa-cache-v252';
+const CACHE_NAME = 'geonexa-cache-v254';
 
 const CORE_ASSETS = [
   './manifest.json',
@@ -30,6 +30,19 @@ self.addEventListener('activate', (event) => {
   );
   event.waitUntil(self.registration.navigationPreload ? self.registration.navigationPreload.enable().catch(() => {}) : Promise.resolve());
   self.clients.claim();
+});
+
+self.addEventListener('push', (event) => {
+  let d = {}; try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data && event.data.text() }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'GeoNEXA', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', data: { url: d.url || 'alerts.html' } }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || 'alerts.html', self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });
 
 self.addEventListener('fetch', (event) => {

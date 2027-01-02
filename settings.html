@@ -544,6 +544,17 @@
           </div>
           <label class="toggle-switch"><input type="checkbox" id="tfaToggle"><span class="toggle-slider"></span></label>
         </div>
+        <div class="pref-section-head" id="pushHead" style="margin-top:18px;display:none">
+          <h4>Phone alerts</h4>
+          <p>Notifications on your phone for parcel updates and trial reminders.</p>
+        </div>
+        <div class="pref-row" id="pushRow" style="display:none">
+          <div>
+            <div class="pref-row-label">Alerts on this phone</div>
+            <div class="pref-row-sub" id="pushSub">Get parcel updates and reminders on your phone, even when GeoNEXA is closed.</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="pushToggle"><span class="toggle-slider"></span></label>
+        </div>
       </div>
 
       <div class="pref-section">
@@ -688,5 +699,7 @@
 <script defer src="photo-viewer.js?v=1"></script>
 <script defer src="report-ui.js?v=2"></script>
 <script defer src="trial-banner.js?v=1"></script><script defer src="pwa.js?v=1"></script>
+<script src="push-config.js?v=1"></script>
+<script defer src="push.js?v=1"></script>
 </body>
 </html>
