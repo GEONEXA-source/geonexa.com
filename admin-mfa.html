@@ -15,7 +15,14 @@ img.logo{height:64px;display:block;margin:0 auto 10px}h1{font-size:20px;margin:0
 input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:600 22px ui-monospace,monospace;letter-spacing:.35em;text-align:center}
 button{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:0;background:var(--teal);color:#04231d;font:700 15px inherit;cursor:pointer}button:disabled{opacity:.6}
 .msg{min-height:20px;font-size:13px;text-align:center;margin-top:10px;color:var(--red)}.alt{display:block;text-align:center;margin-top:14px;color:var(--muted);font-size:12.5px}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#112b28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GeoNEXA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head><body>
 <div class="box">
   <img class="logo" src="logo.png" alt="GeoNEXA">
   <h1 id="mTitle">Security code</h1>
@@ -31,4 +38,5 @@ button{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:0;backg
 </div>
 <script src="config.js"></script>
 <script src="admin-mfa.js?v=1"></script>
+<script defer src="pwa.js?v=1"></script>
 </body></html>

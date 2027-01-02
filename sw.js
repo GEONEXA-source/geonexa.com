@@ -4,11 +4,13 @@
 // Cache-first for genuinely static assets (images, manifest) for speed.
 // Supabase API/Edge Function calls always go straight to the network.
 
-const CACHE_NAME = 'geonexa-cache-v251';
+const CACHE_NAME = 'geonexa-cache-v252';
 
 const CORE_ASSETS = [
   './manifest.json',
-  './logo.png'
+  './logo.png',
+  './icon-192.png',
+  './offline.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -37,6 +39,11 @@ self.addEventListener('fetch', (event) => {
   // Never cache/interfere with Supabase (auth, database, storage, Edge Functions)
   // or any non-GET request — those must always hit the network fresh.
   if (url.hostname.endsWith('supabase.co') || req.method !== 'GET') {
+    return;
+  }
+
+  // Parcel tiles/index files on R2 are read in byte ranges by the map: never cache or answer those here.
+  if (req.headers.has('range') || url.hostname.endsWith('r2.dev') || /\.pmtiles$/i.test(url.pathname)) {
     return;
   }
 
@@ -82,7 +89,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           return response;
         })
-        .catch(() => caches.match(req).then((c) => c || fetch(req)))
+        .catch(() => caches.match(req).then((c) => c || (req.mode === 'navigate' ? caches.match('./offline.html') : Response.error())))
     );
     return;
   }
